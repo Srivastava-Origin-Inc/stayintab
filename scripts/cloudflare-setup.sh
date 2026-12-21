@@ -94,7 +94,8 @@ DNS_FAILED=0
 for host in "$DOMAIN" "www.$DOMAIN"; do
   r=$(cf POST "/accounts/$ACCOUNT_ID/pages/projects/$PROJECT/domains" "{\"name\":\"$host\"}")
   if [[ $(ok <<<"$r") == true ]]; then echo "   $host attached to the project"
-  else echo "   $host: $(errors <<<"$r") (fine if it is already attached)"; fi
+  elif [[ $(js '(r.errors||[]).some(e=>e.code===8000018)' <<<"$r") == true ]]; then echo "   $host already attached to the project"
+  else echo "   $host: $(errors <<<"$r")"; fi
 
   existing=$(cf GET "/zones/$ZONE_ID/dns_records?name=$host")
   if [[ $(ok <<<"$existing") != true ]]; then
@@ -104,15 +105,19 @@ for host in "$DOMAIN" "www.$DOMAIN"; do
     DNS_FAILED=1
     continue
   fi
-  types=$(js '(r.result||[]).map(x=>x.type+" "+x.content).join(", ")' <<<"$existing")
-  if [[ -z "$types" ]]; then
+  # Only address records decide where the name points; MX, TXT and others (email, verification)
+  # belong beside them and are never touched.
+  addr=$(js '(r.result||[]).filter(x=>["A","AAAA","CNAME"].includes(x.type)).map(x=>x.type+" "+x.content).join(", ")' <<<"$existing")
+  if [[ -z "$addr" ]]; then
     r=$(cf POST "/zones/$ZONE_ID/dns_records" "{\"type\":\"CNAME\",\"name\":\"$host\",\"content\":\"$SUBDOMAIN\",\"proxied\":true,\"comment\":\"StayInTab on Cloudflare Pages\"}")
     [[ $(ok <<<"$r") == true ]] && echo "   $host DNS: CNAME to $SUBDOMAIN added" || echo "   $host DNS failed: $(errors <<<"$r")"
-  elif [[ "$types" == "CNAME $SUBDOMAIN" ]]; then
-    echo "   $host DNS: already points to $SUBDOMAIN"
+  elif [[ "$addr" == "CNAME $SUBDOMAIN" ]]; then
+    echo "   $host DNS: points to $SUBDOMAIN"
+  elif [[ "$addr" == "AAAA 100::" ]]; then
+    echo "   $host DNS: AAAA 100:: (the usual placeholder for a redirect rule, such as www to the bare domain): fine"
   else
-    echo "   $host DNS: left alone, it already has: $types"
-    echo "     Remove those records in the dashboard (DNS > Records) and run this script again."
+    echo "   $host DNS: left alone; it points elsewhere: $addr"
+    echo "     If the site should be served at $host, change that record to CNAME $SUBDOMAIN (proxied)."
   fi
 done
 
