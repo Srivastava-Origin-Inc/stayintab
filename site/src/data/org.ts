@@ -1,0 +1,20 @@
+// Who runs the site, for structured data (JSON-LD): one definition, referred to by @id elsewhere,
+// so search engines and AI assistants see the same organisation and contact on every page.
+export const SITE_URL = 'https://stayintab.com/';
+export const CONTACT_EMAIL = 'hello@stayintab.com';
+
+export const ORG = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${SITE_URL}#organization`,
+  name: 'Srivastava Origin Inc.',
+  brand: { '@type': 'Brand', name: 'StayInTab' },
+  url: SITE_URL,
+  logo: `${SITE_URL}apple-touch-icon.png`,
+  email: CONTACT_EMAIL,
+  address: { '@type': 'PostalAddress', addressLocality: 'Toronto', addressRegion: 'ON', addressCountry: 'CA' },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: CONTACT_EMAIL, availableLanguage: ['English'] },
+};
+
+/** A reference to ORG, for "publisher" and similar fields. */
+export const ORG_REF = { '@id': ORG['@id'] };

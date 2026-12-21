@@ -1,0 +1,16 @@
+[package]
+name = "sit-calc"
+description = "Calculators: percentages, dates and ages, unit conversion, Canadian mortgages and loans"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true

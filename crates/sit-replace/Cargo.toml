@@ -1,0 +1,17 @@
+[package]
+name = "sit-replace"
+description = "Find and replace in text, with plain text or regular expressions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+regex = { version = "1", default-features = false, features = ["std", "unicode"] }

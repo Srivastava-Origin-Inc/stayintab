@@ -1,0 +1,35 @@
+---
+// Storage for work a tool asked to keep (the PDF workspace's "Keep my work in this browser"),
+// used by ToolFrame over its private channel. Kept apart so each page script stays small.
+---
+<script>
+  // Work a tool asked to keep (the PDF workspace's "Keep my work in this browser"): kept in this
+  // browser's IndexedDB, under the tool's own path, so one tool never sees another's. Nothing leaves
+  // the device. Only get, put, delete and clear (all of this tool's items) are possible.
+  let dbP: Promise<IDBDatabase> | null = null;
+  const db = () => (dbP ||= new Promise((ok, bad) => {
+    const r = indexedDB.open('stayintab-work', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('items');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => { dbP = null; bad(r.error || new Error('This browser’s storage is not available.')); };
+  }));
+  const store = async (f: HTMLIFrameElement, m: { op?: string; key?: unknown; value?: unknown }) => {
+    const prefix = new URL(f.src, location.href).pathname + '|';
+    const key = prefix + String(m.key ?? '');
+    const d = await db();
+    return new Promise((ok, bad) => {
+      const tx = d.transaction('items', m.op === 'get' ? 'readonly' : 'readwrite');
+      const st = tx.objectStore('items');
+      let req: IDBRequest | null = null;
+      if (m.op === 'get') req = st.get(key);
+      else if (m.op === 'put') req = st.put(m.value, key);
+      else if (m.op === 'del') req = st.delete(key);
+      else if (m.op === 'clear') req = st.delete(IDBKeyRange.bound(prefix, prefix + '\uffff'));
+      else { bad(new Error('Unknown storage request.')); return; }
+      tx.oncomplete = () => ok(m.op === 'get' ? req!.result : true);
+      tx.onerror = () => bad(tx.error);
+      tx.onabort = () => bad(tx.error || new Error('Not enough space in this browser to save the work.'));
+    });
+  };
+  (window as unknown as { sitWorkStore: typeof store }).sitWorkStore = store;
+</script>

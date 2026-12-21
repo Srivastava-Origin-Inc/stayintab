@@ -1,0 +1,218 @@
+---
+import Base from '../layouts/Base.astro';
+import AdSlot from '../components/AdSlot.astro';
+import ToolFrame from '../components/ToolFrame.astro';
+import { tools, bySlug, hubs, variantsOf, type Tool } from '../data/tools';
+import { help } from '../data/help';
+import Tile from '../components/Tile.astro';
+import { ADS_ENABLED } from '../config';
+
+export function getStaticPaths() {
+  return tools.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
+}
+const { tool } = Astro.props as { tool: Tool };
+const hub = hubs[tool.hub];
+const parent = tool.variantOf ? bySlug[tool.variantOf] : undefined;
+const variants = variantsOf(tool.variantOf || tool.slug).filter((v) => v.slug !== tool.slug);
+const url = `https://stayintab.com/${tool.slug}/`;
+const sections = help[tool.slug] ?? [];
+// The organisation in full is on About and Privacy (src/data/org.ts); here, the same one by @id.
+const org = { '@type': 'Organization', '@id': ORG['@id'], name: ORG.name, url: ORG.url };
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', '@id': url + '#app', name: tool.h1, url,
+    description: tool.description, abstract: tool.intro,
+    applicationCategory: { payments: 'FinanceApplication', developer: 'DeveloperApplication', pdf: 'UtilitiesApplication', image: 'MultimediaApplication', everyday: 'UtilitiesApplication', calculators: 'UtilitiesApplication' }[tool.hub],
+    operatingSystem: 'Any (runs in the browser)', browserRequirements: 'Requires JavaScript and WebAssembly',
+    isAccessibleForFree: true, inLanguage: 'en',
+    featureList: [...tool.steps, 'Runs locally in the browser; the tool cannot make network requests', 'No account or installation'],
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: org, provider: org,
+    isPartOf: { '@type': 'WebSite', name: 'StayInTab', url: 'https://stayintab.com/' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: tool.faq.map(([q, a]) => ({
+    '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://stayintab.com/' },
+    { '@type': 'ListItem', position: 2, name: hub.name, item: 'https://stayintab.com' + hub.path },
+    { '@type': 'ListItem', position: 3, name: tool.name, item: url } ] },
+];
+const related = tool.related.map((s) => bySlug[s]).filter(Boolean);
+const guide = [
+  { id: 'about', label: 'About this tool' },
+  { id: 'how-to-use', label: 'How to use it' },
+  { id: 'questions', label: 'Questions' },
+  { id: 'more-tools', label: 'More tools' },
+];
+import { ORG } from '../data/org';
+---
+<Base title={tool.title} description={tool.description} jsonld={jsonld} current={tool.variantOf || tool.slug} markdown={`/${tool.slug}.md`}>
+  <p class="crumbs"><a href="/">Home</a> › <a href={hub.path}>{hub.name}</a></p>
+  <div class="toolhead">
+    <Tile tool={tool} size="lg" />
+    <div><h1>{tool.h1}</h1><p class="lede">{tool.description}</p></div>
+    <!-- The guide to the tool (about, steps, questions, related tools), from a menu at the top right.
+         Each choice opens its section just below the tool. -->
+    <div class="guide-menu">
+      <button type="button" class="guide-btn" aria-haspopup="true" aria-expanded="false" aria-controls="guide-list"><span aria-hidden="true">⋮</span> Guide</button>
+      <ul id="guide-list" class="guide-list" hidden>
+        {guide.map((g) => <li><a href={`#${g.id}`} data-panel={g.id}>{g.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+  <div class:list={[{ withads: ADS_ENABLED }]}>
+    <div>
+      <ToolFrame slug={tool.slug} name={tool.name} height={tool.frameHeight} print={tool.print} />
+      {(parent || variants.length > 0) && (
+        <p class="variants">
+          {parent && <>Part of <a href={`/${parent.slug}/`}>{parent.name}</a>, which has every option. </>}
+          {variants.length > 0 && <>{parent ? 'Also: ' : 'Quick pages: '}{variants.map((v, i) => <>{i > 0 && ' · '}<a href={`/${v.slug}/`}>{v.name}</a></>)}</>}
+        </p>
+      )}
+      <AdSlot size="728x90" slot={`${tool.slug}-incontent`} />
+      <!-- The guide's sections, opened from the Guide menu above the tool. Every one is in the HTML
+           (hidden="until-found"): search engines and AI assistants read it all, and the browser's
+           find-in-page opens the section holding a match. One open at a time, none at first; a link
+           to #about, #how-to-use, #questions or #more-tools opens that one. -->
+      <div class="guide">
+        <section id="about" class="guide-panel prose" hidden="until-found">
+          <div class="guide-head"><h2 tabindex="-1">About this tool</h2><button type="button" class="guide-close" aria-label="Close About this tool">×</button></div>
+          <p>{tool.intro}</p>
+          {sections.map((sec) => (
+            <>
+              <h3>{sec.h}</h3>
+              {sec.p.map((para) => <p>{para}</p>)}
+              {sec.list && <ul>{sec.list.map((li) => <li>{li}</li>)}</ul>}
+            </>
+          ))}
+          {tool.table && (
+            <>
+              <h3>{tool.table.caption}</h3>
+              <div class="scroll"><table class="t">
+                <thead><tr><th>{tool.table.head[0]}</th><th>{tool.table.head[1]}</th></tr></thead>
+                <tbody>{tool.table.rows.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+              </table></div>
+            </>
+          )}
+        </section>
+        <section id="how-to-use" class="guide-panel prose" hidden="until-found">
+          <div class="guide-head"><h2 tabindex="-1">How to use it</h2><button type="button" class="guide-close" aria-label="Close How to use it">×</button></div>
+          <ol>{tool.steps.map((s) => <li>{s}</li>)}</ol>
+        </section>
+        <section id="questions" class="guide-panel prose" hidden="until-found">
+          <div class="guide-head"><h2 tabindex="-1">Questions</h2><button type="button" class="guide-close" aria-label="Close Questions">×</button></div>
+          {tool.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+        </section>
+        <section id="more-tools" class="guide-panel next" hidden="until-found">
+          <div class="guide-head"><h2 tabindex="-1">More tools</h2><button type="button" class="guide-close" aria-label="Close More tools">×</button></div>
+          <div class="cards">
+            {related.map((r) => <a class="card" href={`/${r.slug}/`}><Tile tool={r} /><div><strong>{r.name}</strong><span class="b">{r.blurb}</span></div></a>)}
+          </div>
+        </section>
+      </div>
+    </div>
+    {ADS_ENABLED && (
+      <aside>
+        <AdSlot size="300x250" slot={`${tool.slug}-side-top`} />
+        <AdSlot size="300x600" slot={`${tool.slug}-side-sticky`} />
+      </aside>
+    )}
+  </div>
+</Base>
+<script>
+  // The Guide menu (top right of the tool's title) and its sections below the tool. One section open
+  // at a time; they start hidden="until-found" so find-in-page can still reach them.
+  const btn = document.querySelector<HTMLButtonElement>('.guide-btn')!;
+  const list = document.getElementById('guide-list')!;
+  const items = [...list.querySelectorAll<HTMLAnchorElement>('a[data-panel]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('.guide-panel')];
+
+  const show = (open: HTMLElement | null) => {
+    for (const p of panels) {
+      if (p === open) p.removeAttribute('hidden');
+      else p.setAttribute('hidden', 'until-found');
+    }
+    for (const a of items) {
+      if (a.dataset.panel === open?.id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  // Scroll to a point clear of the sticky header (and, on narrow screens, the tool strip under it).
+  const reveal = (el: Element) => {
+    const covered = Math.max(0, ...[...document.querySelectorAll('header.top, .strip')]
+      .map((b) => (getComputedStyle(b).position === 'sticky' ? b.getBoundingClientRect().bottom : 0)));
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - covered - 12 });
+  };
+  const openPanel = (p: HTMLElement) => {
+    show(p);
+    history.replaceState(null, '', '#' + p.id);
+    reveal(p);
+    p.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  };
+
+  const menu = (on: boolean, focusFirst = false) => {
+    list.hidden = !on;
+    btn.setAttribute('aria-expanded', String(on));
+    if (on && focusFirst) items[0].focus();
+  };
+  btn.addEventListener('click', () => menu(list.hidden));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); menu(true, true); }
+  });
+  list.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === 'Escape') { menu(false); btn.focus(); }
+  });
+  for (const a of items) a.addEventListener('click', (e) => {
+    e.preventDefault();
+    menu(false);
+    openPanel(document.getElementById(a.dataset.panel!)!);
+  });
+  // A click anywhere else, or Escape, closes the menu.
+  document.addEventListener('click', (e) => {
+    if (!list.hidden && !(e.target as Element).closest('.guide-menu')) menu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !list.hidden) { menu(false); btn.focus(); }
+  });
+
+  for (const p of panels) {
+    p.querySelector('.guide-close')?.addEventListener('click', () => {
+      show(null);
+      history.replaceState(null, '', location.pathname + location.search);
+      // Back up to the title and its Guide button, ready to pick another section.
+      reveal(document.querySelector('.crumbs') || btn);
+      btn.focus({ preventScroll: true });
+    });
+    // Find-in-page revealed this section: fold the others.
+    p.addEventListener('beforematch', () => show(p));
+  }
+  // A link to a section, or to something inside one, opens it.
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    const p = el && panels.find((x) => x.contains(el));
+    if (!p) return;
+    show(p);
+    reveal(el);
+    keepInView(el);
+  };
+  // The tool frame above grows as the tool loads, which pushes an opened section down out of
+  // view. Put it back each time the frame changes size, for up to 15 s (a slow phone can take
+  // that long to load a tool), and stop as soon as the person scrolls or uses the page.
+  let keepUntil = 0, kept: Element | null = null;
+  const keepInView = (el: Element) => { kept = el; keepUntil = performance.now() + 15000; };
+  const stopKeeping = () => { keepUntil = 0; };
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, stopKeeping, { passive: true });
+  // Anything that moves the page while it loads counts: the tool frame growing, fonts and the rest
+  // of the page settling, and the browser's own jump when loading finishes.
+  const hold = () => { if (kept && performance.now() < keepUntil) reveal(kept); };
+  const settle = new ResizeObserver(hold);
+  const frame = document.querySelector('iframe[data-tool-frame]');
+  if (frame) settle.observe(frame);
+  settle.observe(document.body);
+  addEventListener('load', () => requestAnimationFrame(hold));
+  document.fonts?.ready.then(hold);
+  fromHash();
+  addEventListener('hashchange', fromHash);
+</script>

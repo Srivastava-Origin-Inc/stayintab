@@ -1,0 +1,10 @@
+StayInTab "Blur image" (Find faces) uses the version-RFB-640 face detection model.
+
+Model: Ultra-Light-Fast-Generic-Face-Detector-1MB, by Linzaer (linzai).
+https://github.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB
+File: models/onnx/version-RFB-640.onnx at commit dffdddda9794a50607cba8f318507a28c1c27cab (2022-02-10).
+Licensed under the MIT License (LICENSE-ULFD, copied from the same commit).
+sha256 of the file, unchanged: 8f4c659275977e7a3bfbfa339a9c769ad793df50f9c0baa8c14b11baa1646430
+
+The model is used as published, with no changes. It only finds where faces are (boxes and a
+confidence score); it does not identify people.

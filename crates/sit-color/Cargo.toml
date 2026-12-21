@@ -1,0 +1,16 @@
+[package]
+name = "sit-color"
+description = "Colour conversion (HEX, RGB, HSL, HWB, OKLCH, OKLab, CMYK) and WCAG contrast"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true

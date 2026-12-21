@@ -1,0 +1,42 @@
+---
+// The site menu at the top right of every page: About, Privacy and Contact, which were otherwise only
+// in the footer. Styled and used like the Guide menu on tool pages.
+---
+<div class="site-menu">
+  <button type="button" class="site-menu-btn" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="site-menu-list">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g></svg>
+  </button>
+  <ul id="site-menu-list" class="menu-list" hidden>
+    <li><a href="/about/">About StayInTab<span>How your data stays private</span></a></li>
+    <li><a href="/privacy/">Privacy</a></li>
+    <li><a href="mailto:hello@stayintab.com?subject=StayInTab">Contact us<span>hello@stayintab.com</span></a></li>
+  </ul>
+</div>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.site-menu-btn')!;
+  const list = document.getElementById('site-menu-list')!;
+  const items = [...list.querySelectorAll<HTMLAnchorElement>('a')];
+  const here = location.pathname;
+  for (const a of items) if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+  const menu = (on: boolean, focusFirst = false) => {
+    list.hidden = !on;
+    btn.setAttribute('aria-expanded', String(on));
+    if (on && focusFirst) items[0].focus();
+  };
+  btn.addEventListener('click', () => menu(list.hidden));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); menu(true, true); }
+  });
+  list.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (!list.hidden && !(e.target as Element).closest('.site-menu')) menu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !list.hidden) { menu(false); btn.focus(); }
+  });
+</script>

@@ -1,0 +1,26 @@
+[package]
+name = "sit-image"
+description = "Resize, crop, rotate, compress and convert images"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# The page's WebAssembly entry points. Other engines that reuse the image code turn this off.
+default = ["exports"]
+exports = []
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sit-zip = { path = "../sit-zip" }
+jpeg-encoder = "0.6.1"
+image-webp = "0.2.0"
+color_quant = "2.0.0"
+png = "0.18.1"

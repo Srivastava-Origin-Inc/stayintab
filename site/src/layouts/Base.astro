@@ -1,0 +1,86 @@
+---
+import '@fontsource/red-hat-display/700.css';
+import '@fontsource/red-hat-text/400.css';
+import '@fontsource/red-hat-text/600.css';
+import '@fontsource/red-hat-mono/400.css';
+import '@fontsource/red-hat-mono/600.css';
+import '../styles/site.css';
+import ToolNav from '../components/ToolNav.astro';
+import { hubs, hubOrder } from '../data/tools';
+import Search from '../components/Search.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+interface Props { title: string; description: string; jsonld?: object[]; current?: string; markdown?: string; noindex?: boolean }
+const { title, description, jsonld = [], current, markdown, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Drawn at build time by build/og-images.mjs, from this page's heading and description.
+const ogImage = new URL(`/og/${ogName(Astro.url.pathname)}.png`, Astro.site).href;
+// Search results cut titles at about 60 characters. Keep the brand when it fits; past that,
+// leave it off (results show the site name separately) rather than have it cut mid-word.
+const fullTitle = title.includes('StayInTab') || `${title} | StayInTab`.length > 60 ? title : `${title} | StayInTab`;
+import { ogName } from '../../build/og-images.mjs';
+import SiteMenu from '../components/SiteMenu.astro';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:type" content="website" />
+  {!noindex && <>
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={fullTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+  </>}
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+  <script is:inline>
+    // Apply a saved light/dark choice before first paint (see ThemeToggle.astro).
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') {
+        document.documentElement.dataset.theme = t;
+        document.querySelectorAll('meta[name=theme-color]').forEach(function (m) { m.content = t === 'dark' ? '#0d1117' : '#ffffff'; });
+      }
+    } catch (e) {}
+  </script>
+  {markdown && <link rel="alternate" type="text/markdown" href={markdown} title="Markdown version" />}
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Site summary for AI assistants" />
+  {jsonld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="StayInTab home"><span class="mark" aria-hidden="true"></span>StayInTab</a>
+    <Search />
+    <a class="private" href="/about/">Nothing leaves your tab</a>
+    <ThemeToggle />
+    <SiteMenu />
+  </header>
+  <ToolNav current={current} />
+  <div class="shell">
+    <main id="main"><slot /></main>
+    <footer class="site">
+      <span>StayInTab · a Srivastava Origin Inc. product</span>
+      <nav aria-label="Footer">
+        {hubOrder.map((h) => <a href={hubs[h].path}>{hubs[h].name}</a>)}
+        <a href="/about/">About</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/llms.txt">For AI assistants</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

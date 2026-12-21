@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in a tool is wrong, broken or confusing.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do not attach private documents or real personal data: a made-up file that shows the problem is ideal.
+        For a security or privacy problem, email hello@stayintab.com instead (see SECURITY.md).
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      description: The page address, for example https://stayintab.com/merge-pdf/
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: For example Safari on iPhone 15, Chrome 131 on Windows 11.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots, the error message shown, or a made-up file that shows the problem.

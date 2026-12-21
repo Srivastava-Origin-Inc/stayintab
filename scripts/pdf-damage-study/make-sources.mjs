@@ -1,0 +1,18 @@
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const WORK = process.env.WORK || `${tmpdir()}/sit-pdf-damage`;
+import { pathToFileURL } from 'node:url';
+import { writeFileSync } from 'node:fs';
+const { chromium } = await import(pathToFileURL(ROOT + 'site/node_modules/playwright/index.mjs'));
+const { api } = await import('./engine.mjs');
+const OUT = WORK + '/src';
+const b = await chromium.launch(); const p = await b.newPage();
+await p.goto(pathToFileURL(fileURLToPath(new URL('page.html', import.meta.url))).href);
+writeFileSync(OUT + '/chrome-report.pdf', await p.pdf({ format: 'Letter' }));
+await b.close();
+writeFileSync(OUT + '/site-sample.pdf', api.sample_pdf('Site', 5));
+writeFileSync(OUT + '/site-scan.pdf', api.sample_scan_pdf(3));
+const rnd = new Uint8Array(48); crypto.getRandomValues(rnd);
+writeFileSync(OUT + '/site-protected.pdf', api.protect(api.sample_pdf('Locked', 4), JSON.stringify({ password: 'pw123', allow_print: true }), rnd));
+console.log('ok');

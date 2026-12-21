@@ -1,0 +1,17 @@
+[package]
+name = "sit-iso20022"
+description = "Offline ISO 20022 message viewer (pacs.008, camt.053)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+quick-xml.workspace = true
+serde.workspace = true
+serde_json.workspace = true

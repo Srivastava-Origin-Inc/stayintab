@@ -1,0 +1,8 @@
+---
+// Renders nothing until ads are enabled (see src/config.ts). When on, it reserves the
+// slot's size so the page does not shift when the ad loads.
+import { ADS_ENABLED } from '../config';
+interface Props { size: '728x90' | '300x250' | '300x600' | '320x100'; slot: string }
+const { size, slot } = Astro.props;
+---
+{ADS_ENABLED && <div class="ad" data-size={size} data-slot={slot} aria-hidden="true"></div>}

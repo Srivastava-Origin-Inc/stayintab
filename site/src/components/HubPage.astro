@@ -1,0 +1,28 @@
+---
+// A group page: every tool in one group, with breadcrumb data.
+import Base from '../layouts/Base.astro';
+import Tile from './Tile.astro';
+import { mainTools, tools, hubs, type Hub } from '../data/tools';
+interface Props { hub: Hub }
+const key = Astro.props.hub;
+const hub = hubs[key];
+const list = mainTools().filter((t) => t.hub === key);
+const pairs = tools.filter((t) => t.hub === key && t.variantOf);
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://stayintab.com/' },
+  { '@type': 'ListItem', position: 2, name: hub.name, item: 'https://stayintab.com' + hub.path } ] }];
+---
+<Base title={hub.h1} description={hub.intro} jsonld={jsonld}>
+  <p class="crumbs"><a href="/">Home</a> › {hub.name}</p>
+  <h1>{hub.h1}</h1>
+  <p class="lede">{hub.intro}</p>
+  <div class="cards">
+    {list.map((t) => <a class="card" href={`/${t.slug}/`}><Tile tool={t} size="lg" /><div><strong>{t.name}</strong><span class="b">{t.blurb}</span></div></a>)}
+  </div>
+  {pairs.length > 0 && (
+    <section class="pairs">
+      <h2>Popular conversions</h2>
+      <ul>{pairs.map((t) => <li><a href={`/${t.slug}/`}>{t.name}</a></li>)}</ul>
+    </section>
+  )}
+</Base>

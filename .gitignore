@@ -1,0 +1,6 @@
+/target
+node_modules/
+/site/dist/
+/site/.astro/
+/site/public/sandbox/pkg/
+test-results/

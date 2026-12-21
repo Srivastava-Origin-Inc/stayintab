@@ -1,0 +1,15 @@
+[package]
+name = "sit-markdown"
+description = "Markdown to safe HTML (GitHub-flavoured), for the Markdown editor"
+version.workspace = true
+edition.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde_json.workspace = true
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }

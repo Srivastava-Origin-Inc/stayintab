@@ -1,0 +1,17 @@
+[package]
+name = "sit-qrscan"
+description = "QR code reader: every QR code in a photo or screenshot"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde_json.workspace = true
+rqrr = "0.10"
+sit-qr = { path = "../sit-qr" }

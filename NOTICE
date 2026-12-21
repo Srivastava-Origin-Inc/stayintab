@@ -1,0 +1,32 @@
+StayInTab
+Copyright 2026 Srivastava Origin Inc.
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes or is built with the following third-party works, each under its own licence.
+Licence texts are kept beside the files they cover, or come with the package named.
+
+Bundled in the site
+- PDF.js (pdfjs-dist), Mozilla Foundation, Apache License 2.0.
+- Tesseract OCR engine (tesseract.js-core), Apache License 2.0.
+- Tesseract language data (tessdata_best, via the @tesseract.js-data packages), Apache License
+  2.0 (data) and MIT (packaging).
+- Mermaid, MIT License.
+- Red Hat Display, Red Hat Text and Red Hat Mono fonts (via @fontsource), SIL Open Font License 1.1.
+
+Bundled in the WebAssembly engines
+- U²-Netp model (crates/sit-bgai/model), Xuebin Qin et al., Apache License 2.0; ONNX conversion
+  from the rembg project, MIT License. Changes are described in crates/sit-bgai/model/NOTICE.txt.
+- Ultra-Light-Fast-Generic-Face-Detector-1MB model (crates/sit-face/model), Linzaer, MIT License.
+- EFF Large Wordlist (crates/sit-password/data), Electronic Frontier Foundation, Creative Commons
+  Attribution 3.0 United States (CC BY 3.0 US).
+- Rust crates listed in Cargo.lock, under MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 and
+  similar permissive licences.
+
+Required acknowledgements
+- This software is based in part on the work of the Independent JPEG Group (JPEG decoding).
+- Unicode data: Copyright © 1991-2025 Unicode, Inc., under the Unicode License v3.
+
+Name and logo
+The Apache License does not grant permission to use the StayInTab name or logo (section 6). If
+you publish a modified copy, please give it a different name.

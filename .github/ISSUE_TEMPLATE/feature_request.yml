@@ -1,0 +1,21 @@
+name: Tool idea or improvement
+description: Suggest a new tool, or a change to one.
+labels: [idea]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do?
+      description: The task, in your words, for example "fit a passport scan under 200 KB for an upload portal".
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Other tools you use, and what is missing or annoying.
+  - type: input
+    id: tool
+    attributes:
+      label: Related tool, if any
+      description: The StayInTab page it would belong to.

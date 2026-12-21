@@ -1,0 +1,64 @@
+# Cloudflare Pages headers.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# worker-src blob: and inline styles here; each frame's own meta CSP narrows them: workers only
+# where a tool runs its engine in the background, inline styles only in the Markdown tools (Mermaid
+# diagrams carry their own <style>). Both policies apply, so the stricter one wins.
+/sandbox/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src blob:; frame-ancestors 'self'
+  X-Robots-Tag: noindex
+
+# The tool frame pages only. no-transform stops Cloudflare adding its analytics beacon (or
+# anything else) to them. It must not apply to scripts: it also turns off compression.
+/sandbox/:tool/
+  Cache-Control: no-transform
+
+# Files whose URL changes whenever their content does: Astro's fingerprinted CSS and fonts, the
+# tool scripts and engines (requested with ?v=<build>), and pdf.js (in a folder per version).
+# Browsers keep them for a year and never ask again.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/sandbox/pkg/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/sandbox/tools/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/sandbox/shell.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/sandbox/shell.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Tool frames run with an opaque origin, so the ES modules they load (pdf.js) must allow any
+# origin. These are public static files; this does not open the frames to anything.
+/sandbox/pdfjs-boot.mjs
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+
+/sandbox/tesseract-boot.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/sandbox/mermaid-boot.js
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+
+/sandbox/vendor/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *

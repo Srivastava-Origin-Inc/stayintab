@@ -1,0 +1,20 @@
+[package]
+name = "sit-sheet"
+description = "Spreadsheets: Excel and OpenDocument to CSV, CSV to Excel"
+version.workspace = true
+edition.workspace = true
+# calamine 0.40 and rust_xlsxwriter 0.106 need Rust 1.89.
+rust-version = "1.89"
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde_json.workspace = true
+calamine = { version = "=0.40.0", default-features = false }
+rust_xlsxwriter = { version = "=0.106.0", default-features = false, features = ["wasm"] }
+# Already used by both libraries; for the "all sheets" ZIP.
+zip = { version = "9", default-features = false, features = ["deflate"] }

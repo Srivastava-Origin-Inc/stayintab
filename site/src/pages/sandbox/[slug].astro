@@ -1,0 +1,45 @@
+---
+// The page that actually runs a tool. It is loaded only inside a sandboxed iframe.
+// Its CSP forbids every network request (connect-src 'none'); the WebAssembly engine is
+// embedded in bytes.js so nothing needs to be fetched after load.
+import { tools, type Tool } from '../../data/tools';
+import { BUILD } from '../../data/build';
+export function getStaticPaths() {
+  return tools.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
+}
+const { tool } = Astro.props as { tool: Tool };
+const csp = [
+  "default-src 'none'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  // Mermaid diagrams (Markdown tools) carry their own <style>; every other frame refuses inline styles.
+  tool.inlineStyles ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'",
+  "img-src 'self' data: blob:",
+  "connect-src 'none'",
+  "form-action 'none'",
+  "base-uri 'none'",
+  "frame-src 'none'",
+  // Only a tool that runs its engine in the background may start a worker, and only from a
+  // blob: URL it made itself. The worker inherits this policy, connect-src 'none' included.
+  tool.worker ? 'worker-src blob:' : "worker-src 'none'",
+].join('; ');
+const pkg = `/sandbox/pkg/${tool.crate}`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content={csp} />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{tool.name}</title>
+  <link rel="stylesheet" href={`/sandbox/shell.css?v=${BUILD}`} />
+</head>
+<body>
+  <div id="app" data-tool={tool.slug} data-v={BUILD} data-preset={tool.preset ? JSON.stringify(tool.preset) : undefined}><p class="loading">Loading {tool.name}…</p></div>
+  <script is:inline src={`${pkg}/bytes.js?v=${BUILD}`}></script>
+  <script is:inline src={`${pkg}/engine.js?v=${BUILD}`}></script>
+  <script is:inline src={`/sandbox/shell.js?v=${BUILD}`}></script>
+  {(tool.modules || []).map((m) => <script is:inline type="module" src={`${m}?v=${BUILD}`}></script>)}
+  <script is:inline src={`/sandbox/tools/${tool.ui || tool.slug}.js?v=${BUILD}`}></script>
+</body>
+</html>

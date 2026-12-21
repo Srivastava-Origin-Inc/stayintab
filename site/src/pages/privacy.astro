@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { ORG, ORG_REF, SITE_URL } from '../data/org';
+import { ADS_ENABLED } from '../config';
+// Turning ads on (PUBLIC_ADS=true) needs this page rewritten first: say ads are on, name the consent
+// tool for visitors who need one, and change the date. Until then the build stops here.
+if (ADS_ENABLED) {
+  throw new Error('Ads are on, but the Privacy page still says advertising is not enabled. Update src/pages/privacy.astro (Advertising section, consent tool, date) and remove this check.');
+}
+const jsonld = [
+  ORG,
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Privacy', url: `${SITE_URL}privacy/`, about: ORG_REF, publisher: ORG_REF },
+];
+---
+<Base jsonld={jsonld} title="Privacy" description="How StayInTab handles tool data, cookieless analytics, local preferences and advertising.">
+  <h1>Privacy</h1>
+  <div class="prose">
+    <p><strong>Last updated: December 20, 2026.</strong></p>
+    <p>StayInTab is operated by Srivastava Origin Inc., Toronto, Ontario, Canada. This policy explains how information is handled when you visit the site and use its tools.</p>
+    <h2>Data you put into tools</h2>
+    <p>Never collected. The tools run in your browser and are blocked from sending network requests.</p>
+    <h2>Hosting and security</h2>
+    <p>Cloudflare hosts and delivers this site. As with any website, each visit sends Cloudflare technical details it needs to deliver the page and protect the site from attacks: your IP address, your browser type and the address of the page you asked for. We do not use them to identify you. Cloudflare processes them under its own privacy policy. Tool data never reaches Cloudflare, because the tools cannot send anything over the network.</p>
+    <h2>Analytics</h2>
+    <p>We use Cloudflare Web Analytics, which sets no cookies and does not follow you across sites. It counts page views, with the referring site, country, browser and page load time, in aggregate. It runs only on the site’s pages, never inside a tool frame, so it cannot see anything you paste or open in a tool.</p>
+    <h2>Bot protection</h2>
+    <p>Cloudflare, which serves this site, adds a small script to the site’s pages that helps tell people from automated traffic, so the site can be protected from abuse. It may read technical details of your browser and how the page is used, which Cloudflare processes under its own privacy policy. Like the analytics, it runs only on the site’s pages, never inside a tool frame, so it cannot see anything you paste or open in a tool. Search engines and AI assistants are not blocked by it.</p>
+    <h2>Local preferences</h2>
+    <p>Your browser stores your light or dark theme preference in local storage. You can remove it by clearing this site’s data in your browser settings.</p>
+    <p>If you tick “Keep my work in this browser” in the PDF workspace, your files and changes are saved in this browser’s own storage (IndexedDB) on your device, so you can continue later. They are never sent to us or anyone else. Signatures and passwords are not saved. Untick the box or use “Clear saved work” to remove them, or clear this site’s data in your browser settings.</p>
+    <h2>Advertising</h2>
+    <p>Advertising is not currently enabled. Google AdSense is our intended advertising provider. Publishing an <code>ads.txt</code> file identifies an authorized seller; it does not itself load advertisements or set advertising cookies.</p>
+    <p>If Google ads are displayed, third-party vendors, including Google, may use cookies to serve ads based on your previous visits to this site or other websites. Google’s advertising cookies allow Google and its partners to personalize ads based on those visits. Ads would appear on the surrounding page, not inside the sandboxed tool frame; tool inputs and files are not sent to advertising providers.</p>
+    <p>Where consent is required, advertising will remain disabled until the appropriate consent controls are in place. No advertising cookies are set by an AdSense integration in the current site.</p>
+    <p>Learn <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from partner sites</a> and read <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a>. You can manage or opt out of personalized Google ads in <a href="https://adssettings.google.com/">Google Ad Settings</a>, and manage participating third-party advertising providers at <a href="https://optout.aboutads.info/">YourAdChoices</a>. Your browser settings also let you block or delete cookies.</p>
+    <h2>Contact</h2>
+    <p>Srivastava Origin Inc., Toronto, Ontario, Canada. Email <a href="mailto:hello@stayintab.com">hello@stayintab.com</a>.</p>
+    <p>If you email us, the message passes through our email providers (Cloudflare forwards mail sent to stayintab.com to our mailbox). We use your address and what you write only to reply and to fix what you report. We do not add you to any mailing list or share your email.</p>
+  </div>
+</Base>

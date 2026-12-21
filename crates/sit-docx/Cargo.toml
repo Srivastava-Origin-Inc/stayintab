@@ -1,0 +1,16 @@
+[package]
+name = "sit-docx"
+description = "Rebuild paragraphs, headings and lists from positioned PDF text and write them as a Word (.docx) file"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sit-zip = { path = "../sit-zip" }

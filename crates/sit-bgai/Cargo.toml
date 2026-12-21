@@ -1,0 +1,28 @@
+[package]
+name = "sit-bgai"
+description = "AI background removal (U2-Netp) run in the browser"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tract-onnx = "0.21.21"
+
+# tract pulls in rand, whose getrandom needs its browser backend on wasm32 (never called at run time).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["js"] }
+
+# Build settings read by scripts/build-wasm.sh:
+#   wasm-simd: compile with WebAssembly SIMD (about 5x faster here; all current browsers).
+#   lazy-global: loaded on demand by a page under this global name, never as its main engine.
+[package.metadata.stayintab]
+wasm-simd = true
+lazy-global = "sitAi"

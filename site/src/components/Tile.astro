@@ -1,0 +1,6 @@
+---
+import type { Tool } from '../data/tools';
+interface Props { tool: Tool; size?: 'sm' | 'lg' }
+const { tool, size = 'sm' } = Astro.props;
+---
+<span class:list={['tile', `tile-${tool.hub}`, `tile-${size}`, { 'tile-long': tool.glyph.length > 3 }]} aria-hidden="true">{tool.glyph}</span>

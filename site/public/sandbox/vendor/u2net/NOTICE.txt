@@ -1,0 +1,20 @@
+StayInTab "Remove background" (Photo, AI) uses the U²-Netp model.
+
+Model: U²-Netp, from "U²-Net: Going Deeper with Nested U-Structure for Salient Object Detection",
+Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaiane and Martin Jagersand,
+Pattern Recognition, 2020. https://github.com/xuebinqin/U-2-Net
+Licensed under the Apache License, Version 2.0 (LICENSE-U2NET).
+
+ONNX conversion: the u2netp.onnx file published by the rembg project
+(https://github.com/danielgatis/rembg), MIT License (LICENSE-REMBG).
+sha256 of the file as downloaded: 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+
+Changes made by Srivastava Origin Inc. (2026-12-19), so the model runs in the tract engine:
+- The input is fixed at 1 x 3 x 320 x 320.
+- The 38 Resize layers use coordinate_transformation_mode "half_pixel" instead of
+  "pytorch_half_pixel" (identical for every output size in this model, all of which exceed 1),
+  and take constant scale factors (2, 4, 8, 16 or 32) instead of sizes computed at run time.
+- The 608 nodes that only computed those sizes were removed.
+The changed model's output matches the original to within 0.00002 (onnxruntime, tested on photos
+and random input). Weights are unchanged.
+sha256 of the changed file shipped here: 87e5552637f35180e54d9f93e2b6fc225104eb8e27c02fcbcad0760d514cfb18

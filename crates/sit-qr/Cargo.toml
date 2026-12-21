@@ -1,0 +1,21 @@
+[package]
+name = "sit-qr"
+description = "QR code generator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+qrcode = { version = "0.14", default-features = false }
+
+[dev-dependencies]
+# Tests decode generated codes with an independent reader.
+rqrr = "0.10"

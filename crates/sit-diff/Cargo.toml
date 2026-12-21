@@ -1,0 +1,17 @@
+[package]
+name = "sit-diff"
+description = "Line and word text compare"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+similar = { version = "2", features = ["inline"] }
+serde.workspace = true
+serde_json.workspace = true

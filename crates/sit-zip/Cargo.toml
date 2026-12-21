@@ -1,0 +1,10 @@
+[package]
+name = "sit-zip"
+description = "Stored (uncompressed) ZIP writer shared by tools that return several files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[dependencies]

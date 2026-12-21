@@ -1,0 +1,15 @@
+---
+// Served by Cloudflare Pages with a 404 status for any path that does not exist. Without
+// it, Pages falls back to the home page with 200, which search engines report as soft 404s.
+import Base from '../layouts/Base.astro';
+import { tools } from '../data/tools';
+---
+<Base title="Page not found" description="This page does not exist on StayInTab." noindex>
+  <h1>Page not found</h1>
+  <div class="prose">
+    <p>There is nothing at this address. Use the search box above, or pick a tool:</p>
+    <ul>
+      {tools.map((t) => <li><a href={`/${t.slug}/`}>{t.name}</a>: {t.blurb}</li>)}
+    </ul>
+  </div>
+</Base>

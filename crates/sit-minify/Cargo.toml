@@ -1,0 +1,14 @@
+[package]
+name = "sit-minify"
+description = "HTML, CSS and JavaScript formatting and whitespace minification, checked to keep every token"
+version.workspace = true
+edition.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde_json.workspace = true

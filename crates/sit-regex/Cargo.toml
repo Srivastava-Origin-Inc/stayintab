@@ -1,0 +1,17 @@
+[package]
+name = "sit-regex"
+description = "Regular expression tester and explainer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+fancy-regex = { version = "0.21", default-features = false, features = ["std", "unicode", "variable-lookbehinds"] }

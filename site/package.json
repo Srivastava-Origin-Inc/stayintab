@@ -1,0 +1,33 @@
+{
+  "name": "stayintab-site",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "wasm": "../scripts/build-wasm.sh",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node tests/ai.test.mjs && node tests/sandbox.test.mjs && node tests/theme.test.mjs && node tests/export.test.mjs && node tests/guide.test.mjs && node tests/tools.test.mjs",
+    "test:browsers": "node tests/sandbox.test.mjs && SIT_BROWSER=firefox node tests/sandbox.test.mjs && SIT_BROWSER=webkit node tests/sandbox.test.mjs && SIT_BROWSER=firefox node tests/guide.test.mjs && SIT_BROWSER=webkit node tests/guide.test.mjs && SIT_BROWSER=firefox node tests/tools.test.mjs && SIT_BROWSER=webkit node tests/tools.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource/red-hat-display": "5.3.1",
+    "@fontsource/red-hat-mono": "5.3.1",
+    "@fontsource/red-hat-text": "5.3.1",
+    "@tesseract.js-data/deu": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/fra": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "astro": "5.18.2",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js-core": "6.1.2"
+  },
+  "devDependencies": {
+    "mermaid": "13.0.0",
+    "playwright": "1.63.0",
+    "sharp": "0.34.5"
+  }
+}

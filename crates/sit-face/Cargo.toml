@@ -1,0 +1,27 @@
+[package]
+name = "sit-face"
+description = "Face detection (Ultra-Light-Fast-Generic-Face-Detector) run in the browser, for Blur image"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tract-onnx = "0.21.21"
+
+# tract pulls in rand, whose getrandom needs its browser backend on wasm32 (never called at run time).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["js"] }
+
+# Build settings read by scripts/build-wasm.sh (see crates/sit-bgai/Cargo.toml):
+# SIMD, and loaded on demand under this global name when the person asks to find faces.
+[package.metadata.stayintab]
+wasm-simd = true
+lazy-global = "sitFace"

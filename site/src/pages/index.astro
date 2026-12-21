@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import AdSlot from '../components/AdSlot.astro';
+import Tile from '../components/Tile.astro';
+import { tools, mainTools, hubs, hubOrder, popular, bySlug } from '../data/tools';
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'StayInTab', alternateName: 'stayintab.com', url: 'https://stayintab.com/',
+    description: 'Free PDF, image, OCR, developer, calculator and payments tools that run in the browser. Data never leaves the tab.',
+    publisher: { '@type': 'Organization', name: 'Srivastava Origin Inc.', url: 'https://stayintab.com/' } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'StayInTab tools', itemListElement: tools.map((t, i) => ({
+    '@type': 'ListItem', position: i + 1, name: t.h1, url: `https://stayintab.com/${t.slug}/`, description: t.description })) },
+];
+---
+<Base title="StayInTab — Free, Private Browser Tools" description="Free PDF, image, OCR, calculator, QR code and JSON tools that run in your browser. Your files never leave the tab." jsonld={jsonld}>
+  <section class="intro">
+    <h1>StayInTab — Free, Private Browser Tools</h1>
+    <p class="lede">Merge PDFs, compress photos, count words and format JSON right here. Every tool runs in your browser, blocked from the network. No sign-up.<span class="kbd-hint"> Press <kbd>/</kbd> to search.</span></p>
+  </section>
+  <div class="group-head"><h2>Most used</h2></div>
+  <div class="cards popular">
+    {popular.map((s) => bySlug[s]).map((t) => (
+      <a class="card" href={`/${t.slug}/`}><Tile tool={t} size="lg" /><div><strong>{t.name}</strong><span class="b">{t.blurb}</span></div></a>
+    ))}
+  </div>
+  {hubOrder.map((h, i) => (
+    <>
+      <div class="group-head"><h2>{hubs[h].name}</h2><a href={hubs[h].path}>See all</a></div>
+      <div class="cards">
+        {mainTools().filter((t) => t.hub === h).map((t) => (
+          <a class="card" href={`/${t.slug}/`}><Tile tool={t} size="lg" /><div><strong>{t.name}</strong><span class="b">{t.blurb}</span></div></a>
+        ))}
+      </div>
+      {i === 0 && <AdSlot size="728x90" slot="home-mid" />}
+    </>
+  ))}
+  <section class="proof">
+    <div><h3>Nothing is uploaded</h3><p>Tools run in a sandbox the browser blocks from making network requests.</p></div>
+    <div><h3>Fast on big files</h3><p>WebAssembly engines handle large JSON, XML, PDFs and statements in a second or two.</p></div>
+    <div><h3>Check it yourself</h3><p>Open your browser’s developer tools, watch the Network tab and use any tool: nothing leaves the page. <a href="/about/">How it works</a></p></div>
+  </section>
+</Base>

@@ -1,0 +1,169 @@
+name: ci
+# Pull requests run the full tests. A merge to main (or a manual run) builds and deploys: the same
+# code already passed on its pull request. Direct pushes to main skip the tests, so changes should
+# go through pull requests.
+#
+# For speed, the work is split into jobs that run side by side:
+#   rust-tests ─────────────────────────────┐ (pull requests)
+#   build ──┬── browsers: chromium ─────────┤ (pull requests)
+#           ├── browsers: firefox  ─────────┤
+#           ├── browsers: webkit   ─────────┘
+#           └── deploy (main), with warm-cache beside it
+# The Rust build caches are shared by name (shared-key) between pull requests and main, so a pull
+# request starts from what main last compiled instead of from nothing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A newer push to a pull request makes its older test run pointless; deploys always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  # Test builds without debug info: much faster to compile and link, and tests do not need it.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_TERM_COLOR: always
+jobs:
+  rust-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: native
+      - run: cargo test --workspace
+
+  # The WebAssembly engines and the site, built once; the tests and the deploy use this build.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: wasm
+      # A prebuilt wasm-bindgen (seconds) instead of compiling it (about two minutes).
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.100
+      - run: ./scripts/build-wasm.sh
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      # The social preview images are drawn in Helvetica/Arial; Liberation Sans has the same widths.
+      # Only the deployed build needs them to look right.
+      - if: github.event_name != 'pull_request'
+        run: sudo apt-get install -y --no-install-recommends fonts-liberation
+      - run: npx astro build
+        working-directory: site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: site/dist
+          retention-days: 3
+
+  # The site in Chromium, Firefox and WebKit (Safari's engine) at the same time: sandbox, CSP and
+  # the AI worker behave differently across engines (Safari refused the worker's own script loads).
+  browsers:
+    if: github.event_name == 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      # Chromium as well, everywhere: tools.test.mjs uses it to print a test PDF.
+      - run: npx playwright install --with-deps ${{ matrix.engine }} chromium
+        working-directory: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: site/dist
+      # Chromium runs every test; the other engines run the ones that drive the browser itself.
+      - if: matrix.engine == 'chromium'
+        run: npm test
+        working-directory: site
+      - if: matrix.engine != 'chromium'
+        working-directory: site
+        env:
+          SIT_BROWSER: ${{ matrix.engine }}
+        run: node tests/sandbox.test.mjs && node tests/guide.test.mjs && node tests/tools.test.mjs
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      # Deploy only when the Cloudflare secrets exist (Settings > Secrets and variables > Actions).
+      CAN_DEPLOY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: site/dist
+      # Sitemap dates: today for pages whose content changed since the live site, the earlier date
+      # for the rest. The changed pages are also what IndexNow is told about after the deploy.
+      - name: Date changed pages in the sitemap
+        run: node scripts/sitemap-dates.mjs site/dist https://stayintab.com > changed.txt
+      # Publish to Cloudflare Pages. The project is created on the first run if it does not exist
+      # yet; later runs just upload the new build.
+      - name: Deploy to Cloudflare Pages
+        if: env.CAN_DEPLOY == 'true'
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4.14.0 pages project list | grep -qw stayintab \
+            || npx --yes wrangler@4.14.0 pages project create stayintab --production-branch main
+          npx --yes wrangler@4.14.0 pages deploy dist --project-name stayintab --branch main --commit-hash "$GITHUB_SHA"
+      # What the build cannot see: scripts Cloudflare adds at the edge, crawlers being challenged,
+      # and the tool frames' network-blocking headers as actually served. See scripts/check-live.mjs.
+      - name: Check the live site
+        if: env.CAN_DEPLOY == 'true'
+        run: |
+          sleep 20
+          node scripts/check-live.mjs https://stayintab.com
+      # Bing (behind ChatGPT search, Copilot and DuckDuckGo) and other IndexNow engines recrawl the
+      # changed pages within minutes. Only after the live site checks out.
+      - name: Tell search engines about changed pages (IndexNow)
+        if: env.CAN_DEPLOY == 'true'
+        run: node scripts/indexnow.mjs changed.txt https://stayintab.com
+
+  # Compiles the Rust tests on main, beside the deploy (it does not hold it up), so the next pull
+  # request's rust-tests job starts from a warm cache. Pull-request caches are private to their
+  # pull request; only main's are shared.
+  warm-cache:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: native
+      - run: cargo test --workspace --no-run

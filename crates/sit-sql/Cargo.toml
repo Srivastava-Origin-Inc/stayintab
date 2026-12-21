@@ -1,0 +1,17 @@
+[package]
+name = "sit-sql"
+description = "SQL format and minify, checked to change nothing but whitespace (and keyword case if asked)"
+version.workspace = true
+edition.workspace = true
+# The formatter (sqlformat 0.5) needs Rust 1.86.
+rust-version = "1.86"
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde_json.workspace = true
+sqlformat = { version = "=0.5.1", default-features = false }

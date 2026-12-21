@@ -1,0 +1,100 @@
+---
+// Header search: filters tools as you type. Press / anywhere to focus it.
+import { tools } from '../data/tools';
+const index = tools.map((t) => ({ s: t.slug, n: t.name, g: t.glyph, h: t.hub, k: `${t.name} ${t.h1} ${t.blurb} ${t.description}`.toLowerCase() }));
+---
+<form class="search" role="search" action="/" data-index={JSON.stringify(index)}>
+  <label class="sr" for="q">Search tools</label>
+  <input id="q" name="q" type="search" placeholder="Search tools" autocomplete="off" spellcheck="false" />
+  <kbd aria-hidden="true">/</kbd>
+  <ul class="results" role="listbox" hidden></ul>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>('form.search')!;
+  const input = form.querySelector('input')!;
+  const box = form.querySelector<HTMLUListElement>('.results')!;
+  const index: { s: string; n: string; g: string; h: string; k: string }[] = JSON.parse(form.dataset.index!);
+  let sel = 0;
+  let hits: typeof index = [];
+  // Typing mistakes: a query word may differ from a word of the tool's name or keywords by one
+  // edit (two for long words). Short words only by a missing or extra letter, so "pdf" does
+  // not find "png". Exact matches still come first.
+  const words = index.map((t) => t.k.split(/[^a-z0-9]+/).filter(Boolean));
+  const dist = (a: string, b: string, max: number) => {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev2: number[] = [], prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], prev2[j - 2] + 1);
+      }
+      prev2 = prev; prev = row;
+    }
+    return prev[b.length];
+  };
+  const near = (w: string, tok: string) => {
+    if (w.length < 3) return false;
+    const max = w.length >= 8 ? 2 : 1;
+    // Compare with the whole word and with its start, for a word still being typed.
+    for (const t of new Set([tok, tok.slice(0, w.length), tok.slice(0, w.length + 1)])) {
+      const d = dist(w, t, max);
+      if (d <= max && (w.length >= 5 || t.length !== w.length)) return true;
+    }
+    return false;
+  };
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    const qw = q.split(/\s+/).filter(Boolean);
+    const exact = q ? index.filter((t) => qw.every((w) => t.k.includes(w))) : [];
+    const fuzzy = q ? index.filter((t, i) => !exact.includes(t) && qw.every((w) => t.k.includes(w) || words[i].some((tok) => near(w, tok)))) : [];
+    hits = [...exact, ...fuzzy];
+    sel = 0;
+    box.replaceChildren(...hits.map((t, i) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `/${t.s}/`;
+      a.setAttribute('role', 'option');
+      if (i === sel) a.setAttribute('aria-selected', 'true');
+      const tile = document.createElement('span');
+      tile.className = `tile tile-${t.h} tile-sm${t.g.length > 3 ? ' tile-long' : ''}`;
+      tile.textContent = t.g;
+      a.append(tile, t.n);
+      li.append(a);
+      return li;
+    }));
+    if (q && !hits.length) {
+      const li = document.createElement('li');
+      li.className = 'none';
+      li.textContent = 'No tool matches yet';
+      box.append(li);
+    }
+    box.hidden = !q;
+  };
+  const move = (d: number) => {
+    const links = box.querySelectorAll('a');
+    if (!links.length) return;
+    links[sel]?.removeAttribute('aria-selected');
+    sel = (sel + d + links.length) % links.length;
+    links[sel].setAttribute('aria-selected', 'true');
+  };
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    if (e.key === 'Escape') { input.value = ''; render(); input.blur(); }
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (hits[sel]) location.href = `/${hits[sel].s}/`;
+  });
+  input.addEventListener('blur', () => setTimeout(() => (box.hidden = true), 150));
+  input.addEventListener('focus', render);
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) && !t.isContentEditable) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
+</script>

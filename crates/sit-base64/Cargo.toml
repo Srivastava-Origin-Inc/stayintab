@@ -1,0 +1,17 @@
+[package]
+name = "sit-base64"
+description = "Base64 and Base64url encode and decode"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64 = "0.22"

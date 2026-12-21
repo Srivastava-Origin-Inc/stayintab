@@ -1,0 +1,737 @@
+// The number base converter, the image colour picker, the SQL formatter, CSV ↔ Excel, the CSV
+// compare / merge / remove duplicates tools and Compress PDF's side-by-side view, used as a
+// person would.
+// Run after `npm run build`. Usage: node tests/tools.test.mjs   (SIT_BROWSER=firefox|webkit too)
+import { chromium, firefox, webkit } from 'playwright';
+import { spawn } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+
+const ENGINE = process.env.SIT_BROWSER || 'chromium';
+const PORT = 4333;
+const BASE = `http://localhost:${PORT}`;
+let failed = 0;
+const check = (name, ok, detail = '') => {
+  console.log(`${ok ? 'PASS' : 'FAIL'} [${ENGINE}] ${name}${ok ? '' : `\n   ${detail}`}`);
+  if (!ok) failed++;
+};
+
+const server = spawn('npx', ['astro', 'preview', '--port', String(PORT)], { stdio: 'ignore' });
+try {
+  for (let i = 0; i < 50; i++) { try { await fetch(BASE); break; } catch { await sleep(200); } }
+  const browser = await { chromium, firefox, webkit }[ENGINE].launch();
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, acceptDownloads: true });
+  const page = await context.newPage();
+  const errors = [];
+  // WebKit reports ResizeObserver loops as errors; they are notices, as the other tests treat them.
+  page.on('pageerror', (e) => { if (!/ResizeObserver loop/.test(e.message)) errors.push(e.message); });
+  const frame = page.frameLocator('iframe[data-tool-frame]');
+  // A result row in the section on screen (Numbers and Text both have a Binary row).
+  const row = (label) => frame.locator('section:not([hidden]) .fmt', { has: page.locator(`.k:text-is("${label}")`) }).locator('code');
+
+  // ---------- Number base converter ----------
+  await page.goto(`${BASE}/number-base-converter/`);
+  await frame.locator('#num').waitFor();
+  check('255 in every base', (await row('Binary').textContent()) === '11111111' && (await row('Hexadecimal').textContent()) === 'FF' && (await row('Octal').textContent()) === '377');
+  await frame.locator('#num').fill('0x1F');
+  check('0x1F is detected as hex: 31', (await row('Decimal').textContent()) === '31');
+  await frame.locator('#num').fill('-1');
+  const table = await frame.locator('details').getAttribute('open');
+  const firstRow = await frame.locator('details tbody tr').first().textContent();
+  check('-1 opens the two’s complement table: 8-bit FF', table !== null && firstRow.includes('FF') && firstRow.includes('255'), firstRow);
+  await frame.locator('details summary').click();
+  await frame.locator('#num').fill('-2');
+  check('closing the table keeps it closed while typing', (await frame.locator('details').getAttribute('open')) === null);
+  await frame.locator('#from').selectOption('2');
+  await frame.locator('#num').fill('1012');
+  check('a wrong digit is named', ((await frame.locator('.msg.bad').textContent()) || '').includes('“2” is not a binary digit'));
+  const big = '340282366920938463463374607431768211457'; // 2^128 + 1: past 64 bits and past JavaScript's exact range
+  await frame.locator('#from').selectOption('10');
+  await frame.locator('#num').fill(big);
+  check('a 39-digit number stays exact', (await row('Hexadecimal').textContent()) === '100000000000000000000000000000001');
+  // Review finding: the Base box lost focus after each keystroke, so 16 could not be typed.
+  await frame.locator('#num').fill('255');
+  await frame.locator('#extra').click();
+  await frame.locator('#extra').press('ControlOrMeta+a');
+  await frame.locator('#extra').pressSequentially('16');
+  check('the Base box keeps focus while typing: base 16 shows FF', (await frame.locator('#extra').inputValue()) === '16' && (await frame.locator('.fmt', { has: page.locator('#extra') }).locator('code').textContent()) === 'FF',
+    await frame.locator('#extra').inputValue());
+  await frame.getByRole('button', { name: 'Text', exact: true }).click();
+  await frame.locator('#text').fill('é');
+  check('text to codes: é is C3 A9', (await row('Hex').textContent()) === 'C3 A9');
+  await frame.getByRole('button', { name: 'Binary or hex to text' }).click();
+  await frame.locator('#codebase').selectOption('16');
+  await frame.locator('#codes').fill('0x48 0x69');
+  check('codes to text: 0x48 0x69 is Hi', (await frame.locator('.decoded').textContent()) === 'Hi');
+
+  // A focused page starts where it says.
+  await page.goto(`${BASE}/binary-to-decimal/`);
+  await frame.locator('#num').waitFor();
+  check('Binary to decimal opens reading binary: 1011 0110 = 182', (await frame.locator('#from').inputValue()) === '2' && (await row('Decimal').textContent()) === '182');
+  await page.goto(`${BASE}/text-to-binary/`);
+  await frame.locator('#text').waitFor();
+  check('Text to binary opens on the Text tab', await frame.locator('#text').isVisible() && !(await frame.locator('#num').isVisible()));
+
+  // ---------- SQL formatter ----------
+  await page.goto(`${BASE}/sql-formatter/`);
+  await frame.getByText('Formatted · 1 statement').waitFor();
+  const outSql = () => frame.locator('#out').inputValue();
+  check('SQL: the sample is formatted, keywords upper case', (await outSql()).startsWith('-- Top customers this year\nSELECT\n  c.id,'), (await outSql()).slice(0, 60));
+  await frame.locator('#in').fill("select `user name`, 'it\\'s  ok', [x] from t where a = 1 -- note");
+  await frame.locator('#dialect').selectOption('mysql');
+  await frame.getByRole('button', { name: 'Format', exact: true }).click();
+  const my = await outSql();
+  check('SQL: MySQL backticks and backslash strings kept exactly', my.includes('`user name`') && my.includes("'it\\'s  ok'") && my.includes('-- note'), my);
+  await frame.locator('#case').selectOption('2');
+  check('SQL: keywords lower case when chosen', (await outSql()).startsWith('select'));
+  await frame.getByRole('button', { name: 'Minify' }).click();
+  check('SQL: minify gives one line, comment kept as /* */', !(await outSql()).includes('\n') && (await outSql()).includes('/* note */'), await outSql());
+  await frame.locator('#in').fill('   ');
+  await frame.getByRole('button', { name: 'Format', exact: true }).click();
+  check('SQL: empty input asks for SQL', ((await frame.locator('.msg.bad').textContent()) || '').includes('Paste a SQL query'));
+
+  // ---------- CSV to Excel, and back with Excel to CSV ----------
+  const download = async (click, timeout = 30000) => {
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout }), click()]);
+    return { name: d.suggestedFilename(), bytes: await readFile(await d.path()) };
+  };
+  await page.goto(`${BASE}/csv-to-excel/`);
+  await frame.getByText('One sheet, “data”').waitFor();
+  const csvIn = 'id;name;amount;when;zip;card\n1;"Doe; J";12.5;2026-12-20;02134;4111111111111111\n2;Émile;0.1;2026-01-02;10001;340000000000009\n';
+  await frame.locator('#csv').fill(csvIn);
+  await frame.getByText('Read with semicolon as the separator, 6 columns').waitFor();
+  check('CSV to Excel: the semicolon separator is detected and shown', true);
+  check('CSV to Excel: leading zeros and long IDs are reported as kept as text', ((await frame.locator('.msg.note').textContent()) || '').includes('3 values'));
+  const xlsx = await download(() => frame.getByRole('button', { name: 'Download Excel file' }).click());
+  check('CSV to Excel: an .xlsx file is downloaded', xlsx.name === 'data.xlsx' && xlsx.bytes.subarray(0, 2).toString() === 'PK', xlsx.name);
+  const xlsxPath = join(tmpdir(), `sit-${process.pid}.xlsx`);
+  await writeFile(xlsxPath, xlsx.bytes);
+  await page.goto(`${BASE}/excel-to-csv/`);
+  await frame.getByText('sample-workbook.xlsx').waitFor();
+  check('Excel to CSV: the sample has two sheets', (await frame.locator('.chips button').count()) === 2);
+  // Review finding: after an unreadable file, the last workbook's data stayed and could be copied.
+  const badPath = join(tmpdir(), `sit-bad-${process.pid}.xlsx`);
+  await writeFile(badPath, Buffer.from('PK\u0003\u0004 this is not really a workbook'));
+  await frame.locator('input[type=file]').setInputFiles(badPath);
+  await frame.locator('.msg.bad').waitFor();
+  check('Excel to CSV: an unreadable file clears the previous one', (await frame.locator('.chips button').count()) === 0 && (await frame.locator('table').count()) === 0
+    && await frame.getByRole('button', { name: 'Download CSV' }).isDisabled() && await frame.getByRole('button', { name: 'Copy CSV' }).isDisabled());
+  await frame.locator('input[type=file]').setInputFiles(xlsxPath);
+  await frame.getByText(`sit-${process.pid}.xlsx`).waitFor();
+  const back = await download(() => frame.getByRole('button', { name: 'Download CSV' }).click());
+  const expected = 'id,name,amount,when,zip,card\r\n1,Doe; J,12.5,2026-12-20,02134,4111111111111111\r\n2,Émile,0.1,2026-01-02,10001,340000000000009\r\n';
+  check('round trip: CSV → Excel → CSV gives the same values', back.bytes.toString('utf8') === expected, JSON.stringify(back.bytes.toString('utf8')));
+  await frame.locator('#delim').selectOption(';');
+  await frame.locator('#bom').check();
+  const semi = await download(() => frame.getByRole('button', { name: 'Download CSV' }).click());
+  check('Excel to CSV: semicolons, BOM, and quotes where a value holds a semicolon', semi.bytes.toString('utf8').startsWith('\ufeffid;name') && semi.bytes.toString('utf8').includes('1;"Doe; J";12.5'));
+
+  // ---------- CSV: compare, merge, remove duplicates ----------
+  const tile = (label) => frame.locator('section:not([hidden]) .stats div', { hasText: label }).locator('b').textContent();
+  await page.goto(`${BASE}/compare-csv/`);
+  await frame.getByText('Rows matched by id.').waitFor();
+  check('Compare CSV: matched by the id column found for it: 1 added, 1 removed, 2 changed', (await tile('rows added')) === '1' && (await tile('rows removed')) === '1' && (await tile('rows changed')) === '2');
+  const diffs = await download(() => frame.getByRole('button', { name: 'Download differences (CSV)' }).click());
+  const dtext = diffs.bytes.toString('utf8');
+  check('Compare CSV: the differences file lists each change', dtext.startsWith('change,id,name,price,stock') && dtext.includes('changed,2,Standing desk,120 → 135,3') && dtext.includes('added,4,Coffee mug,9,30') && dtext.includes('removed,3,Office chair,60,8'), dtext);
+  await frame.locator('#key').selectOption('*rows*');
+  await frame.getByText('Whole rows compared').waitFor();
+  check('Compare CSV: whole rows: 3 added, 3 removed, nothing “changed”', (await tile('rows added')) === '3' && (await tile('rows removed')) === '3' && (await frame.locator('section:not([hidden]) .stats div', { hasText: 'rows changed' }).count()) === 0);
+
+  // Review finding: a file dropped in Compare went to the hidden Merge mode. Drop one on New.
+  const sandbox = page.frames().find((f) => f.url().includes('/sandbox/'));
+  const dt = await sandbox.evaluateHandle(() => { const d = new DataTransfer(); d.items.add(new File(['id,name,price,stock\r\n1,Desk lamp,45,12\r\n'], 'dropped.csv', { type: 'text/csv' })); return d; });
+  await frame.locator('#new').dispatchEvent('drop', { dataTransfer: dt });
+  await frame.getByText('dropped.csv').waitFor();
+  check('Compare CSV: a file dropped on the New box goes there', (await frame.locator('#new').inputValue()).includes('Desk lamp,45'));
+  await page.goto(`${BASE}/merge-csv/`);
+  await frame.getByText('2 files → 4 rows, 5 columns').waitFor();
+  await frame.locator('#m-dedupe').check();
+  await frame.getByText('1 duplicate row removed').waitFor();
+  const merged = await download(() => frame.getByRole('button', { name: 'Download merged CSV' }).click());
+  check('Merge CSV: columns matched by name, file names added, the copy across files removed',
+    merged.bytes.toString('utf8') === 'source_file,date,customer,amount,coupon\r\njanuary.csv,2026-01-04,Avery Moss,149.50,\r\njanuary.csv,2026-01-09,Sam Okafor,89.99,\r\nfebruary.csv,2026-02-02,Lee Jordan,1200,WINTER\r\n', JSON.stringify(merged.bytes.toString('utf8')));
+
+  await page.goto(`${BASE}/remove-duplicate-rows/`);
+  await frame.getByText('1 group of copies').waitFor();
+  await frame.locator('#d-case').check();
+  await frame.locator('#d-trim').check();
+  await frame.getByText('duplicates removed').waitFor();
+  await sleep(200);
+  check('Remove duplicates: ignoring case and spaces finds the third copy', (await tile('duplicates removed')) === '2');
+  await frame.locator('#d-case').uncheck();
+  await frame.locator('#d-trim').uncheck();
+  await frame.locator('input[data-col="name"]').uncheck();
+  await frame.locator('input[data-col="city"]').uncheck();
+  await sleep(200);
+  const cleaned = await download(() => frame.getByRole('button', { name: 'Download CSV without duplicates' }).click());
+  check('Remove duplicates: by email only, first copy kept, order kept',
+    cleaned.bytes.toString('utf8') === 'email,name,city\r\nann@example.com,Ann Lee,Toronto\r\nbo@example.com,Bo Chen,Ottawa\r\nAnn@Example.com ,Ann Lee,Toronto\r\ncy@example.com,Cy Diaz,Montreal\r\n', JSON.stringify(cleaned.bytes.toString('utf8')));
+
+  // ---------- Rotate image: Flip after a quarter turn mirrors what is on screen ----------
+  await page.goto(`${BASE}/rotate-image/`);
+  await frame.getByText('turned 90°').first().waitFor();
+  const snap = () => frame.locator('canvas').first().evaluate((c) => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    return { w: c.width, h: c.height, d: Array.from(d) };
+  });
+  const before = await snap();
+  await frame.getByRole('button', { name: 'Flip left to right (mirror)' }).click();
+  await sleep(150);
+  const after = await snap();
+  let mirrored = before.w === after.w && before.h === after.h, flipDiffs = 0;
+  for (let y = 0; mirrored && y < before.h; y += 7) for (let x = 0; x < before.w; x += 7) {
+    const a = (y * before.w + x) * 4, b = (y * before.w + (before.w - 1 - x)) * 4;
+    for (let k = 0; k < 3; k++) if (Math.abs(before.d[a + k] - after.d[b + k]) > 2) flipDiffs++;
+  }
+  check('Rotate image: after a 90° turn, Flip left to right mirrors the picture as shown', mirrored && flipDiffs === 0, `${before.w}x${before.h} → ${after.w}x${after.h}, ${flipDiffs} differing samples`);
+
+  // ---------- Tip calculator: no phantom cent, no "rounding up" unless asked ----------
+  await page.goto(`${BASE}/tip-calculator/`);
+  await frame.locator('input').first().waitFor();
+  await frame.locator('#bill').fill('2.20');
+  await frame.locator('#pct').fill('0');
+  await frame.locator('#people').fill('2');
+  await sleep(150);
+  const tipText = await frame.locator('#app').innerText();
+  check('Tip calculator: $2.20 between two is $1.10 each, with no “rounding up” note', tipText.includes('1.10') && !tipText.includes('1.11') && !/Rounding up/.test(tipText), tipText.slice(0, 300));
+  await frame.locator('#bill').fill('10');
+  await frame.locator('#people').fill('3');
+  await sleep(150);
+  check('Tip calculator: $10 three ways explains the 2 extra cents', /does not split evenly/.test(await frame.locator('#app').innerText()));
+
+  // ---------- Merge PDF: pages from different files in any order ----------
+  // Read a PDF with pdf.js inside the tool frame: each page's text and whether it draws a picture.
+  const readPdf = async (bytes) => {
+    const fr = page.frames().find((x) => x.url().includes('/sandbox/'));
+    return fr.evaluate(async (arr) => {
+      const { pdf } = await SIT.openPdf(new Uint8Array(arr));
+      const out = [];
+      for (let n = 1; n <= pdf.numPages; n++) {
+        const pg = await pdf.getPage(n);
+        const text = (await pg.getTextContent()).items.map((i) => i.str).join(' ');
+        const ops = await pg.getOperatorList();
+        const picture = ops.fnArray.includes(self.pdfjsLib.OPS.paintImageXObject);
+        out.push({ text, picture, rotate: pg.rotate });
+      }
+      return out;
+    }, Array.from(bytes));
+  };
+  await page.goto(`${BASE}/merge-pdf/`);
+  await frame.locator('.pagecard').nth(4).waitFor();
+  await frame.getByRole('button', { name: 'Move B page 1 earlier' }).click();
+  await frame.getByRole('button', { name: 'Move B page 1 earlier' }).click();
+  await frame.getByRole('button', { name: 'Turn A page 3 right' }).click();
+  await frame.getByRole('button', { name: 'Leave out B page 2' }).click();
+  await frame.getByText('one PDF of 4 pages, in your page order').waitFor();
+  const merged2 = await download(() => frame.getByRole('button', { name: 'Merge and download' }).click());
+  const mp = await readPdf(merged2.bytes);
+  const order = mp.map((x) => (x.text.match(/Sample [AB] - page \d/) || ['?'])[0]).join(' | ');
+  check('Merge PDF: pages from both files in the board order, one left out', order === 'Sample A - page 1 | Sample B - page 1 | Sample A - page 2 | Sample A - page 3', order);
+  check('Merge PDF: the turned page is turned in the file', mp[3] && mp[3].rotate === 90, JSON.stringify(mp.map((x) => x.rotate)));
+  // Review finding: moving a file kept nothing of a custom board.
+  await frame.getByRole('button', { name: 'Move sample-a.pdf down' }).click();
+  await frame.getByText('in your page order').waitFor();
+  // Letters follow the file order, so the page is checked by its file's name.
+  check('Merge PDF: moving a file keeps the page board as arranged', (await frame.locator('.pagecard').nth(1).getAttribute('aria-label')).startsWith('sample-b.pdf, page 1'), await frame.locator('.pagecard').nth(1).getAttribute('aria-label'));
+  await frame.getByRole('button', { name: 'Reset page order' }).click();
+  await frame.getByText('one PDF of 5 pages.').waitFor();
+  await frame.getByRole('button', { name: 'Move sample-b.pdf down' }).click();
+  // Review finding: the board ignored a reversed range.
+  await frame.getByRole('textbox', { name: 'Pages from sample-a.pdf' }).fill('3-1');
+  await sleep(200);
+  check('Merge PDF: the board follows a reversed range (3-1)', (await frame.locator('.pagecard .num').first().textContent()).includes('A page 3'), await frame.locator('.pagecard .num').first().textContent());
+  await frame.getByRole('textbox', { name: 'Pages from sample-a.pdf' }).fill('');
+  check('Merge PDF: Reset goes back to the file order', (await frame.locator('.pagecard .num').first().textContent()).includes('A page 1') && (await frame.locator('.pagecard .num').nth(3).textContent()).includes('B page 1'));
+
+  // ---------- Split PDF: pages from several files, into one PDF or several ----------
+  // Files out of a stored (uncompressed) ZIP: [{name, bytes}].
+  const unzip = (buf) => {
+    const out = [];
+    for (let i = 0; i + 30 < buf.length && buf.readUInt32LE(i) === 0x04034b50;) {
+      const size = buf.readUInt32LE(i + 18), nlen = buf.readUInt16LE(i + 26), xlen = buf.readUInt16LE(i + 28);
+      const name = buf.subarray(i + 30, i + 30 + nlen).toString();
+      const start = i + 30 + nlen + xlen;
+      out.push({ name, bytes: buf.subarray(start, start + size) });
+      i = start + size;
+    }
+    return out;
+  };
+  const pagesOf = async (bytes) => (await readPdf(bytes)).map((x) => (x.text.match(/Sample [AB] - page \d/) || ['?'])[0].replace('Sample ', '').replace(' - page ', ''));
+  await page.goto(`${BASE}/split-pdf/`);
+  await frame.getByText('New PDF, in this order: A1-2, B1, A5.').waitFor();
+  await frame.getByRole('button', { name: /^B page 3$/ }).click();
+  await frame.getByText('New PDF, in this order: A1-2, B1, A5, B3.').waitFor();
+  const one = await download(() => frame.getByRole('button', { name: /Download PDF of 5 pages/ }).click());
+  check('Split PDF: pages picked from two files, in click order', (await pagesOf(one.bytes)).join(' ') === 'A1 A2 B1 A5 B3', (await pagesOf(one.bytes)).join(' '));
+  await page.evaluate(() => scrollTo(0, 0)); // WebKit otherwise leaves the button under the sticky header
+  await frame.getByRole('button', { name: 'Split into separate PDFs' }).click();
+  await frame.locator('#pages').fill('');
+  await frame.getByRole('button', { name: /^A page 1$/ }).click();
+  await frame.getByRole('button', { name: /^A page 2$/ }).click();
+  await frame.getByRole('button', { name: '+ New part' }).click();
+  await frame.getByRole('button', { name: /^B page 3$/ }).click();
+  await frame.getByRole('button', { name: /^A page 6$/ }).click();
+  await frame.getByText('2 files: 1) A1-2 · 2) A6, B3').waitFor();
+  const zip = await download(() => frame.getByRole('button', { name: 'Download 2 PDFs as ZIP' }).click());
+  const inZip = unzip(zip.bytes);
+  const got = [];
+  for (const z of inZip) got.push(`${z.name}: ${(await pagesOf(z.bytes)).join(' ')}`);
+  check('Split PDF: clicked parts become separate PDFs, pages from both files', got.join(' | ') === 'sample-a-part-1.pdf: A1 A2 | sample-a-part-2.pdf: A6 B3', got.join(' | '));
+  // Review findings: separate runs clicked into one part stay one file; "end" is a page word.
+  await frame.locator('#pages').fill('');
+  await frame.getByRole('button', { name: /^A page 1$/ }).click();
+  await frame.getByRole('button', { name: /^A page 2$/ }).click();
+  await frame.getByRole('button', { name: /^A page 5$/ }).click();
+  await frame.getByText('1 file: 1) A1-2, A5').waitFor();
+  check('Split PDF: pages clicked into one part stay one file, even with gaps', true);
+  await frame.locator('#pages').fill('A5-end');
+  await frame.getByText('1) A5-6').waitFor();
+  check('Split PDF: “end” is read as the last page', true);
+  await page.evaluate(() => scrollTo(0, 0));
+  await frame.locator('#byevery').check();
+  await frame.locator('#every').fill('3');
+  await frame.getByText('3 files: 1) A1-3 · 2) A4-6 · 3) B1-3').waitFor();
+  check('Split PDF: every 3 pages, file by file', true);
+
+  // ---------- Sign PDF: never stamps the wrong picture ----------
+  await page.goto(`${BASE}/sign-pdf/`);
+  await frame.getByRole('button', { name: /Download signed PDF \(1 mark\)/ }).waitFor();
+  await frame.locator('#withdate').check();
+  await frame.getByRole('button', { name: 'Upload' }).click();
+  await frame.getByRole('button', { name: /Download signed PDF/ }).click();
+  check('Sign PDF: with the signature emptied (Upload tab, no photo), saving explains instead of stamping the date',
+    ((await frame.locator('.msg.bad').textContent().catch(() => '')) || '').includes('Your signature is empty'));
+
+  // ---------- Edit PDF: a signature among the edits ----------
+  await page.goto(`${BASE}/edit-pdf/`);
+  await frame.locator('.stage canvas').waitFor();
+  await frame.getByRole('button', { name: '✍ Signature' }).click();
+  await frame.locator('#typed').fill('Jordan Lee');
+  await frame.locator('.sigpreview img').waitFor();
+  const stageCanvas = frame.locator('.stage canvas');
+  const sb = await stageCanvas.boundingBox();
+  await stageCanvas.click({ position: { x: sb.width * 0.6, y: sb.height * 0.6 } });
+  await frame.getByRole('button', { name: 'Download edited PDF (3 changes)' }).waitFor();
+  const edited = await download(() => frame.getByRole('button', { name: /Download edited PDF/ }).click());
+  const ep = await readPdf(edited.bytes);
+  check('Edit PDF: the saved file has the signature picture and the typed text on page 1', ep[0].picture && ep[0].text.includes('Approved, with thanks.'), JSON.stringify(ep[0]).slice(0, 200));
+  check('Edit PDF: page 2 has no signature', !ep[1].picture);
+  // Review finding: a signature changed after placing was stretched to the old one's shape.
+  const ratio = () => frame.locator('.sigbox img').last().evaluate((img) => {
+    const box = img.parentElement.getBoundingClientRect();
+    return { box: box.width / box.height, pic: img.naturalWidth / img.naturalHeight };
+  });
+  await frame.locator('#typed').fill('Jo');
+  await sleep(400);
+  await frame.locator('#typed').fill('Jordan Alexander Lee');
+  await sleep(400);
+  const sigRatio = await ratio();
+  check('Edit PDF: a changed signature keeps its proportions', Math.abs(sigRatio.box / sigRatio.pic - 1) < 0.06, JSON.stringify(sigRatio));
+
+  // ---------- Markdown editor: Mermaid diagrams and Save as PDF ----------
+  const outside = [];
+  const watch = (r) => { if (!r.url().startsWith(BASE)) outside.push(r.url()); };
+  page.on('request', watch);
+  const printLog = [];
+  const logPrint = (m) => { if (/print\(\)/.test(m.text())) printLog.push(m.text()); };
+  page.on('console', logPrint);
+  await page.goto(`${BASE}/markdown-editor/`);
+  await frame.locator('.mddiagram svg').waitFor({ timeout: 30000 });
+  check('Markdown: the sample’s Mermaid flowchart is drawn', (await frame.locator('.mddiagram svg').count()) === 1 && (await frame.locator('.mddiagram').textContent()).includes('Plot free?'));
+  await frame.locator('#md').fill('```mermaid\nflowchart LR\n  A --> \n```');
+  await frame.getByText('This diagram has an error').waitFor({ timeout: 15000 });
+  check('Markdown: a broken diagram says so and shows its code', true);
+  await frame.locator('#md').fill('# Plan\n\n```mermaid\nsequenceDiagram\n  Ann->>Bo: Hello\n```\n');
+  await frame.locator('.mddiagram svg').waitFor({ timeout: 15000 });
+  const htmlFile = await download(() => frame.getByRole('button', { name: 'Save .html' }).click());
+  const saved = htmlFile.bytes.toString('utf8');
+  check('Markdown: the saved .html has the diagram drawn, not its code', saved.includes('<svg') && !saved.includes('language-mermaid') && saved.includes('Hello'), saved.slice(0, 120));
+  // Headless Firefox holds the page while its print dialog is open; there, record the call instead.
+  const mdFrame = page.frames().find((x) => x.url().includes('/sandbox/'));
+  if (ENGINE === 'firefox') await mdFrame.evaluate(() => { self.print = () => { self.__printed = true; }; });
+  await frame.getByRole('button', { name: 'Save as PDF' }).click();
+  await sleep(500);
+  if (ENGINE === 'firefox') check('Markdown: Save as PDF calls print', await mdFrame.evaluate(() => self.__printed === true));
+  // Test browsers do not always say printing finished (real ones do when the dialog closes).
+  await mdFrame.evaluate(() => dispatchEvent(new Event('afterprint')));
+  check('Markdown: after printing there is still one copy of the diagram, in the preview', await mdFrame.evaluate(() => document.querySelectorAll('svg[id^="sitdiagram"]').length === 1 && !!document.querySelector('.mdprev:not(.printdoc) svg') && !document.querySelector('.printdoc')));
+  check('Markdown: Save as PDF opens printing (not blocked by the sandbox)', !printLog.some((t) => /Ignored call to 'print\(\)'/.test(t)), printLog.join(' | '));
+  check('Markdown: diagrams load nothing from outside the site', outside.length === 0, outside.join(', '));
+  page.off('request', watch);
+  page.off('console', logPrint);
+
+  // ---------- PDF workspace: many steps, one download ----------
+  await page.goto(`${BASE}/pdf-workspace/`);
+  await frame.getByText('Your PDF: 5 pages from 2 files.').waitFor({ timeout: 30000 });
+  const wsCount = async () => (await frame.locator('.ws-thumb').count());
+  const sumText = async () => (await frame.locator('.ws-sum').textContent()) || '';
+  await frame.getByRole('button', { name: 'Remove page 5' }).click();
+  await frame.getByRole('button', { name: 'Move page 4 earlier' }).click();
+  await frame.getByRole('button', { name: 'Move page 3 earlier' }).click();
+  await frame.getByRole('button', { name: 'Turn page 4 right' }).click();
+  // Undo and redo, across page changes.
+  await frame.getByRole('button', { name: 'Remove page 4' }).click();
+  const afterRemove = await wsCount();
+  await frame.getByRole('button', { name: '↶ Undo' }).click();
+  const afterUndo = await wsCount();
+  await frame.getByRole('button', { name: '↷ Redo' }).click();
+  const afterRedo = await wsCount();
+  await frame.getByRole('button', { name: '↶ Undo' }).click();
+  check('Workspace: undo and redo step through page changes', afterRemove === 3 && afterUndo === 4 && afterRedo === 3 && (await wsCount()) === 4, `${afterRemove} ${afterUndo} ${afterRedo}`);
+  // Page 1: text and a signature.
+  await frame.getByRole('button', { name: /^Page 1:/ }).click();
+  const wsCanvas = () => frame.locator('.ws-stage canvas').first();
+  await wsCanvas().waitFor();
+  let cb = await wsCanvas().boundingBox();
+  await wsCanvas().click({ position: { x: cb.width * 0.2, y: cb.height * 0.4 } });
+  await page.keyboard.type('Approved by Jordan');
+  await frame.getByRole('button', { name: 'Sign', exact: true }).click();
+  await frame.locator('#typed').fill('Jordan Lee');
+  await frame.locator('.sigpreview img').waitFor();
+  cb = await wsCanvas().boundingBox();
+  await wsCanvas().click({ position: { x: cb.width * 0.6, y: cb.height * 0.75 } });
+  // Page 2: a picture with a clear background (a logo), from a file.
+  const logo = join(tmpdir(), `sit-logo-${process.pid}.png`);
+  const sharp = (await import('sharp')).default;
+  await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="120"><circle cx="60" cy="60" r="50" fill="#c2185b"/><text x="130" y="75" font-size="40" fill="#123">LOGO</text></svg>')).png().toFile(logo);
+  await frame.getByRole('button', { name: 'Edit', exact: true }).click();
+  await frame.getByRole('button', { name: /^Page 2:/ }).click();
+  await frame.locator('#wsimage').setInputFiles(logo);
+  await frame.locator('.ws-image img').waitFor();
+  check('Workspace: a chosen picture is placed on the page', (await frame.locator('.ws-image').count()) === 1);
+  // Review finding: turning a page stretched its picture.
+  const picRatio = async () => { const b = await frame.locator('.ws-image').boundingBox(); return b.width / b.height; };
+  const r0 = await picRatio();
+  await frame.getByRole('button', { name: 'Turn page 2 right' }).click();
+  await sleep(600);
+  const r1 = await picRatio();
+  await frame.getByRole('button', { name: 'Turn page 2 left' }).click();
+  await sleep(600);
+  check('Workspace: a picture stays upright and keeps its shape when its page turns', Math.abs(r1 - r0) / r0 < 0.06 && Math.abs((await picRatio()) - r0) / r0 < 0.06, `${r0.toFixed(2)} → ${r1.toFixed(2)}`);
+  // Page 3: redact its title band.
+  await frame.getByRole('button', { name: 'Redact', exact: true }).click();
+  await frame.getByRole('button', { name: /^Page 3:/ }).click();
+  await sleep(500);
+  // Playwright's own scrolling works across the frame in every engine (WebKit does not scroll the
+  // page for a scrollIntoView inside a cross-origin frame); then keep clear of the sticky header.
+  await wsCanvas().scrollIntoViewIfNeeded();
+  cb = await wsCanvas().boundingBox();
+  if (cb.y < 90) { await page.mouse.wheel(0, cb.y - 90); await sleep(300); cb = await wsCanvas().boundingBox(); }
+  await page.mouse.move(cb.x + cb.width * 0.1, cb.y + cb.height * 0.08);
+  await page.mouse.down();
+  await page.mouse.move(cb.x + cb.width * 0.9, cb.y + cb.height * 0.2, { steps: 5 });
+  await page.mouse.up();
+  await frame.getByRole('button', { name: 'Finish', exact: true }).click();
+  await frame.getByRole('checkbox', { name: 'Page numbers' }).check();
+  await frame.getByRole('checkbox', { name: 'Watermark' }).check();
+  await frame.getByText('4 pages from 2 files · 1 edit · 1 signature · 1 image · 1 redaction · page numbers · watermark “CONFIDENTIAL”').waitFor();
+  const wsOut = await download(() => frame.getByRole('button', { name: 'Download PDF' }).click());
+  const wp = await readPdf(wsOut.bytes);
+  const titles = wp.map((x) => (x.text.match(/(Agreement|Attachment) - page \d/) || ['(none)'])[0]);
+  check('Workspace: 4 pages in the arranged order, the redacted title gone', titles.join(' | ') === 'Agreement - page 1 | Attachment - page 1 | (none) | Agreement - page 3', titles.join(' | '));
+  check('Workspace: page 1 has the typed text and the signature', wp[0].text.includes('Approved by Jordan') && wp[0].picture, wp[0].text.slice(0, 160));
+  check('Workspace: the turned page is turned', wp[3].rotate === 90, String(wp[3].rotate));
+  check('Workspace: page 2 has the picture', wp[1].picture);
+  check('Workspace: page numbers and watermark on every page', wp.every((x, i) => x.text.includes(`Page ${i + 1} of 4`) && x.text.includes('CONFIDENTIAL')), wp.map((x) => x.text.slice(-60)).join(' || '));
+  check('Workspace: the redacted page keeps no text of its own', !/Agreement|Synthetic/.test(wp[2].text), wp[2].text);
+  // A password, set last.
+  await frame.getByRole('checkbox', { name: 'Password' }).check();
+  await frame.locator('#wspw').fill('correct horse battery');
+  const locked = await download(() => frame.getByRole('button', { name: 'Download PDF' }).click());
+  check('Workspace: with a password the file is encrypted', locked.bytes.includes(Buffer.from('/Encrypt')));
+
+  // ---------- PDF workspace: mark up, draw, links, a blank page, properties ----------
+  await page.goto(`${BASE}/pdf-workspace/`);
+  await frame.getByText('Your PDF: 5 pages from 2 files.').waitFor({ timeout: 30000 });
+  await frame.getByRole('button', { name: /^Page 1:/ }).click();
+  await frame.getByRole('button', { name: 'Pages', exact: true }).click();
+  await frame.getByRole('button', { name: '+ Blank page' }).click();
+  await frame.getByText('Your PDF: 6 pages from 2 files.').waitFor();
+  check('Workspace: a blank page goes after the selected page', (await frame.locator('.ws-thumb').nth(1).getAttribute('aria-label')).startsWith('Page 2: blank'), await frame.locator('.ws-thumb').nth(1).getAttribute('aria-label'));
+  await frame.getByRole('button', { name: 'Edit', exact: true }).click();
+  await frame.getByRole('button', { name: /^Page 1:/ }).click();
+  await wsCanvas().waitFor();
+  const dragOn = async (fx0, fy0, fx1, fy1, steps = 6) => {
+    await wsCanvas().scrollIntoViewIfNeeded();
+    let bb = await wsCanvas().boundingBox();
+    if (bb.y < 90) { await page.mouse.wheel(0, bb.y - 90); await sleep(300); bb = await wsCanvas().boundingBox(); }
+    await page.mouse.move(bb.x + bb.width * fx0, bb.y + bb.height * fy0);
+    await page.mouse.down();
+    await page.mouse.move(bb.x + bb.width * fx1, bb.y + bb.height * fy1, { steps });
+    await page.mouse.up();
+    await sleep(150);
+  };
+  // Tools come in groups (Add, Mark up, Draw, Form); only the chosen group's tools show.
+  check('Workspace: Edit shows one group of tools at a time', (await frame.getByRole('button', { name: 'Highlight', exact: true }).count()) === 0);
+  // Text in a chosen font and style: Serif, italic, underlined.
+  await frame.locator('#textfont').selectOption('times');
+  await frame.getByRole('button', { name: 'Italic', exact: true }).click();
+  await frame.getByRole('button', { name: 'Underline', exact: true }).click();
+  cb = await wsCanvas().boundingBox();
+  await wsCanvas().click({ position: { x: cb.width * 0.2, y: cb.height * 0.35 } });
+  await page.keyboard.type('Signed in Toronto');
+  check('Workspace: typed text shows in the chosen font and style', /Times New Roman/.test(await frame.locator('.edtext textarea').last().evaluate((t) => t.style.fontFamily)) && (await frame.locator('.edtext textarea').last().evaluate((t) => t.style.fontStyle + ' ' + t.style.textDecoration)).includes('italic'));
+  await frame.getByRole('button', { name: 'Mark up', exact: true }).click();
+  await frame.getByRole('button', { name: 'Highlight', exact: true }).click();
+  await dragOn(0.05, 0.08, 0.95, 0.2);
+  await frame.locator('.ws-highlight svg rect').first().waitFor();
+  await frame.getByRole('button', { name: 'Draw', exact: true }).click();
+  check('Workspace: drawing tools show the line width; text settings are hidden', (await frame.locator('#stroke').isVisible()) && !(await frame.locator('#size').isVisible()));
+  await frame.getByRole('button', { name: '✎ Pen' }).click();
+  await page.mouse.move(0, 0);
+  await dragOn(0.2, 0.6, 0.5, 0.7, 12);
+  await frame.getByRole('button', { name: 'Arrow', exact: true }).click();
+  await dragOn(0.6, 0.6, 0.8, 0.5);
+  await frame.getByRole('button', { name: 'Mark up', exact: true }).click();
+  await frame.getByRole('button', { name: '🔗 Link' }).click();
+  await dragOn(0.1, 0.85, 0.4, 0.88);
+  await frame.locator('.ws-link.sel input').fill('page 3');
+  await frame.getByRole('button', { name: '🗨 Note' }).click();
+  cb = await wsCanvas().boundingBox();
+  await wsCanvas().click({ position: { x: cb.width * 0.85, y: cb.height * 0.3 } });
+  await frame.locator('.ws-notetext').first().fill('Please check this date');
+  await frame.getByRole('button', { name: 'Finish', exact: true }).click();
+  await frame.getByText('Document properties').click();
+  const titleBox = frame.getByRole('textbox', { name: 'Title', exact: true });
+  await titleBox.fill('Lease – signed copy');
+  await titleBox.press('Tab');
+  await frame.getByText('3 edits · 1 highlight · 1 note · 1 link').waitFor();
+  const mk = await download(() => frame.getByRole('button', { name: 'Download PDF' }).click());
+  const mr = await page.frames().find((x) => x.url().includes('/sandbox/')).evaluate(async (arr) => {
+    const { pdf } = await SIT.openPdf(new Uint8Array(arr));
+    const meta = await pdf.getMetadata();
+    const pages = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const pg = await pdf.getPage(n);
+      const an = await pg.getAnnotations();
+      const ops = await pg.getOperatorList();
+      pages.push({ text: (await pg.getTextContent()).items.map((i) => i.str).join(' '), annots: an.map((a) => ({ t: a.subtype, contents: a.contentsObj ? a.contentsObj.str : a.contents, dest: a.dest ? 1 : 0, url: a.url || '' })), paths: ops.fnArray.filter((f) => f === self.pdfjsLib.OPS.constructPath).length });
+    }
+    const p1 = await pdf.getPage(1);
+    const tc = await p1.getTextContent();
+    const it = tc.items.find((i) => i.str.includes('Signed in Toronto'));
+    const serif = it ? tc.styles[it.fontName].fontFamily : 'missing';
+    return { title: meta.info.Title, pages, serif };
+  }, Array.from(mk.bytes));
+  const kinds = mr.pages[0].annots.map((a) => a.t).sort().join(',');
+  check('Workspace: highlight, link and note are PDF comments on page 1', kinds === 'Highlight,Link,Text', kinds);
+  check('Workspace: the note keeps its text; the link goes to a page', mr.pages[0].annots.some((a) => a.t === 'Text' && a.contents === 'Please check this date') && mr.pages[0].annots.some((a) => a.t === 'Link' && a.dest), JSON.stringify(mr.pages[0].annots));
+  check('Workspace: pen and arrow are drawn on page 1', mr.pages[0].paths > mr.pages[3].paths, `${mr.pages[0].paths} vs ${mr.pages[3].paths}`);
+  check('Workspace: page 2 is the blank page', mr.pages.length === 6 && !mr.pages[1].text.trim(), `${mr.pages.length} pages; page 2 text: ${mr.pages[1].text}`);
+  check('Workspace: the text is saved in the serif font', /serif/i.test(mr.serif) && !/sans/i.test(mr.serif), mr.serif);
+  check('Workspace: the title is set in the document properties', mr.title === 'Lease – signed copy', String(mr.title));
+
+  // ---------- PDF workspace: a form filled in place ----------
+  await page.goto(`${BASE}/fill-pdf-form/`);
+  await frame.getByText('4 of 8 fields filled').waitFor();
+  const formFile = await download(() => frame.getByRole('button', { name: 'Download filled PDF' }).click());
+  const formPath = join(tmpdir(), `sit-form-${process.pid}.pdf`);
+  await writeFile(formPath, formFile.bytes);
+  await page.goto(`${BASE}/pdf-workspace/`);
+  await frame.getByText('Your PDF: 5 pages from 2 files.').waitFor({ timeout: 30000 });
+  await frame.locator('input[type=file][accept*="pdf"]').first().setInputFiles(formPath);
+  await frame.getByText(/of 8 form fields filled/).waitFor();
+  await frame.getByRole('button', { name: /^Page 1:/ }).click();
+  const nameField = frame.locator('.ws-field [data-field="full_name"]');
+  await nameField.waitFor();
+  check('Workspace: a form’s fields show on its page with their answers', (await nameField.inputValue()) === 'Alex Sample', await nameField.inputValue());
+  await nameField.fill('Jordan Lee');
+  const filledOut = await download(() => frame.getByRole('button', { name: 'Download PDF' }).click());
+  const fo = await page.frames().find((x) => x.url().includes('/sandbox/')).evaluate(async (arr) => {
+    const { pdf } = await SIT.openPdf(new Uint8Array(arr));
+    const pg = await pdf.getPage(1);
+    return { text: (await pg.getTextContent()).items.map((i) => i.str).join(' '), widgets: (await pg.getAnnotations()).filter((a) => a.subtype === 'Widget').length };
+  }, Array.from(filledOut.bytes));
+  check('Workspace: the filled answers are part of the page (flattened)', fo.text.includes('Jordan Lee') && fo.widgets === 0, JSON.stringify(fo).slice(0, 200));
+
+  const inFrame = (fn, arg) => page.frames().find((x) => x.url().includes('/sandbox/')).evaluate(fn, arg);
+  // ---------- Image to text without a worker (review finding: the fallback failed) ----------
+  {
+    const p2 = await page.context().newPage();
+    await p2.addInitScript(() => { if (location.pathname.startsWith('/sandbox/')) self.Worker = function () { throw new Error('refused'); }; });
+    await p2.goto(`${BASE}/image-to-text/`);
+    const f2 = p2.frameLocator('iframe[data-tool-frame]');
+    await f2.getByText(/Read \d+ words/).waitFor({ timeout: 120000 }).catch(() => {});
+    const h2 = p2.frames().find((x) => x.url().includes('/sandbox/'));
+    const info = await h2.evaluate(() => ({ engine: document.getElementById('app').dataset.engine, text: document.getElementById('out').value }));
+    check('Image to text: reads on the frame’s own thread when a worker is refused', info.engine === 'page' && /Notice to Residents/.test(info.text), JSON.stringify(info).slice(0, 160));
+    await p2.close();
+  }
+
+  // ---------- OCR PDF: a scanned letter becomes searchable ----------
+  await page.goto(`${BASE}/ocr-pdf/`);
+  await frame.getByText('Your PDF: 1 page · scanned pages made searchable.').waitFor({ timeout: 30000 });
+  const ocrOut = await download(() => frame.getByRole('button', { name: 'Download PDF' }).click(), 180000);
+  const ocrText = await inFrame(async (arr) => { const { pdf } = await SIT.openPdf(new Uint8Array(arr)); return (await (await pdf.getPage(1)).getTextContent()).items.map((i) => i.str).join(' '); }, Array.from(ocrOut.bytes));
+  check('OCR PDF: the scanned letter’s words can be searched', /Rent/.test(ocrText) && /Apartment/.test(ocrText) && /1,?520/.test(ocrText), ocrText.slice(0, 200));
+  check('OCR PDF: the result says how many words were read', /Read \d+ words on 1 scanned page/.test(await frame.locator('.msg.note').last().textContent()));
+
+  // ---------- Create fillable PDF: text field, checkbox, dropdown ----------
+  await page.goto(`${BASE}/create-fillable-pdf/`);
+  await frame.getByText('Create a fillable form: Choose Text field').waitFor({ timeout: 30000 });
+  await wsCanvas().waitFor();
+  await sleep(300);
+  await dragOn(0.1, 0.4, 0.5, 0.44);
+  await frame.locator('.ws-newfield.sel input[aria-label="Field name"]').fill('Full name');
+  await frame.getByRole('button', { name: 'Checkbox', exact: true }).click();
+  cb = await wsCanvas().boundingBox();
+  await wsCanvas().click({ position: { x: cb.width * 0.1, y: cb.height * 0.55 } });
+  await frame.locator('.ws-newfield.sel input[aria-label="Field name"]').fill('I agree');
+  await frame.getByRole('button', { name: 'Dropdown', exact: true }).click();
+  await dragOn(0.1, 0.65, 0.4, 0.69);
+  await frame.locator('.ws-newfield.sel input[aria-label="Choices, separated by commas"]').fill('Canada, India, Other');
+  await frame.getByText('3 new form fields').waitFor();
+  const formMade = await download(() => frame.getByRole('button', { name: 'Download PDF' }).click());
+  const fm = await inFrame(async (arr) => {
+    const { pdf } = await SIT.openPdf(new Uint8Array(arr));
+    const an = (await (await pdf.getPage(1)).getAnnotations()).filter((a) => a.subtype === 'Widget');
+    return an.map((a) => ({ name: a.fieldName, type: a.fieldType, check: !!a.checkBox, options: (a.options || []).map((o) => o.displayValue) }));
+  }, Array.from(formMade.bytes));
+  check('Create fillable PDF: text, checkbox and dropdown fields with their names', JSON.stringify(fm.map((x) => x.name)) === '["Full name","I agree","Choice 1"]' && fm[0].type === 'Tx' && fm[1].check && fm[2].type === 'Ch', JSON.stringify(fm));
+  check('Create fillable PDF: the dropdown has its choices', JSON.stringify(fm[2].options) === '["Canada","India","Other"]', JSON.stringify(fm[2].options));
+
+  // ---------- PDF workspace: header, footer, Bates numbers, bookmarks; keep my work ----------
+  await page.goto(`${BASE}/pdf-workspace/`);
+  await frame.getByText('Your PDF: 5 pages from 2 files.').waitFor({ timeout: 30000 });
+  await frame.getByRole('button', { name: 'Finish', exact: true }).click();
+  const hdr = frame.getByRole('textbox', { name: 'Header text' });
+  await hdr.fill('Exhibit A'); await hdr.press('Tab');
+  const ftr = frame.getByRole('textbox', { name: 'Footer text' });
+  await ftr.fill('Lease {n}/{total} ₹'); await ftr.press('Tab');
+  await frame.getByRole('checkbox', { name: 'Page numbers' }).check();
+  await frame.getByRole('checkbox', { name: 'Bates numbers' }).check();
+  const bp = frame.getByRole('textbox', { name: 'Bates prefix' });
+  await bp.fill('LEE'); await bp.press('Tab');
+  await frame.getByText('Bookmarks', { exact: true }).click();
+  await frame.getByRole('button', { name: 'One for each file' }).click();
+  await frame.getByText('page numbers · header · footer · Bates numbers from LEE000001 · 2 bookmarks').waitFor();
+  const fin = await download(() => frame.getByRole('button', { name: 'Download PDF' }).click());
+  const fr2 = await inFrame(async (arr) => {
+    const { pdf } = await SIT.openPdf(new Uint8Array(arr));
+    const texts = [];
+    for (let n = 1; n <= pdf.numPages; n++) texts.push((await (await pdf.getPage(n)).getTextContent()).items.map((i) => i.str).join(' '));
+    const items = (await (await pdf.getPage(1)).getTextContent()).items;
+    const yOf = (re) => { const it = items.find((i) => re.test(i.str)); return it ? it.transform[5] : null; };
+    const ys = [yOf(/^Page 1 of 5$/), yOf(/^Lease 1\/5/)];
+    const outline = await pdf.getOutline();
+    const dests = [];
+    for (const o of outline || []) { const ref = Array.isArray(o.dest) ? o.dest[0] : (await pdf.getDestination(o.dest))[0]; dests.push(`${o.title}@${(await pdf.getPageIndex(ref)) + 1}`); }
+    return { texts, dests, ys };
+  }, Array.from(fin.bytes));
+  check('Workspace: header, footer and Bates number on every page', fr2.texts.every((t, i) => t.includes('Exhibit A') && t.includes(`Lease ${i + 1}/5`) && t.includes(`LEE${String(i + 1).padStart(6, '0')}`)), fr2.texts.map((t) => t.slice(-70)).join(' || '));
+  check('Workspace: a character the PDF font lacks is reported', ((await frame.locator('.msg.warn').last().textContent()) || '').includes('₹'));
+  check('Workspace: page numbers and the footer at the same place are stacked, not overlapping', fr2.ys[0] !== null && fr2.ys[1] !== null && Math.abs(fr2.ys[0] - fr2.ys[1]) >= 10, JSON.stringify(fr2.ys));
+  check('Workspace: one bookmark for each file, at its first page', fr2.dests.join(', ') === 'sample-agreement@1, sample-id@4', fr2.dests.join(', '));
+  // Keep my work: saved by the page in this browser, offered back after a reload.
+  await frame.getByRole('button', { name: 'Pages', exact: true }).click();
+  await frame.getByRole('button', { name: 'Remove page 5' }).click();
+  await frame.getByRole('checkbox', { name: 'Keep my work in this browser' }).check();
+  await frame.getByText(/Saved in this browser at/).waitFor();
+  await page.reload();
+  await frame.getByRole('button', { name: 'Continue where I left off' }).click({ timeout: 30000 });
+  await frame.getByText('Your saved work is back.').waitFor();
+  check('Workspace: kept work comes back after a reload, with its changes', (await frame.locator('.ws-thumb').count()) === 4 && (await sumText()).includes('header · footer'), await sumText());
+  await frame.getByRole('button', { name: 'Clear saved work' }).click();
+  await frame.getByText('Saved work removed from this browser.').waitFor();
+  await page.reload();
+  await frame.getByText('Your PDF: 5 pages from 2 files.').waitFor({ timeout: 30000 });
+  await sleep(2500);
+  check('Workspace: cleared work is no longer offered', (await frame.getByRole('button', { name: 'Continue where I left off' }).count()) === 0);
+
+  // ---------- Edit PDF: a picture ----------
+  await page.goto(`${BASE}/edit-pdf/`);
+  await frame.locator('.stage canvas').waitFor();
+  await frame.getByRole('button', { name: 'Next page' }).click();
+  await frame.getByText('Page 2 of 2').waitFor();
+  const logo2 = join(tmpdir(), `sit-logo2-${process.pid}.png`);
+  await (await import('sharp')).default(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100"><rect x="10" y="10" width="80" height="80" fill="#1f6feb"/><text x="105" y="65" font-size="34" fill="#123">STAMP</text></svg>')).png().toFile(logo2);
+  await frame.locator('#edimage').setInputFiles(logo2);
+  await frame.locator('.sigbox img').waitFor();
+  await frame.getByRole('button', { name: /Download edited PDF \(3 changes\)/ }).waitFor();
+  const withPic = await download(() => frame.getByRole('button', { name: /Download edited PDF/ }).click());
+  const pp = await readPdf(withPic.bytes);
+  check('Edit PDF: a picture placed on page 2 is in the file, with page 1’s edits', pp[1].picture && pp[0].text.includes('Approved, with thanks.'), JSON.stringify(pp.map((x) => x.picture)));
+
+  // ---------- Image colour picker ----------
+  await page.goto(`${BASE}/image-color-picker/`);
+  await frame.getByText('1200 × 760').waitFor();
+  const canvas = frame.locator('canvas.pickcanvas');
+  // Keyboard: Enter picks the middle pixel; arrows move. Compare with the pixel itself.
+  const pixel = (x, y) => canvas.evaluate((c, [x, y]) => {
+    const d = c.getContext('2d').getImageData(x, y, 1, 1).data;
+    return '#' + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+  }, [x, y]);
+  await canvas.focus();
+  await page.keyboard.press('Enter');
+  const mid = await frame.locator('.swatch b').textContent();
+  check('Enter picks the exact middle pixel', mid === await pixel(600, 380), `${mid} vs ${await pixel(600, 380)}`);
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  check('arrow keys move the point (Shift: 10 pixels)', (await frame.locator('.swatch b').textContent()) === await pixel(610, 381));
+  check('both picks are kept in the list', (await frame.locator('.pickhist').first().locator('.colchip').count()) === 2);
+  // Mouse: a click on the sun picks a light yellow.
+  const box = await canvas.boundingBox();
+  await page.mouse.click(box.x + box.width * 0.72, box.y + box.height * 0.42);
+  const sun = await frame.locator('.swatch b').textContent();
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(sun.slice(i, i + 2), 16));
+  check('a click picks the colour under the pointer (the sun is light yellow)', r > 220 && g > 190 && b < 200, sun);
+  const pal = await frame.locator('.palette .colchip').count();
+  check('main colours: 8 by default', pal === 8, String(pal));
+  await frame.locator('#k').selectOption('5');
+  check('main colours: 5 when chosen', (await frame.locator('.palette .colchip').count()) === 5);
+  const shares = await frame.locator('.palette .colchip .share').allTextContents();
+  const sum = shares.reduce((n, s) => n + parseFloat(s), 0);
+  check('main colour shares add up to 100%', Math.abs(sum - 100) < 1, String(sum));
+
+  // ---------- Compress PDF: the close-up shows content, not blank page ----------
+  // A letter: text at the top, a photo low on the page, the middle blank. The close-up used to be
+  // the middle of page 1, which here is white in both files.
+  const letter = join(tmpdir(), `sit-letter-${process.pid}.pdf`);
+  {
+    const maker = await chromium.launch();
+    const p = await maker.newPage();
+    await p.setContent(`<body style="margin:40px;font:14px serif"><h2>Letter</h2><p>${'Some words of a letter. '.repeat(40)}</p>
+      <div style="height:380px"></div><canvas id="c" width="1200" height="760" style="width:300px;height:190px"></canvas>
+      <script>const g=c.getContext('2d'),d=g.createImageData(1200,760);let s=3;for(let i=0;i<d.data.length;i+=4){s=(s*16807)%2147483647;d.data[i]=120+s%120;d.data[i+1]=80+(s>>3)%100;d.data[i+2]=60+(s>>5)%80;d.data[i+3]=255}g.putImageData(d,0,0)</script></body>`);
+    await p.pdf({ path: letter, format: 'Letter' });
+    await maker.close();
+  }
+  await page.goto(`${BASE}/compress-pdf/`);
+  await frame.getByText('pictures recompressed').waitFor({ timeout: 30000 });
+  await frame.locator('input[type=file]').setInputFiles(letter);
+  await frame.getByText(/sit-letter-/).first().waitFor();
+  const pane = (i) => frame.locator('.pdfpane').nth(i);
+  await pane(1).locator('canvas').first().waitFor({ timeout: 30000 });
+  await sleep(500);
+  // What is at the centre of the original pane when it opens: the photo, not white page.
+  const centre = await pane(0).evaluate((s) => {
+    const box = s.querySelector('.pdfpg'), c = box.querySelector('canvas');
+    const x = (s.scrollLeft + s.clientWidth / 2 - box.offsetLeft) / box.offsetWidth;
+    const y = (s.scrollTop + s.clientHeight / 2 - box.offsetTop) / box.offsetHeight;
+    const d = c.getContext('2d').getImageData(Math.floor(x * c.width), Math.floor(y * c.height), 1, 1).data;
+    return { x, y, white: d[0] > 245 && d[1] > 245 && d[2] > 245 };
+  });
+  check('Compress PDF: the comparison opens on the photo, not blank page', !centre.white && centre.y > 0.5, JSON.stringify(centre));
+  await pane(0).evaluate((s) => { s.scrollTop += 240; s.scrollLeft += 40; });
+  await sleep(200);
+  const [p0, p1] = await Promise.all([0, 1].map((i) => pane(i).evaluate((s) => [Math.round(s.scrollTop), Math.round(s.scrollLeft)].join())));
+  check('Compress PDF: the two panes scroll together', p0 === p1, `${p0} vs ${p1}`);
+  const widthAt = () => pane(0).evaluate((s) => s.querySelector('.pdfpg').offsetWidth);
+  const w200 = await widthAt();
+  await frame.getByRole('button', { name: '400%' }).click();
+  const w400 = await widthAt();
+  await frame.getByRole('button', { name: 'Fit width' }).click();
+  const wFit = await widthAt();
+  check('Compress PDF: zoom changes the page size', Math.abs(w400 / w200 - 2) < 0.05 && Math.abs(w200 / wFit - 2) < 0.05, `${wFit} ${w200} ${w400}`);
+
+  check('no script errors', errors.length === 0, errors.join('\n   '));
+  await browser.close();
+} finally {
+  server.kill();
+}
+console.log(failed ? `[${ENGINE}] ${failed} failed` : `[${ENGINE}] all passed`);
+process.exit(failed ? 1 : 0);

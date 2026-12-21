@@ -1,0 +1,17 @@
+[package]
+name = "sit-barcode"
+description = "Barcode generator: EAN-13, EAN-8, UPC-A, Code 128, Code 39"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+barcoders = { version = "2.0.0", default-features = false }

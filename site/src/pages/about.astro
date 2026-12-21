@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { PDFJS_BASE, MERMAID_BASE } from '../data/build';
+import { ORG, ORG_REF, SITE_URL } from '../data/org';
+const jsonld = [
+  ORG,
+  { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'How StayInTab keeps your data in the tab', url: `${SITE_URL}about/`, about: ORG_REF, publisher: ORG_REF },
+];
+---
+<Base jsonld={jsonld} title="How StayInTab keeps your data in the tab" description="Each StayInTab tool runs as WebAssembly in a sandboxed frame whose security policy blocks all network requests. Here is how to check it yourself.">
+  <h1>How StayInTab keeps your data in the tab</h1>
+  <div class="prose">
+    <p class="lede">Most online formatters send what you paste to a server. StayInTab tools cannot: they run in your browser and are blocked from making network requests.</p>
+    <h2>How it is locked down</h2>
+    <ol>
+      <li><strong>WebAssembly engines.</strong> Most tools’ logic is written in Rust and compiled to WebAssembly, embedded in the tool page. Image to text uses the Tesseract OCR engine, also compiled to WebAssembly, and the PDF tools that draw pages use Mozilla’s pdf.js. All of them are served from this site with the tool and run in your browser; nothing is fetched once the tool has loaded.</li>
+      <li><strong>Sandboxed frame.</strong> The tool runs in an iframe with the <code>sandbox</code> attribute and without same-origin access, so it cannot read the rest of the page, cookies or storage.</li>
+      <li><strong>No network.</strong> The tool page’s Content Security Policy sets <code>connect-src 'none'</code> and <code>form-action 'none'</code>, so the browser refuses any request it tries to make.</li>
+      <li><strong>Background workers, same rules.</strong> A few tools do heavy work in a background worker so the page stays responsive: Remove background runs its AI model there, Image to text runs Tesseract, and Blur image, Pixelate image and Blur face run a small face-finding model when you ask them to find faces. Only those tools may start one, only from code already in the tab, and the worker inherits the same policy: it cannot make network requests either. Every other tool’s frame is refused workers entirely.</li>
+      <li><strong>Two exceptions, for the Markdown tools.</strong> Their frames may open the print dialog, for Save as PDF, and may use the inline styles that Mermaid diagrams carry. Neither lets them reach the network: like every other tool, they cannot make a single request.</li>
+      <li><strong>Saving files.</strong> A file a tool makes is handed to this page over a private channel between the two, and your browser saves it to your device. Phones’ browsers cannot reliably save from inside a sandboxed frame, which is why the page does it. The file is not sent anywhere.</li>
+    </ol>
+    <h2>Check it yourself</h2>
+    <p>Open your browser’s developer tools, choose the Network tab, then paste data and use the tool. No requests appear.</p>
+    <h2>What about the ads?</h2>
+    <p>Ads, when shown, are in the outer page, never inside the tool frame, and the browser keeps the two apart. Ad networks can see that you visited a page, as on any ad-supported site, but not what you paste into a tool.</p>
+    <h2>Credits</h2>
+    <p>The image tools’ JPEG encoder is based in part on the work of the Independent JPEG Group. PDF to JPG and PDF to PNG draw pages with <a href={`${PDFJS_BASE}LICENSE`}>pdf.js</a> by Mozilla, used under the Apache License 2.0, with its bundled image decoders under their own licences, served alongside it. Remove background’s AI mode uses the U²-Net model by Xuebin Qin and colleagues (Apache License 2.0), converted to ONNX by the rembg project (MIT) and run with the tract engine; see the <a href="/sandbox/vendor/u2net/NOTICE.txt">model notice</a>. Image to text uses the Tesseract OCR engine (Apache License 2.0) through the tesseract.js-core WebAssembly build, with Tesseract’s trained language data (Apache License 2.0); see the <a href="/sandbox/vendor/tesseract-6.1.2/LICENSE">licence</a>. Blur image’s Find faces uses the Ultra-Light-Fast-Generic-Face-Detector model by Linzaer (MIT License), run with the tract engine; see the <a href="/sandbox/vendor/ulfd/NOTICE.txt">model notice</a>. The Markdown editor uses pulldown-cmark (MIT licence). The Markdown tools draw diagrams with <a href={`${MERMAID_BASE}LICENSE`}>Mermaid</a> (MIT License), served alongside them and loaded only for documents that contain a diagram. The passphrase word list is the EFF Large Wordlist by the Electronic Frontier Foundation, used under CC BY 3.0 US.</p>
+  </div>
+</Base>

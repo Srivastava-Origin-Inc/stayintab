@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security or privacy problem
+    url: https://github.com/Srivastava-Origin-Inc/stayintab/blob/main/SECURITY.md
+    about: Please report these privately by email, not in a public issue.

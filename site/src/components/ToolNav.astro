@@ -1,0 +1,71 @@
+---
+// Every tool, always one click away. Wide screens: a sidebar of folding groups, with the
+// current tool's group open. Phones: a strip of the current group's tools (or the most used
+// ones), plus an "All tools" button that opens every group.
+import { mainTools, hubs, hubOrder, popular, bySlug } from '../data/tools';
+import Tile from './Tile.astro';
+interface Props { current?: string }
+const { current } = Astro.props;
+const groups = hubOrder.map((h) => ({ key: h, hub: hubs[h], list: mainTools().filter((t) => t.hub === h) }));
+const curHub = current ? bySlug[current]?.hub : undefined;
+const stripList = curHub ? mainTools().filter((t) => t.hub === curHub) : popular.map((s) => bySlug[s]);
+---
+<nav class="strip" aria-label="Tools">
+  <!-- A link to the home page (every tool is listed there) that script turns into a menu button.
+       The panel lives outside this scrolling strip: iPhone browsers clip fixed panels inside it. -->
+  <a class="alltools" href="/" role="button" aria-expanded="false" aria-controls="allpanel">All tools <span aria-hidden="true">▾</span></a>
+  {stripList.map((t) => (
+    <a class="chip" href={`/${t.slug}/`} aria-current={t.slug === current ? 'page' : undefined}><Tile tool={t} />{t.name}</a>
+  ))}
+</nav>
+<div class="allpanel" id="allpanel" hidden>
+  {groups.map((g) => (
+    <section>
+      <a class="sidehead" href={g.hub.path}>{g.hub.name}</a>
+      <ul>
+        {g.list.map((t) => (
+          <li><a href={`/${t.slug}/`} aria-current={t.slug === current ? 'page' : undefined}><Tile tool={t} />{t.name}</a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+<aside class="sidenav" aria-label="All tools">
+  {groups.map((g) => (
+    <details open={!curHub || curHub === g.key}>
+      <summary><span>{g.hub.name}</span><span class="count">{g.list.length}</span></summary>
+      <ul>
+        {g.list.map((t) => (
+          <li><a href={`/${t.slug}/`} aria-current={t.slug === current ? 'page' : undefined}><Tile tool={t} />{t.name}</a></li>
+        ))}
+        <li><a class="seeall" href={g.hub.path}>About these tools</a></li>
+      </ul>
+    </details>
+  ))}
+  <a class="sidefoot" href="/about/">How your data stays private</a>
+</aside>
+<script>
+  const strip = document.querySelector<HTMLElement>('nav.strip');
+  const btn = strip?.querySelector<HTMLAnchorElement>('a.alltools');
+  // The sticky All tools button covers the strip's left end. Snap chips to just past it (not to
+  // the edge, under it), and bring the current tool into view beside it without moving the page.
+  if (strip && btn && btn.offsetWidth) {
+    // Measured on screen: a sticky element's offsetLeft moves with the strip's scroll.
+    const lead = btn.getBoundingClientRect().right - strip.getBoundingClientRect().left + 6;
+    strip.style.scrollPaddingLeft = `${lead}px`;
+    const cur = strip.querySelector<HTMLElement>('a.chip[aria-current]');
+    if (cur) strip.scrollLeft = cur.offsetLeft - lead - Math.max(0, (strip.clientWidth - lead - cur.offsetWidth) / 2);
+  }
+  // All tools: open and close the panel; Escape or a tap outside closes it.
+  const panel = document.getElementById('allpanel');
+  if (btn && panel) {
+    const set = (open: boolean) => {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+    btn.addEventListener('click', (e) => { e.preventDefault(); set(panel.hidden); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { set(false); btn.focus(); } });
+    document.addEventListener('click', (e) => { if (!panel.hidden && !panel.contains(e.target as Node) && !btn.contains(e.target as Node)) set(false); });
+  }
+</script>

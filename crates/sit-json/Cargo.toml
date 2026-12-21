@@ -1,0 +1,15 @@
+[package]
+name = "sit-json"
+description = "JSON format, minify and validate with exact error positions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde_json.workspace = true

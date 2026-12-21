@@ -1,0 +1,28 @@
+[package]
+name = "sit-pdf"
+description = "Merge, split and extract PDF pages, and turn images into a PDF"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+lopdf = { version = "0.48", default-features = false, features = ["wasm_js"] }
+png = "0.18"
+miniz_oxide = "0.8"
+sit-zip = { path = "../sit-zip" }
+sit-docx = { path = "../sit-docx", optional = true }
+zune-jpeg = { version = "0.5.17", default-features = false, features = ["std"] }
+sit-image = { path = "../sit-image", default-features = false }
+
+[features]
+# Crop, resize, grayscale and PDF to Word: built into sit-pdfpages only, so the engine every other
+# PDF page loads stays smaller.
+pages = ["dep:sit-docx"]

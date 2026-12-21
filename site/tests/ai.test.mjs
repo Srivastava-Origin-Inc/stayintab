@@ -1,0 +1,219 @@
+// Static checks on the built site that AI crawlers and assistants can find and read it.
+// Run after `astro build`.
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const dist = new URL('../dist/', import.meta.url);
+const read = (p) => readFileSync(new URL(p, dist), 'utf8');
+const slugs = readdirSync(dist).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+let n = 0;
+const check = (name, fn) => { fn(); n++; console.log('PASS', name); };
+
+check('145 tool Markdown pages exist', () => assert.equal(slugs.length, 145));
+
+check('every tool page has a social preview image, with Twitter card tags', () => {
+  for (const s of [...slugs, 'about', 'privacy']) {
+    const html = read(`${s}/index.html`);
+    const img = (html.match(/<meta property="og:image" content="https:\/\/stayintab\.com(\/og\/[^"]+\.png)"/) || [])[1];
+    assert.ok(img, `${s}: og:image`);
+    assert.ok(existsSync(new URL('.' + img, dist)), `${s}: ${img} exists`);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/, `${s}: twitter:card`);
+  }
+});
+
+check('titles fit search results (60 characters), descriptions too (160)', () => {
+  for (const s of slugs) {
+    const html = read(`${s}/index.html`);
+    const t = html.match(/<title>([^<]*)<\/title>/)[1].replace(/&amp;/g, '&');
+    const d = html.match(/<meta name="description" content="([^"]*)"/)[1].replace(/&amp;/g, '&');
+    assert.ok(t.length <= 65, `${s}: title is ${t.length} characters: ${t}`);
+    assert.ok(d.length <= 165, `${s}: description is ${d.length} characters`);
+  }
+});
+
+check('About and Privacy name the organisation and its contact', () => {
+  for (const p of ['about', 'privacy']) {
+    const html = read(`${p}/index.html`);
+    assert.match(html, /"@type":"Organization"[^<]*"email":"hello@stayintab\.com"/, p);
+  }
+});
+
+check('every “Try next” link on a tool page leads to a tool', () => {
+  const src = readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
+  const known = new Set([...src.matchAll(/slug: '([a-z0-9-]+)'/g)].map((m) => m[1]));
+  const bad = [];
+  for (const m of src.matchAll(/slug: '([a-z0-9-]+)'[\s\S]*?related: \[([^\]]*)\]/g)) {
+    for (const r of m[2].match(/'([a-z0-9-]+)'/g) || []) if (!known.has(r.slice(1, -1))) bad.push(`${m[1]} → ${r}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+check('the About page names every tool that may start a background worker', () => {
+  const src = readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
+  const about = read('about/index.html');
+  const missing = [];
+  for (const m of src.matchAll(/\{\s*slug: '([a-z0-9-]+)'[\s\S]*?\n  \},/g)) {
+    if (!/worker: true/.test(m[0])) continue;
+    const name = (m[0].match(/name: '([^']+)'/) || [])[1];
+    if (name && !about.includes(name)) missing.push(name);
+  }
+  assert.deepEqual(missing, []);
+});
+
+check('only the Markdown tools may print or use inline styles; no frame may reach the network', () => {
+  const printing = [], inline = [], open = [];
+  for (const s of slugs) {
+    const outer = read(`${s}/index.html`);
+    if (/sandbox="[^"]*allow-modals/.test(outer)) printing.push(s);
+    const frame = read(`sandbox/${s}/index.html`);
+    if (/style-src[^;"]*'unsafe-inline'/.test(frame)) inline.push(s);
+    if (!/connect-src 'none'/.test(frame)) open.push(s);
+  }
+  assert.deepEqual(printing.sort(), ['markdown-editor', 'markdown-to-html']);
+  assert.deepEqual(inline.sort(), ['markdown-editor', 'markdown-to-html']);
+  assert.deepEqual(open, []);
+});
+
+check('every module a tool frame loads is served with CORS (the frames have an opaque origin)', () => {
+  // Local preview adds CORS headers to everything, so only this check sees a missing rule.
+  const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+  const rules = headers.split(/\n(?=\/)/).map((b) => ({ path: b.split('\n')[0].trim(), cors: /Access-Control-Allow-Origin: \*/.test(b) }));
+  const covered = (url) => rules.some((r) => r.cors && (r.path === url || (r.path.endsWith('*') && url.startsWith(r.path.slice(0, -1)))));
+  const src = readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
+  const modules = new Set([...src.matchAll(/modules: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])));
+  const missing = [...modules].filter((m) => !covered(m));
+  assert.deepEqual(missing, []);
+  assert.ok(covered('/sandbox/vendor/mermaid-13.0.0/mermaid.esm.min.mjs'), 'vendored libraries');
+});
+
+check('robots.txt allows AI crawlers on content and blocks only /sandbox/', () => {
+  const r = read('robots.txt');
+  for (const bot of ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended']) {
+    assert.match(r, new RegExp(`^User-agent: ${bot}$`, 'm'), bot);
+  }
+  const disallows = r.split('\n').filter((l) => l.startsWith('Disallow:')).map((l) => l.slice(9).trim());
+  assert.ok(disallows.every((d) => d === '/sandbox/'), 'only /sandbox/ may be disallowed');
+  assert.match(r, /^Sitemap: https:\/\/stayintab\.com\/sitemap-index\.xml$/m);
+});
+
+check('llms.txt follows the format and lists every tool', () => {
+  const t = read('llms.txt');
+  assert.match(t, /^# StayInTab\n\n> /);
+  for (const s of slugs) {
+    assert.ok(t.includes(`https://stayintab.com/${s}/`), s);
+    assert.ok(t.includes(`https://stayintab.com/${s}.md`), s + '.md');
+  }
+});
+
+check('llms-full.txt contains every tool page', () => {
+  const t = read('llms-full.txt');
+  for (const s of slugs) assert.ok(t.includes(`Use it: https://stayintab.com/${s}/`), s);
+});
+
+check('each tool page links its Markdown and has valid JSON-LD', () => {
+  for (const s of slugs) {
+    const html = read(`${s}/index.html`);
+    assert.ok(html.includes(`rel="alternate" type="text/markdown" href="/${s}.md"`), s);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+    const types = blocks.map((b) => b['@type']);
+    for (const ty of ['WebApplication', 'FAQPage', 'BreadcrumbList']) assert.ok(types.includes(ty), `${s} ${ty}`);
+    const md = read(`${s}.md`);
+    assert.match(md, /^# /);
+    assert.ok(md.split(/\s+/).length > 400, `${s}.md is substantial`);
+  }
+});
+
+check('no source-code links or open-source claims', () => {
+  for (const f of ['index.html', 'llms.txt', 'llms-full.txt', ...slugs.flatMap((s) => [`${s}/index.html`, `${s}.md`])]) {
+    const html = read(f); const s = f;
+    assert.ok(!/github\.com\/TulaDB|>Source<|MIT OR Apache|open.?source|code is public/i.test(html), s || 'home');
+  }
+});
+check('a 404 page exists, is noindex and is not in the sitemap', () => {
+  const html = read('404.html');
+  assert.ok(html.includes('<meta name="robots" content="noindex">'), 'noindex');
+  assert.ok(!html.includes('rel="canonical"'), 'no canonical');
+  assert.ok(!read('sitemap-0.xml').includes('404'), 'not in sitemap');
+});
+check('/sitemap.xml lists exactly the pages in the generated sitemap', () => {
+  const locs = (x) => [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
+  assert.deepEqual(locs(read('sitemap.xml')), locs(read('sitemap-0.xml')));
+});
+check('favicon.ico and apple-touch-icon.png exist', () => {
+  const ico = readFileSync(new URL('favicon.ico', dist));
+  assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], 'ICO header');
+  assert.ok(ico.readUInt16LE(4) >= 3, 'several sizes');
+  assert.ok(readFileSync(new URL('apple-touch-icon.png', dist)).subarray(1, 4).toString() === 'PNG');
+});
+check('footer links every tool group', () => {
+  const footer = read('index.html').split('<footer')[1];
+  for (const path of ['/developer-tools/', '/pdf-tools/', '/image-tools/', '/everyday-tools/', '/payments-tools/'])
+    assert.ok(footer.includes(`href="${path}"`), path);
+});
+check('tool frame pages are no-transform; their scripts stay compressible', () => {
+  const rules = {};
+  for (const block of read('_headers').split(/\n(?=\/)/)) {
+    const [path, ...lines] = block.trim().split('\n');
+    rules[path.trim()] = lines.filter((l) => /^\s+\S/.test(l)).join('\n');
+  }
+  assert.match(rules['/sandbox/:tool/'] || '', /Cache-Control: no-transform/, 'pages keep the CDN out');
+  for (const [path, h] of Object.entries(rules)) {
+    if (path !== '/sandbox/:tool/') assert.ok(!/no-transform/.test(h), `${path} must not be no-transform (it disables compression)`);
+  }
+  for (const path of ['/_astro/*', '/sandbox/pkg/*', '/sandbox/tools/*', '/sandbox/shell.js', '/sandbox/vendor/*'])
+    assert.match(rules[path] || '', /max-age=31536000, immutable/, `${path} cached for a year`);
+});
+check('every file a tool frame loads is versioned, so year-long caching is safe', () => {
+  const dir = new URL('sandbox/', dist);
+  let pages = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (!e.isDirectory() || ['pkg', 'tools', 'vendor'].includes(e.name)) continue;
+    const html = readFileSync(new URL(`${e.name}/index.html`, dir), 'utf8');
+    pages++;
+    for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) assert.match(m[1], /\?v=\w+$/, `${e.name}: ${m[1]}`);
+    assert.match(html, /data-v="\w+"/, `${e.name}: build id for on-demand engines`);
+  }
+  assert.ok(pages > 40, `${pages} tool pages`);
+  const boot = read('sandbox/pdfjs-boot.mjs');
+  assert.match(boot, /vendor\/pdfjs-\d+\.\d+\.\d+\/pdf\.min\.mjs/, 'pdf.js from a versioned folder');
+});
+check('self-contained: nothing is loaded from another host', () => {
+  // Scripts, styles, fonts, images, frames, imports and fetches must all come from this site.
+  // (Links people click, and URLs in JSON-LD, are not loads and are allowed.)
+  const loads = [
+    /<(?:script|img|iframe|source|video|audio|embed|object)\b[^>]*\s(?:src|data)=["']((?:https?:)?\/\/[^"']+)/gi,
+    /<link\b[^>]*\shref=["']((?:https?:)?\/\/[^"']+)["'][^>]*>/gi,
+    /url\(\s*["']?((?:https?:)?\/\/[^)"']+)/gi,
+    /@import\s+(?:url\()?["']?((?:https?:)?\/\/[^)"';]+)/gi,
+    /(?:import\s*\(|\bfrom\s+|fetch\(|importScripts\()\s*["'`]((?:https?:)?\/\/[^"'`]+)/gi,
+  ];
+  const bad = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(new URL(dir, dist), { withFileTypes: true })) {
+      const rel = dir + e.name;
+      if (e.isDirectory()) walk(rel + '/');
+      else if (/\.(html|m?js|css)$/.test(e.name)) {
+        const text = readFileSync(new URL(rel, dist), 'utf8');
+        for (const re of loads) for (const m of text.matchAll(re)) {
+          // A <link> is a load only for stylesheets, fonts, preloads and the like, not canonical/alternate.
+          if (m[0].startsWith('<link') && /rel=["'](canonical|alternate|me|author)["']/i.test(m[0])) continue;
+          if (!/^(https?:)?\/\/(www\.)?stayintab\.com\//.test(m[1])) bad.push(`${rel}: ${m[1]}`);
+        }
+      }
+    }
+  };
+  walk('');
+  assert.deepEqual(bad, [], 'external loads');
+});
+check('sandbox pages are not in the sitemap', () => {
+  assert.ok(!read('sitemap-0.xml').includes('/sandbox/'));
+  assert.ok(existsSync(new URL('sitemap-index.xml', dist)));
+});
+
+check('no ad slots or placeholders while ads are off', () => {
+  for (const s of ['index.html', ...slugs.map((x) => `${x}/index.html`)]) {
+    assert.ok(!read(s).includes('class="ad"'), s);
+  }
+});
+
+console.log(`all ${n} passed`);
