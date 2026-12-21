@@ -10,7 +10,7 @@
 #   Zone > DNS > Edit       (for your domain)
 #
 # What it does, each step safe to repeat:
-#   1. checks the token and finds your account and the domain's zone,
+#   1. checks the token, finds the domain's zone and the account that owns it,
 #   2. creates the Cloudflare Pages project "stayintab" if it does not exist,
 #   3. saves the token and account ID as GitHub Actions secrets on the repository (only once
 #      steps 1 and 2 show the token can reach the account, the zone and the project),
@@ -55,28 +55,25 @@ echo "1. Checking the token"
 r=$(cf GET /user/tokens/verify)
 [[ $(ok <<<"$r") == true ]] || { echo "Token rejected: $(errors <<<"$r")" >&2; exit 1; }
 
-r=$(cf GET "/accounts?per_page=50")
-count=$(js '(r.result||[]).length' <<<"$r")
-if [[ "$count" == 0 ]]; then
-  echo "The token works but cannot see any Cloudflare account, so it cannot reach the Pages project." >&2
-  echo "Fix: Cloudflare > My Profile > API Tokens > edit this token >" >&2
-  echo "  add the permission  Account > Cloudflare Pages > Edit" >&2
-  echo "  and under Account Resources include your account. Save, then run this script again." >&2
-  echo "(Editing a token keeps its value.) Nothing was saved to GitHub." >&2
-  exit 1
-elif [[ "$count" == 1 ]]; then
-  ACCOUNT_ID=$(js 'r.result[0].id' <<<"$r")
-else
-  echo "The token can see $count accounts:"; js 'r.result.map(a=>"  "+a.id+"  "+a.name).join("\n")' <<<"$r"
-  read -rp "Account ID to use: " ACCOUNT_ID
-fi
+# The zone tells us which account owns the domain (Zone Read is enough for that).
 r=$(cf GET "/zones?name=$DOMAIN")
 ZONE_ID=$(js 'r.result && r.result[0] && r.result[0].id' <<<"$r")
-[[ -n "$ZONE_ID" ]] || { echo "Zone $DOMAIN not found. Does the token have Zone Read for it? $(errors <<<"$r")" >&2; exit 1; }
-echo "   account $ACCOUNT_ID, zone $DOMAIN"
+[[ -n "$ZONE_ID" ]] || { echo "Zone $DOMAIN not found. Does the token have Zone > Zone > Read for it? $(errors <<<"$r")" >&2; exit 1; }
+ACCOUNT_ID=$(js 'r.result[0].account && r.result[0].account.id' <<<"$r")
+ACCOUNT_NAME=$(js 'r.result[0].account && r.result[0].account.name' <<<"$r")
+[[ -n "$ACCOUNT_ID" ]] || { echo "Could not tell which Cloudflare account owns $DOMAIN." >&2; exit 1; }
+echo "   zone $DOMAIN, in account $ACCOUNT_NAME (${ACCOUNT_ID:0:8}…)"
 
 echo "2. Pages project $PROJECT"
 r=$(cf GET "/accounts/$ACCOUNT_ID/pages/projects/$PROJECT")
+if [[ $(js '(r.errors||[]).some(e=>e.code===10000)' <<<"$r") == true ]]; then
+  echo "The token cannot use Cloudflare Pages in account $ACCOUNT_NAME (${ACCOUNT_ID:0:8}…): $(errors <<<"$r")" >&2
+  echo "Fix: Cloudflare > My Profile > API Tokens > edit this token >" >&2
+  echo "  add the permission  Account > Cloudflare Pages > Edit, and under Account Resources" >&2
+  echo "  include the account $ACCOUNT_NAME (or All accounts). Save, then run this script again." >&2
+  echo "(Editing a token keeps its value.) Nothing was saved to GitHub." >&2
+  exit 1
+fi
 if [[ $(ok <<<"$r") == true ]]; then
   echo "   already exists"
 else
