@@ -123,10 +123,13 @@ check('each tool page links its Markdown and has valid JSON-LD', () => {
   }
 });
 
-check('no source-code links or open-source claims', () => {
+check('the source code is linked: footer, About page and organisation data; never the old private repo', () => {
+  const src = 'https://github.com/Srivastava-Origin-Inc/stayintab';
+  for (const f of ['index.html', 'about/index.html', ...slugs.slice(0, 5).map((s) => `${s}/index.html`)]) assert.ok(read(f).includes(`href="${src}"`), `${f} links the source`);
+  assert.match(read('about/index.html'), /open source under the Apache License 2\.0/);
+  assert.ok(read('about/index.html').includes(`"sameAs":["${src}"]`), 'organisation sameAs');
   for (const f of ['index.html', 'llms.txt', 'llms-full.txt', ...slugs.flatMap((s) => [`${s}/index.html`, `${s}.md`])]) {
-    const html = read(f); const s = f;
-    assert.ok(!/github\.com\/TulaDB|>Source<|MIT OR Apache|open.?source|code is public/i.test(html), s || 'home');
+    assert.ok(!/github\.com\/TulaDB/i.test(read(f)), f);
   }
 });
 check('a 404 page exists, is noindex and is not in the sitemap', () => {
