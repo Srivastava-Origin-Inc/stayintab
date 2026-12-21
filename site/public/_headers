@@ -7,8 +7,10 @@
 # worker-src blob: and inline styles here; each frame's own meta CSP narrows them: workers only
 # where a tool runs its engine in the background, inline styles only in the Markdown tools (Mermaid
 # diagrams carry their own <style>). Both policies apply, so the stricter one wins.
+# The site's address is named beside 'self': in a sandboxed frame (opaque origin) Safari does not
+# match 'self' to it, and refused every script and stylesheet.
 /sandbox/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src blob:; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://stayintab.com 'wasm-unsafe-eval'; style-src 'self' https://stayintab.com 'unsafe-inline'; img-src 'self' https://stayintab.com data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src blob:; frame-ancestors 'self'
   X-Robots-Tag: noindex
 
 # The tool frame pages only. no-transform stops Cloudflare adding its analytics beacon (or

@@ -8,12 +8,17 @@ export function getStaticPaths() {
   return tools.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
 }
 const { tool } = Astro.props as { tool: Tool };
+// The frame is sandboxed without allow-same-origin, so its own origin is opaque. Chrome and Firefox
+// still match 'self' to the address the page came from; Safari does not, and blocked every script
+// and stylesheet, so no tool loaded. The site's address is therefore named as well as 'self'.
+// PUBLIC_FRAME_ORIGIN overrides it for a local build opened from another device on the network.
+const ORIGIN = (import.meta.env.PUBLIC_FRAME_ORIGIN || 'https://stayintab.com').replace(/\/$/, '');
 const csp = [
   "default-src 'none'",
-  "script-src 'self' 'wasm-unsafe-eval'",
+  `script-src 'self' ${ORIGIN} 'wasm-unsafe-eval'`,
   // Mermaid diagrams (Markdown tools) carry their own <style>; every other frame refuses inline styles.
-  tool.inlineStyles ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'",
-  "img-src 'self' data: blob:",
+  tool.inlineStyles ? `style-src 'self' ${ORIGIN} 'unsafe-inline'` : `style-src 'self' ${ORIGIN}`,
+  `img-src 'self' ${ORIGIN} data: blob:`,
   "connect-src 'none'",
   "form-action 'none'",
   "base-uri 'none'",

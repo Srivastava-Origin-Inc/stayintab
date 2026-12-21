@@ -132,6 +132,17 @@ check('the source code is linked: footer, About page and organisation data; neve
     assert.ok(!/github\.com\/TulaDB/i.test(read(f)), f);
   }
 });
+// Safari does not match 'self' to the site in a sandboxed (opaque-origin) frame: without the site's
+// address in the policy it refuses every script and stylesheet, and no tool loads.
+check('tool frames name the site itself for scripts, styles and images (Safari needs it)', () => {
+  const origin = process.env.PUBLIC_FRAME_ORIGIN || 'https://stayintab.com';
+  const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+  for (const d of ['script-src', 'style-src', 'img-src']) assert.match(headers, new RegExp(`${d} 'self' https://stayintab\\.com`), `_headers ${d}`);
+  for (const s of slugs) {
+    const html = read(`sandbox/${s}/index.html`);
+    for (const d of ['script-src', 'style-src', 'img-src']) assert.ok(html.includes(`${d} 'self' ${origin}`), `${s}: ${d}`);
+  }
+});
 check('a 404 page exists, is noindex and is not in the sitemap', () => {
   const html = read('404.html');
   assert.ok(html.includes('<meta name="robots" content="noindex">'), 'noindex');
