@@ -144,4 +144,4 @@ if [ "$OPEN" = 1 ]; then
       sleep 0.2
     done ) &
 fi
-exec npx astro preview --port "$PORT"
+exec npx astro preview --ignore-lock --port "$PORT"

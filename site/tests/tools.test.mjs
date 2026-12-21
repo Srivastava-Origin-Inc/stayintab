@@ -18,7 +18,7 @@ const check = (name, ok, detail = '') => {
   if (!ok) failed++;
 };
 
-const server = spawn('npx', ['astro', 'preview', '--port', String(PORT)], { stdio: 'ignore' });
+const server = spawn('npx', ['astro', 'preview', '--ignore-lock', '--port', String(PORT)], { stdio: 'ignore' });
 try {
   for (let i = 0; i < 50; i++) { try { await fetch(BASE); break; } catch { await sleep(200); } }
   const browser = await { chromium, firefox, webkit }[ENGINE].launch();

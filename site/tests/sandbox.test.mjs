@@ -193,7 +193,7 @@ const probeWorker = async () => {
   } catch { return 'no worker'; }
 };
 
-const server = spawn('npx', ['astro', 'preview', '--port', String(PORT)], { stdio: 'ignore' });
+const server = spawn('npx', ['astro', 'preview', '--ignore-lock', '--port', String(PORT)], { stdio: 'ignore' });
 let failed = 0;
 try {
   for (let i = 0; i < 50; i++) { try { await fetch(BASE); break; } catch { await sleep(200); } }

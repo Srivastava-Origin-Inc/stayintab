@@ -14,7 +14,7 @@ const DARK = 'rgb(13, 17, 23)';
 const FRAME_LIGHT = 'rgb(246, 247, 249)';
 const FRAME_DARK = 'rgb(21, 26, 35)';
 
-const server = spawn('npx', ['astro', 'preview', '--port', String(PORT)], { stdio: 'ignore' });
+const server = spawn('npx', ['astro', 'preview', '--ignore-lock', '--port', String(PORT)], { stdio: 'ignore' });
 let failed = 0;
 const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : `\n   ${detail}`}`);
