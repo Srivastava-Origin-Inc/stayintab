@@ -101,6 +101,8 @@ h3{font:600 18px/1.3 var(--display);margin:22px 0 6px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:14px}
 .card{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;background:var(--bg);transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--ink);transform:translateY(-2px)}
+/* Phones stack the cards one a row: the home page shows four per group there, "See all" the rest. */
+@media(max-width:600px){.cards.group .card:nth-child(n+5){display:none}}
 .card strong{display:block;font:700 17px/1.25 var(--display);margin-bottom:3px}
 .card span.b{color:var(--muted);font-size:14.5px;line-height:1.45}
 .group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:36px}
