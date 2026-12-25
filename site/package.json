@@ -8,8 +8,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node tests/ai.test.mjs && node tests/sandbox.test.mjs && node tests/theme.test.mjs && node tests/export.test.mjs && node tests/guide.test.mjs && node tests/tools.test.mjs && node tests/phone.test.mjs",
-    "test:browsers": "node tests/sandbox.test.mjs && SIT_BROWSER=firefox node tests/sandbox.test.mjs && SIT_BROWSER=webkit node tests/sandbox.test.mjs && SIT_BROWSER=firefox node tests/guide.test.mjs && SIT_BROWSER=webkit node tests/guide.test.mjs && SIT_BROWSER=firefox node tests/tools.test.mjs && SIT_BROWSER=webkit node tests/tools.test.mjs && SIT_BROWSER=firefox node tests/phone.test.mjs && SIT_BROWSER=webkit node tests/phone.test.mjs"
+    "test": "node tests/ai.test.mjs && node tests/sandbox.test.mjs && node tests/theme.test.mjs && node tests/export.test.mjs && node tests/guide.test.mjs && node tests/tools.test.mjs && node tests/phone.test.mjs && node tests/offline.test.mjs",
+    "test:browsers": "node tests/sandbox.test.mjs && SIT_BROWSER=firefox node tests/sandbox.test.mjs && SIT_BROWSER=webkit node tests/sandbox.test.mjs && SIT_BROWSER=firefox node tests/guide.test.mjs && SIT_BROWSER=webkit node tests/guide.test.mjs && SIT_BROWSER=firefox node tests/tools.test.mjs && SIT_BROWSER=webkit node tests/tools.test.mjs && SIT_BROWSER=firefox node tests/phone.test.mjs && SIT_BROWSER=webkit node tests/phone.test.mjs && SIT_BROWSER=firefox node tests/offline.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
