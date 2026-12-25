@@ -138,13 +138,17 @@ export const hubGuides: Record<Hub, HubGuide> = {
     choose: [
       { need: 'Check an IBAN before sending', slug: 'iban-validator', why: 'tests the country, length and check digits, and shows the digits it expected.' },
       { need: 'Read a BIC or SWIFT code', slug: 'bic-validator', why: 'splits it into its parts and flags test codes.' },
+      { need: 'Set up a Canadian direct deposit or payroll file', slug: 'canadian-routing-number', why: 'converts transit and institution numbers between the cheque and electronic forms.' },
+      { need: 'Check a US routing number', slug: 'aba-routing-number', why: 'tests the check digit and explains the Federal Reserve prefix.' },
+      { need: 'Put a payment reference on an invoice', slug: 'rf-creditor-reference', why: 'makes an RF reference from your invoice number, or checks one.' },
+      { need: 'Check who is collecting a SEPA direct debit', slug: 'sepa-creditor-identifier', why: 'tests the creditor identifier’s country and check digits.' },
       { need: 'Check a card, SIN or IMEI for typing mistakes', slug: 'luhn-check', why: 'tests the last digit and works out the right one.' },
       { need: 'Read a pacs.008, pacs.009 or camt.053 message', slug: 'iso20022-viewer', why: 'shows it as tables and checks totals and balances.' },
       { need: 'Structure a Canadian address', slug: 'ca-address-iso20022', why: 'splits it into ISO 20022 fields with the XML ready to paste.' },
     ],
     sections: [
       { h: 'What a valid result does and does not mean', p: [
-        'An IBAN’s check digits and the Luhn check digit both catch typing mistakes. Passing means the number is well formed, not that the account or card exists, is open or belongs to the person you expect. A BIC has no check digit at all, so only its format can be tested. Confirm new payment details with the recipient, using a phone number you already trust.',
+        'Check digits catch typing mistakes: those in IBANs, US routing numbers, RF references and SEPA creditor identifiers, and the Luhn digit at the end of a card number. Canadian routing numbers and BICs have no check digit at all, so only their format can be tested. Passing means the number is well formed, not that the account or card exists, is open or belongs to the person you expect. Confirm new payment details with the recipient, using a phone number you already trust.',
       ] },
       { h: 'When a payment message does not add up', p: [
         'Open it in the ISO 20022 viewer first. For credit transfers it compares the header’s count and total with the transactions; for camt.053 statements it checks that the opening balance plus the booked entries equals the closing balance. If the file will not open at all, the XML formatter in the developer tools shows where the XML is broken.',

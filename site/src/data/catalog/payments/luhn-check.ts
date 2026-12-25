@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['Does passing Luhn mean a card or SIN is real?', 'No. It catches typos only. One in ten random numbers passes.'],
     ['Is anything uploaded?', 'No. The check runs in a sandboxed frame without network access.'],
   ],
-  related: ['iban-validator', 'hash-generator', 'iso20022-viewer', 'barcode-generator'],
+  related: ['iban-validator', 'aba-routing-number', 'hash-generator', 'iso20022-viewer', 'barcode-generator'],
 };
 
 // The Guide sections shown below the tool.

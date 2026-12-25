@@ -728,6 +728,37 @@ try {
   const wFit = await widthAt();
   check('Compress PDF: zoom changes the page size', Math.abs(w400 / w200 - 2) < 0.05 && Math.abs(w200 / wFit - 2) < 0.05, `${wFit} ${w200} ${w400}`);
 
+  // ---------- Payments: routing numbers and references ----------
+  const text = () => frame.locator('#app').innerText();
+  await page.goto(`${BASE}/canadian-routing-number/`);
+  await frame.locator('#routing').waitFor();
+  await frame.locator('#routing').fill('0003 12345');
+  check('Canadian routing number: the electronic form reads as transit 12345, institution 003, with both forms',
+    /12345-003/.test(await text()) && /000312345/.test(await text()) && /Royal Bank of Canada/.test(await text()), await text());
+  await frame.locator('#routing').fill('123456789');
+  check('Canadian routing number: nine digits not starting with 0 are refused, pointing to the US check', /starts with 0/.test(await text()) && /US ABA/.test(await text()));
+
+  await page.goto(`${BASE}/aba-routing-number/`);
+  await frame.locator('#aba').waitFor();
+  await frame.locator('#aba').fill('123456789');
+  check('ABA routing number: a wrong last digit names the right one', /should be 0, not 9/.test(await text()), await text());
+  await frame.locator('#aba').fill('0288 8888 0'); // invented, prefix 02, check digit right
+  check('ABA routing number: the prefix is explained', /Federal Reserve district 2 \(New York\)/.test(await text()), await text());
+
+  await page.goto(`${BASE}/rf-creditor-reference/`);
+  await frame.locator('#own').waitFor();
+  await frame.locator('#own').fill('5390 0754 7034');
+  check('RF reference: made from the standard’s example body, it gets check digits 18', /RF18 5390 0754 7034/.test(await frame.locator('#app > div:last-child').innerText()), await frame.locator('#app > div:last-child').innerText());
+  await frame.locator('#ref').fill('RF18 5390 0754 7043');
+  check('RF reference: two swapped characters are caught', /should be \d\d, not 18/.test(await text()), await text());
+
+  await page.goto(`${BASE}/sepa-creditor-identifier/`);
+  await frame.locator('#ci').waitFor();
+  await frame.locator('#ci').fill('DE98ABC09999999999');
+  check('SEPA creditor identifier: the business code is outside the check', /Valid creditor identifier/.test(await text()) && /not part of the check/.test(await text()));
+  await frame.locator('#ci').fill('DE98ZZZ09999999998');
+  check('SEPA creditor identifier: a mistyped character is caught', /should be \d\d, not 98/.test(await text()), await text());
+
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();
 } finally {

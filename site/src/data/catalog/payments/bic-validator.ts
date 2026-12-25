@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['Does a valid result mean the bank exists?', 'No. It means the code is well formed. Only the official BIC directory, or the bank, can confirm a code is assigned.'],
     ['Do I need the 8- or 11-character form?', 'Either identifies the same primary office when the branch is XXX. Some forms require 11 characters; add XXX to an 8-character BIC.'],
   ],
-  related: ['iban-validator', 'iso20022-viewer', 'ca-address-iso20022', 'luhn-check'],
+  related: ['iban-validator', 'iso20022-viewer', 'canadian-routing-number', 'ca-address-iso20022', 'luhn-check'],
 };
 
 // The Guide sections shown below the tool.

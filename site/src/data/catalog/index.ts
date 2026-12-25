@@ -143,6 +143,10 @@ import * as t_pixelate_image from './image/pixelate-image.ts';
 import * as t_blur_face from './image/blur-face.ts';
 import * as t_iban_validator from './payments/iban-validator.ts';
 import * as t_bic_validator from './payments/bic-validator.ts';
+import * as t_canadian_routing_number from './payments/canadian-routing-number.ts';
+import * as t_aba_routing_number from './payments/aba-routing-number.ts';
+import * as t_rf_creditor_reference from './payments/rf-creditor-reference.ts';
+import * as t_sepa_creditor_identifier from './payments/sepa-creditor-identifier.ts';
 import * as t_luhn_check from './payments/luhn-check.ts';
 import * as t_iso20022_viewer from './payments/iso20022-viewer.ts';
 import * as t_ca_address_iso20022 from './payments/ca-address-iso20022.ts';
@@ -290,6 +294,10 @@ export const entries = [
   t_blur_face,
   t_iban_validator,
   t_bic_validator,
+  t_canadian_routing_number,
+  t_aba_routing_number,
+  t_rf_creditor_reference,
+  t_sepa_creditor_identifier,
   t_luhn_check,
   t_iso20022_viewer,
   t_ca_address_iso20022,

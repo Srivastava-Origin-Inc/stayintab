@@ -2135,6 +2135,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "sit-reference"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "sit-regex"
 version = "0.1.0"
 dependencies = [
@@ -2149,6 +2158,15 @@ name = "sit-replace"
 version = "0.1.0"
 dependencies = [
  "regex",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "sit-routing"
+version = "0.1.0"
+dependencies = [
  "serde",
  "serde_json",
  "wasm-bindgen",
