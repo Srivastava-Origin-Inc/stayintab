@@ -112,8 +112,17 @@ try {
     await page.setViewportSize(size);
     await page.goto(`${BASE}/merge-pdf/#questions`);
     await page.waitForFunction(() => !document.getElementById('questions').hasAttribute('hidden'), null, { timeout: 3000 }).catch(() => {});
-    // Wait for the scroll to land (a fixed pause was too short on a busy machine), up to 3 s.
-    for (let i = 0; i < 30 && (await inView('questions')) !== true; i++) await sleep(100);
+    // Judge once the page has settled: the tool frame has stopped growing (the same height for
+    // half a second) and the section is in view, up to 10 s. On a busy machine the frame can grow
+    // just before a check, a moment before the page scrolls the section back into view.
+    const frameH = () => page.evaluate(() => document.querySelector('iframe[data-tool-frame]')?.offsetHeight);
+    for (let i = 0, last = -1, sameFor = 0; i < 100; i++) {
+      const h = await frameH();
+      sameFor = h === last ? sameFor + 1 : 0;
+      last = h;
+      if (sameFor >= 5 && (await inView('questions')) === true) break;
+      await sleep(100);
+    }
     const state = () => page.evaluate(() => JSON.stringify({ scrollY: Math.round(scrollY), pageH: document.documentElement.scrollHeight, viewH: innerHeight, frameH: document.querySelector('iframe[data-tool-frame]')?.offsetHeight, hash: location.hash }));
     check(`${label}: a link to #questions opens it, in view`, (await open()).join() === 'questions' && (await inView('questions')) === true, `${await open()} ${await inView('questions')} ${await state()}`);
   }
