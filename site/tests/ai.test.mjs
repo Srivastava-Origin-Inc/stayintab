@@ -32,6 +32,32 @@ check('every tool file is listed in catalog/index.ts, in the group folder its hu
 
 check('a tool Markdown page exists for every tool', () => assert.equal(slugs.length, toolFiles.length));
 
+// Focused pages (variantOf, such as PNG to JPG) share their parent's interface. Their words must be
+// their own: a page that repeats its parent or a sibling reads as a duplicate to search engines.
+check('every focused page is written for its own use, not copied from its parent or siblings', () => {
+  const body = (slug) => read(`${slug}.md`).split('## About this tool')[1] || '';
+  const shingles = (text) => {
+    const w = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const set = new Set();
+    for (let i = 0; i + 6 <= w.length; i++) set.add(w.slice(i, i + 6).join(' '));
+    return set;
+  };
+  const parentOf = Object.fromEntries(toolEntries.map(({ entry }) => [(entry.match(/slug: '([a-z0-9-]+)'/) || [])[1], (entry.match(/variantOf: '([a-z0-9-]+)'/) || [])[1]]));
+  const sets = Object.fromEntries(Object.keys(parentOf).map((s) => [s, shingles(body(s))]));
+  const bad = [];
+  for (const [slug, parent] of Object.entries(parentOf)) {
+    if (!parent) continue;
+    const own = sets[slug];
+    const words = body(slug).split(/\s+/).filter(Boolean).length;
+    if (words < 250) bad.push(`${slug}: ${words} words`);
+    for (const other of Object.keys(parentOf).filter((o) => o !== slug && (o === parent || parentOf[o] === parent))) {
+      const shared = [...own].filter((x) => sets[other].has(x)).length / Math.max(1, own.size);
+      if (shared > 0.35) bad.push(`${slug}: ${Math.round(shared * 100)}% shared with ${other}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 check('every tool page has a social preview image, with Twitter card tags', () => {
   for (const s of [...slugs, 'about', 'privacy']) {
     const html = read(`${s}/index.html`);
