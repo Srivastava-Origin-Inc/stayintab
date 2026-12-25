@@ -32,6 +32,8 @@ import SiteMenu from '../components/SiteMenu.astro';
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="StayInTab" />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
@@ -83,5 +85,10 @@ import SiteMenu from '../components/SiteMenu.astro';
       </nav>
     </footer>
   </div>
+  <script is:inline>
+    // Offline copies of the pages you open (build/sw.js). Not in tool frames: browsers keep
+    // service workers out of sandboxed frames, and the frames never load this layout.
+    if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  </script>
 </body>
 </html>

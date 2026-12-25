@@ -4,6 +4,7 @@
 interface Props { slug: string; name: string; height: number; print?: boolean }
 const { slug, name, height, print = false } = Astro.props;
 import WorkStore from './WorkStore.astro';
+import { BUILD } from '../data/build';
 ---
 <!-- The header badge says nothing leaves the tab; here, just where the tool runs. -->
 <div class="frame-note">
@@ -11,7 +12,7 @@ import WorkStore from './WorkStore.astro';
 </div>
 <iframe
   class="toolframe"
-  src={`/sandbox/${slug}/`}
+  src={`/sandbox/${slug}/?v=${BUILD}`}
   title={`${name} tool`}
   sandbox={print ? "allow-scripts allow-downloads allow-modals" : "allow-scripts allow-downloads"}
   allow="clipboard-write"

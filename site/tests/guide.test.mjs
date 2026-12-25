@@ -127,13 +127,13 @@ try {
   await page.evaluate(() => document.getElementById('how-to-use').dispatchEvent(new Event('beforematch')));
   check('find-in-page opens the section holding the match', (await open()).join() === 'how-to-use', `${await open()}`);
 
-  // The site menu in the header (About, Privacy, Contact), on every kind of page.
+  // The site menu in the header (About, Privacy, Install as an app, Contact), on every kind of page.
   for (const path of ['/', '/pdf-tools/', '/merge-pdf/', '/about/']) {
     await page.goto(BASE + path);
     const smOpen = () => page.evaluate(() => !document.getElementById('site-menu-list').hidden);
     await page.click('.site-menu-btn');
     const links = await page.$$eval('#site-menu-list a', (as) => as.filter((a) => a.offsetParent).map((a) => a.getAttribute('href')));
-    check(`site menu on ${path}: opens with About, Privacy, Contact`, (await smOpen()) && links.join() === '/about/,/privacy/,mailto:hello@stayintab.com?subject=StayInTab', links.join());
+    check(`site menu on ${path}: opens with About, Privacy, Install as an app, Contact`, (await smOpen()) && links.join() === '/about/,/privacy/,/about/#install,mailto:hello@stayintab.com?subject=StayInTab', links.join());
     await page.keyboard.press('Escape');
     check(`site menu on ${path}: Escape closes it`, !(await smOpen()));
   }

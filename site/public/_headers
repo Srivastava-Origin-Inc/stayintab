@@ -15,8 +15,11 @@
 
 # The tool frame pages only. no-transform stops Cloudflare adding its analytics beacon (or
 # anything else) to them. It must not apply to scripts: it also turns off compression.
+# Tool pages load them as /sandbox/<tool>/?v=<build>, so they are cached for a year like the
+# files they load: that cache is what makes a tool work offline (service workers cannot reach
+# sandboxed frames).
 /sandbox/:tool/
-  Cache-Control: no-transform
+  Cache-Control: public, max-age=31536000, immutable, no-transform
 
 # Files whose URL changes whenever their content does: Astro's fingerprinted CSS and fonts, the
 # tool scripts and engines (requested with ?v=<build>), and pdf.js (in a folder per version).
@@ -52,6 +55,13 @@
 /sandbox/vendor/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=31536000, immutable
+
+# The service worker: always checked for a new version.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
 
 /llms.txt
   Content-Type: text/plain; charset=utf-8

@@ -9,6 +9,7 @@
   <ul id="site-menu-list" class="menu-list" hidden>
     <li><a href="/about/">About StayInTab<span>How your data stays private</span></a></li>
     <li><a href="/privacy/">Privacy</a></li>
+    <li><a href="/about/#install" id="install-app">Install as an app<span>Works offline, in its own window</span></a></li>
     {/* Cloudflare email obfuscation would add a decoder script to every page; email_off leaves the address as written. */}
     <li><Fragment set:html="<!--email_off-->" /><a href="mailto:hello@stayintab.com?subject=StayInTab">Contact us<span>hello@stayintab.com</span></a><Fragment set:html="<!--/email_off-->" /></li>
   </ul>
@@ -30,14 +31,30 @@
     if (e.key === 'ArrowDown') { e.preventDefault(); menu(true, true); }
   });
   list.addEventListener('keydown', (e) => {
-    const i = items.indexOf(document.activeElement as HTMLAnchorElement);
-    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    const shown = items.filter((a) => !a.closest('li')!.hidden);
+    const i = shown.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); shown[(i + 1) % shown.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); shown[(i - 1 + shown.length) % shown.length].focus(); }
   });
   document.addEventListener('click', (e) => {
     if (!list.hidden && !(e.target as Element).closest('.site-menu')) menu(false);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !list.hidden) { menu(false); btn.focus(); }
+  });
+  // Install as an app: browsers that offer their own install prompt (Chrome, Edge) show it here;
+  // elsewhere the link explains how (Safari: Add to Dock, Add to Home Screen).
+  type InstallPrompt = Event & { prompt: () => Promise<void> };
+  let installPrompt: InstallPrompt | null = null;
+  const install = document.getElementById('install-app') as HTMLAnchorElement;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e as InstallPrompt; });
+  addEventListener('appinstalled', () => { installPrompt = null; install.closest('li')!.hidden = true; });
+  if (matchMedia('(display-mode: standalone)').matches) install.closest('li')!.hidden = true;
+  install.addEventListener('click', (e) => {
+    if (!installPrompt) return;
+    e.preventDefault();
+    menu(false);
+    installPrompt.prompt();
+    installPrompt = null;
   });
 </script>

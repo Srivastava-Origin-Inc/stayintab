@@ -23,6 +23,16 @@ const jsonld = [
     <h2>Check it yourself</h2>
     <p>Open your browser’s developer tools, choose the Network tab, then paste data and use the tool. The tool makes no requests. The few you may see come from the page around it: the cookieless analytics and Cloudflare’s bot check described in the <a href="/privacy/">privacy policy</a>. Neither runs inside the tool frame, so neither can see what you paste or open.</p>
     <p>StayInTab is open source under the Apache License 2.0, so you can also read the code, run the tests that check every tool is cut off from the network, or build the site yourself: <a href="https://github.com/Srivastava-Origin-Inc/stayintab">github.com/Srivastava-Origin-Inc/stayintab</a>.</p>
+    <h2 id="install">Install it, and use it offline</h2>
+    <p>A tool you have opened once keeps working without a connection: turn off your Wi-Fi and try it. That is also the simplest proof that nothing is uploaded, because the tool works with no network at all.</p>
+    <p>To install StayInTab as an app, with its own window and icon:</p>
+    <ul>
+      <li><strong>Chrome and Edge:</strong> Install as an app in this site’s menu (the ⋮ at the top right), or the install icon in the address bar.</li>
+      <li><strong>Safari on a Mac:</strong> File, then Add to Dock.</li>
+      <li><strong>iPhone and iPad:</strong> Share, then Add to Home Screen.</li>
+      <li><strong>Android:</strong> the browser’s menu, then Install app or Add to Home screen.</li>
+    </ul>
+    <p>The app is this website: it updates itself when the site does, needs no account and asks for no permissions. Your browser keeps the offline copies with a <em>service worker</em>, a small script it runs for this site, which saves the site’s pages, styles and fonts. Browsers keep service workers out of sandboxed frames, so it never sees a tool frame or anything you open in one; the tools’ own files are kept by the browser’s ordinary cache.</p>
     <h2>What about the ads?</h2>
     <p>Ads, when shown, are in the outer page, never inside the tool frame, and the browser keeps the two apart. Ad networks can see that you visited a page, as on any ad-supported site, but not what you paste into a tool.</p>
     <h2>Credits</h2>

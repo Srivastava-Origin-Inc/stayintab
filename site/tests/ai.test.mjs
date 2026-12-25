@@ -218,7 +218,8 @@ check('tool frame pages are no-transform; their scripts stay compressible', () =
     const [path, ...lines] = block.trim().split('\n');
     rules[path.trim()] = lines.filter((l) => /^\s+\S/.test(l)).join('\n');
   }
-  assert.match(rules['/sandbox/:tool/'] || '', /Cache-Control: no-transform/, 'pages keep the CDN out');
+  assert.match(rules['/sandbox/:tool/'] || '', /Cache-Control: [^\n]*no-transform/, 'pages keep the CDN out');
+  assert.match(rules['/sandbox/:tool/'] || '', /max-age=31536000, immutable/, 'frame pages cached for a year (they are loaded with ?v=<build>)');
   for (const [path, h] of Object.entries(rules)) {
     if (path !== '/sandbox/:tool/') assert.ok(!/no-transform/.test(h), `${path} must not be no-transform (it disables compression)`);
   }

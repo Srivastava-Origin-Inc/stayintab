@@ -1,0 +1,37 @@
+---
+// Shown by the service worker (build/sw.js) when there is no connection and the page asked for
+// was never opened in this browser. Lists the tool pages this browser has kept, read from its own
+// cache: nothing is sent anywhere.
+import Base from '../layouts/Base.astro';
+import { mainTools, tools } from '../data/tools';
+const names = Object.fromEntries(tools.map((t) => [`/${t.slug}/`, t.name]));
+---
+<Base title="You are offline" description="StayInTab works offline for the tools you have opened before." noindex>
+  <h1>You are offline</h1>
+  <div class="prose">
+    <p class="lede">This page has not been opened in this browser yet, so there is no copy of it here. Tools you have opened before work without a connection.</p>
+    <div id="saved" hidden>
+      <h2>Tools that work offline here</h2>
+      <ul id="saved-list"></ul>
+    </div>
+    <p id="none" hidden>None yet. Open a tool once while you are online, and it will work offline from then on.</p>
+    <p>When you are back online, every tool is one click away: <a href="/">all {mainTools().length} tools</a>.</p>
+  </div>
+  <script is:inline define:vars={{ names }}>
+    (async () => {
+      const list = document.getElementById('saved-list');
+      let paths = [];
+      try {
+        const cache = await caches.open('stayintab');
+        paths = (await cache.keys()).map((r) => new URL(r.url).pathname).filter((p) => names[p]);
+      } catch (e) {}
+      for (const p of [...new Set(paths)].sort((a, b) => names[a].localeCompare(names[b]))) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = p; a.textContent = names[p];
+        li.append(a); list.append(li);
+      }
+      document.getElementById(paths.length ? 'saved' : 'none').hidden = false;
+    })();
+  </script>
+</Base>

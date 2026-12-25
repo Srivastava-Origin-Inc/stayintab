@@ -27,6 +27,7 @@ site/                     Astro static site
   src/pages/sandbox/      the page that runs inside the frame (strict CSP, noindex)
   public/sandbox/         shell.js and shell.css shared by all tools; tools/<name>.js per tool UI
   public/_headers         response headers (the CSP for /sandbox/* among them)
+  build/pwa.mjs           app icons, web app manifest and service worker, written after the build
   tests/                  browser and build tests
 ```
 
@@ -43,6 +44,10 @@ site/                     Astro static site
    window messages other scripts could read.
 5. Analytics (Cloudflare Web Analytics, cookieless) run only on the surrounding page, never in a
    tool frame.
+6. Offline and installable: a service worker (`site/build/sw.js`) keeps copies of the site's
+   pages, styles and fonts. Browsers keep service workers out of sandboxed frames, so it never
+   sees a tool frame; the frames work offline from the browser's ordinary cache, because every
+   file they load, the frame page included, has a versioned URL and is cached for a year.
 
 `site/tests/sandbox.test.mjs` opens every tool and checks that a request from inside the frame,
 or from a worker it starts, is blocked.
@@ -78,13 +83,15 @@ refuses. Use `astro build` and `astro preview`.
 ```bash
 cargo test --workspace            # engines
 cd site
-npm test                          # build checks, sandbox, theme, export, Guide, tool and phone-width tests (Chromium)
+npm test                          # build checks, sandbox, theme, export, Guide, tool, phone-width and offline tests (Chromium)
 npm run test:browsers             # the browser tests again in Firefox and WebKit
 ```
 
 The tool tests (`site/tests/tools.test.mjs`) drive each tool like a person would and check the
 files it produces. The phone tests (`site/tests/phone.test.mjs`) open every page at phone width
-and check nothing scrolls sideways. Pull requests run all of them in GitHub Actions.
+and check nothing scrolls sideways. The offline tests (`site/tests/offline.test.mjs`) serve the
+build with the production headers, stop the server and check that tools opened before still work.
+Pull requests run all of them in GitHub Actions.
 
 ## Contributing
 

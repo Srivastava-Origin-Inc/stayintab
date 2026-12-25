@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ogImages } from './build/og-images.mjs';
+import { pwa } from './build/pwa.mjs';
 
 // Copy the pinned pdf.js build (Apache-2.0) and its licences next to the tool frames, so the
 // PDF-to-image pages load it from our own origin. Nothing is fetched from elsewhere.
@@ -89,5 +90,5 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'never' },
   // Local preview only (Cloudflare uses public/_headers): lets the opaque-origin tool frames load pdf.js modules.
   server: { headers: { 'Access-Control-Allow-Origin': '*' } },
-  integrations: [sitemap({ filter: (page) => !page.includes('/sandbox/') }), pdfjs, tesseract, mermaid, ogImages],
+  integrations: [sitemap({ filter: (page) => !page.includes('/sandbox/') && !page.endsWith('/offline/') }), pdfjs, tesseract, mermaid, ogImages, pwa],
 });
