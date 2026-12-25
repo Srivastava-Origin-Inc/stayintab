@@ -21,7 +21,7 @@ const jsonld = [
       <li><strong>Saving files.</strong> A file a tool makes is handed to this page over a private channel between the two, and your browser saves it to your device. Phones’ browsers cannot reliably save from inside a sandboxed frame, which is why the page does it. The file is not sent anywhere.</li>
     </ol>
     <h2>Check it yourself</h2>
-    <p>Open your browser’s developer tools, choose the Network tab, then paste data and use the tool. No requests appear.</p>
+    <p>Open your browser’s developer tools, choose the Network tab, then paste data and use the tool. The tool makes no requests. The few you may see come from the page around it: the cookieless analytics and Cloudflare’s bot check described in the <a href="/privacy/">privacy policy</a>. Neither runs inside the tool frame, so neither can see what you paste or open.</p>
     <p>StayInTab is open source under the Apache License 2.0, so you can also read the code, run the tests that check every tool is cut off from the network, or build the site yourself: <a href="https://github.com/Srivastava-Origin-Inc/stayintab">github.com/Srivastava-Origin-Inc/stayintab</a>.</p>
     <h2>What about the ads?</h2>
     <p>Ads, when shown, are in the outer page, never inside the tool frame, and the browser keeps the two apart. Ad networks can see that you visited a page, as on any ad-supported site, but not what you paste into a tool.</p>

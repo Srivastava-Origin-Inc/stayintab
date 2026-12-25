@@ -9,7 +9,8 @@
   <ul id="site-menu-list" class="menu-list" hidden>
     <li><a href="/about/">About StayInTab<span>How your data stays private</span></a></li>
     <li><a href="/privacy/">Privacy</a></li>
-    <li><a href="mailto:hello@stayintab.com?subject=StayInTab">Contact us<span>hello@stayintab.com</span></a></li>
+    {/* Cloudflare email obfuscation would add a decoder script to every page; email_off leaves the address as written. */}
+    <li><Fragment set:html="<!--email_off-->" /><a href="mailto:hello@stayintab.com?subject=StayInTab">Contact us<span>hello@stayintab.com</span></a><Fragment set:html="<!--/email_off-->" /></li>
   </ul>
 </div>
 

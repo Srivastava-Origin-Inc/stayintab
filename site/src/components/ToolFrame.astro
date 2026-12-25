@@ -21,7 +21,7 @@ import WorkStore from './WorkStore.astro';
   data-tool-frame></iframe>
 <p class="saved" role="status" aria-live="polite" hidden></p>
 <WorkStore />
-<p class="report">Something wrong or confusing? <a href={`mailto:hello@stayintab.com?subject=${encodeURIComponent(`StayInTab: ${name}`)}`}>Tell us</a>.</p>
+<p class="report"><Fragment set:html="<!--email_off-->" />Something wrong or confusing? <a href={`mailto:hello@stayintab.com?subject=${encodeURIComponent(`StayInTab: ${name}`)}`}>Tell us</a>.<Fragment set:html="<!--/email_off-->" /></p>
 <script>
   // The frame reports its content height; accept messages only from our own frames.
   const frames = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-tool-frame]')];
