@@ -64,3 +64,8 @@
 /*.md
   Content-Type: text/markdown; charset=utf-8
   Access-Control-Allow-Origin: *
+
+# Each Markdown copy names its tool page as the original, so search engines list the page and
+# treat the copy as a duplicate of it. Assistants can still read the copies.
+/:tool.md
+  Link: <https://stayintab.com/:tool/>; rel="canonical"
