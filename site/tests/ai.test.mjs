@@ -246,6 +246,13 @@ check('tool frame pages are no-transform; their scripts stay compressible', () =
   for (const path of ['/_astro/*', '/sandbox/pkg/*', '/sandbox/tools/*', '/sandbox/shell.js', '/sandbox/vendor/*'])
     assert.match(rules[path] || '', /max-age=31536000, immutable/, `${path} cached for a year`);
 });
+check('every file directly under /sandbox/ is cached for a year (tools work offline only from that cache)', () => {
+  const rules = read('_headers').split(/\n(?=\/)/).map((b) => ({ path: b.split('\n')[0].trim(), year: /max-age=31536000, immutable/.test(b) }));
+  const covered = (url) => rules.some((r) => r.year && (r.path === url || (r.path.endsWith('*') && url.startsWith(r.path.slice(0, -1)))));
+  const files = readdirSync(new URL('sandbox/', dist), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => `/sandbox/${e.name}`);
+  assert.ok(files.includes('/sandbox/ocr.js'), 'the list includes the on-demand files');
+  assert.deepEqual(files.filter((f) => !covered(f)), []);
+});
 check('every file a tool frame loads is versioned, so year-long caching is safe', () => {
   const dir = new URL('sandbox/', dist);
   let pages = 0;

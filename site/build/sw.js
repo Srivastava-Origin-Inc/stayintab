@@ -33,6 +33,13 @@ self.addEventListener('activate', (event) => {
       const path = new URL(req.url).pathname;
       if (path.startsWith('/_astro/') && !used.has(path)) await cache.delete(req);
     }
+    // The page that installed this worker loaded before it existed, so it was never kept: keep
+    // it, and any other open page of the site, now. Otherwise the first tool someone opens would
+    // not work offline.
+    for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
+      const url = new URL(client.url);
+      if (url.origin === location.origin && isPage(url)) await cache.add(url.pathname).catch(() => {});
+    }
     await self.clients.claim();
   })());
 });

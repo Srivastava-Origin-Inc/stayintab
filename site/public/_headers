@@ -39,6 +39,10 @@
 /sandbox/shell.css
   Cache-Control: public, max-age=31536000, immutable
 
+# The text reader, loaded by Image to text and the PDF workspace when first needed (?v=<build>).
+/sandbox/ocr.js
+  Cache-Control: public, max-age=31536000, immutable
+
 # Tool frames run with an opaque origin, so the ES modules they load (pdf.js) must allow any
 # origin. These are public static files; this does not open the frames to anything.
 /sandbox/pdfjs-boot.mjs

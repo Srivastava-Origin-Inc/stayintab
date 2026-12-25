@@ -41,15 +41,18 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  // Online: visit two tools; the second visit is the first one the worker controls.
+  // Online: open each tool once, as a visitor arriving from a search result would. The first page
+  // loads before the worker exists; the worker must keep it anyway.
   await page.goto(`${BASE}/json-formatter/`);
+  await page.frame({ url: (u) => u.pathname.startsWith('/sandbox/') }).waitForSelector('#app > *', { timeout: 20000 });
   await page.evaluate(() => navigator.serviceWorker.ready);
+  const kept = (path) => page.evaluate(async (p) => !!(await (await caches.open('stayintab')).match(p)), path);
+  for (let i = 0; i < 50 && !(await kept('/json-formatter/')); i++) await page.waitForTimeout(100);
+  check('the first page opened is kept for offline use, though it loaded before the worker', await kept('/json-formatter/'));
   const swSeen = [];
   page.on('requestfinished', async (r) => { if ((await r.response())?.fromServiceWorker()) swSeen.push(new URL(r.url()).pathname); });
-  for (const p of ['/json-formatter/', '/merge-pdf/']) {
-    await page.goto(BASE + p);
-    await page.frame({ url: (u) => u.pathname.startsWith('/sandbox/') }).waitForSelector('#app > *', { timeout: 20000 });
-  }
+  await page.goto(`${BASE}/merge-pdf/`);
+  await page.frame({ url: (u) => u.pathname.startsWith('/sandbox/') }).waitForSelector('#app > *', { timeout: 20000 });
   check('the service worker controls the site’s pages', await page.evaluate(() => !!navigator.serviceWorker.controller));
   check('the service worker never answers for a tool frame', !swSeen.some((p) => p.startsWith('/sandbox/')), swSeen.filter((p) => p.startsWith('/sandbox/')).join(', '));
   check('the tool frame loads with the build id (?v=), as cached for a year', await page.evaluate(() => /\/sandbox\/merge-pdf\/\?v=\w+$/.test(document.querySelector('iframe[data-tool-frame]').src)));
