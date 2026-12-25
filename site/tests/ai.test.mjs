@@ -9,7 +9,28 @@ const slugs = readdirSync(dist).filter((f) => f.endsWith('.md')).map((f) => f.sl
 let n = 0;
 const check = (name, fn) => { fn(); n++; console.log('PASS', name); };
 
-check('145 tool Markdown pages exist', () => assert.equal(slugs.length, 145));
+// Each tool's data is its own file, src/data/catalog/<group>/<slug>.ts; `tool` is its page entry.
+const catalog = new URL('../src/data/catalog/', import.meta.url);
+const toolFiles = readdirSync(catalog, { recursive: true }).filter((f) => /^[a-z]+\/[a-z0-9-]+\.ts$/.test(f)).sort();
+const toolEntries = toolFiles.map((f) => {
+  const src = readFileSync(new URL(f, catalog), 'utf8');
+  const entry = src.slice(src.indexOf('export const tool: Tool = {'), src.indexOf('\n};\n') + 3);
+  return { file: f, entry };
+});
+const allEntries = toolEntries.map((t) => t.entry).join('\n');
+
+check('every tool file is listed in catalog/index.ts, in the group folder its hub names, under its slug', () => {
+  const index = readFileSync(new URL('index.ts', catalog), 'utf8');
+  const listed = [...index.matchAll(/from '\.\/([a-z]+\/[a-z0-9-]+\.ts)'/g)].map((m) => m[1]).sort();
+  assert.deepEqual(listed, toolFiles);
+  for (const { file, entry } of toolEntries) {
+    const slug = (entry.match(/slug: '([a-z0-9-]+)'/) || [])[1];
+    const hub = (entry.match(/hub: '([a-z]+)'/) || [])[1];
+    assert.equal(`${hub}/${slug}.ts`, file);
+  }
+});
+
+check('a tool Markdown page exists for every tool', () => assert.equal(slugs.length, toolFiles.length));
 
 check('every tool page has a social preview image, with Twitter card tags', () => {
   for (const s of [...slugs, 'about', 'privacy']) {
@@ -39,22 +60,20 @@ check('About and Privacy name the organisation and its contact', () => {
 });
 
 check('every “Try next” link on a tool page leads to a tool', () => {
-  const src = readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
-  const known = new Set([...src.matchAll(/slug: '([a-z0-9-]+)'/g)].map((m) => m[1]));
+  const known = new Set([...allEntries.matchAll(/slug: '([a-z0-9-]+)'/g)].map((m) => m[1]));
   const bad = [];
-  for (const m of src.matchAll(/slug: '([a-z0-9-]+)'[\s\S]*?related: \[([^\]]*)\]/g)) {
+  for (const m of allEntries.matchAll(/slug: '([a-z0-9-]+)'[\s\S]*?related: \[([^\]]*)\]/g)) {
     for (const r of m[2].match(/'([a-z0-9-]+)'/g) || []) if (!known.has(r.slice(1, -1))) bad.push(`${m[1]} → ${r}`);
   }
   assert.deepEqual(bad, []);
 });
 
 check('the About page names every tool that may start a background worker', () => {
-  const src = readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
   const about = read('about/index.html');
   const missing = [];
-  for (const m of src.matchAll(/\{\s*slug: '([a-z0-9-]+)'[\s\S]*?\n  \},/g)) {
-    if (!/worker: true/.test(m[0])) continue;
-    const name = (m[0].match(/name: '([^']+)'/) || [])[1];
+  for (const { entry } of toolEntries) {
+    if (!/worker: true/.test(entry)) continue;
+    const name = (entry.match(/name: '([^']+)'/) || [])[1];
     if (name && !about.includes(name)) missing.push(name);
   }
   assert.deepEqual(missing, []);
@@ -79,8 +98,7 @@ check('every module a tool frame loads is served with CORS (the frames have an o
   const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
   const rules = headers.split(/\n(?=\/)/).map((b) => ({ path: b.split('\n')[0].trim(), cors: /Access-Control-Allow-Origin: \*/.test(b) }));
   const covered = (url) => rules.some((r) => r.cors && (r.path === url || (r.path.endsWith('*') && url.startsWith(r.path.slice(0, -1)))));
-  const src = readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
-  const modules = new Set([...src.matchAll(/modules: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])));
+  const modules = new Set([...allEntries.matchAll(/modules: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])));
   const missing = [...modules].filter((m) => !covered(m));
   assert.deepEqual(missing, []);
   assert.ok(covered('/sandbox/vendor/mermaid-13.0.0/mermaid.esm.min.mjs'), 'vendored libraries');

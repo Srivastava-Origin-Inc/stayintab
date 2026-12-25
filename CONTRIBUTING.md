@@ -34,14 +34,13 @@ These are what make StayInTab trustworthy. A pull request that breaks one will n
 | Part | Where |
 |---|---|
 | Engine: pure Rust functions with unit tests, and `#[wasm_bindgen]` exports | `crates/sit-<name>/src/lib.rs` |
-| Page copy: name, title, description, intro, steps, FAQ, related tools, frame settings | `site/src/data/tools.ts` |
-| Guide sections shown on the page | `site/src/data/help.ts` |
+| Page copy (name, title, description, intro, steps, FAQ, related tools, frame settings) and the Guide sections shown on the page | `site/src/data/catalog/<group>/<slug>.ts`, one file per page, imported in `site/src/data/catalog/index.ts` (whose order is the menu order) |
 | The tool's interface, inside the sandboxed frame | `site/public/sandbox/tools/<slug>.js` (uses the helpers in `shell.js`) |
 | Styles | `site/public/sandbox/shell.css` |
 | Tests | `cargo test` in the crate; `site/tests/tools.test.mjs` for behaviour in the browser |
 
 Several pages can share one interface with different starting settings (`ui` and `preset` in
-`tools.ts`), for example JPG to PDF is Images to PDF set up for photos.
+the page's catalog file), for example JPG to PDF is Images to PDF set up for photos.
 
 A tool that needs a background worker (for example OCR or AI models) sets `worker: true`; one
 that loads pdf.js lists it in `modules`. Engines that are large and rarely used load on demand

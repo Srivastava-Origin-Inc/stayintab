@@ -167,7 +167,7 @@ const tools = {
   'loan-calculator': 'Loan payment worked out: $594.04',
 };
 
-// Tools whose frame runs an engine in a background worker (Tool.worker in src/data/tools.ts).
+// Tools whose frame runs an engine in a background worker (worker: true in the tool's src/data/catalog file).
 const workerTools = new Set(['remove-background', 'image-to-text', 'blur-image', 'pixelate-image', 'blur-face', 'pdf-workspace', 'ocr-pdf', 'create-fillable-pdf']); // the PDF ones read scans (OCR)
 
 // Run inside a tool frame: start a blob: worker that tries to send data out three ways.

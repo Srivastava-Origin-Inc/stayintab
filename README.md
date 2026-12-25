@@ -11,7 +11,7 @@ sandboxed iframe whose Content Security Policy blocks every network request
 There are 145 tool pages, including a PDF workspace (arrange, edit, sign, redact, fill and create
 forms, OCR, compress, protect), image tools (compress, resize, convert, remove background, blur
 faces), developer tools (JSON, XML, YAML, SQL, regex, JWT, diff) and calculators. The full list,
-with what each page does, is in [`site/src/data/tools.ts`](site/src/data/tools.ts) and at
+with what each page does, is in [`site/src/data/catalog/`](site/src/data/catalog/) and at
 [stayintab.com/llms.txt](https://stayintab.com/llms.txt).
 
 ## How it works
@@ -20,8 +20,9 @@ with what each page does, is in [`site/src/data/tools.ts`](site/src/data/tools.t
 crates/sit-*/             one Rust crate per engine: pure functions, wasm-bindgen exports, unit tests
 scripts/build-wasm.sh     builds every crate to site/public/sandbox/pkg/<crate>/ (wasm embedded in bytes.js)
 site/                     Astro static site
-  src/data/tools.ts       every tool: page copy, FAQ, metadata, frame settings
-  src/data/help.ts        the Guide sections on each tool page
+  src/data/catalog/       one file per tool page, <group>/<slug>.ts: page copy, FAQ, metadata,
+                          frame settings and Guide sections; index.ts lists them in menu order
+  src/data/tools.ts       the groups, the home page's most used tools, and lookups over the catalog
   src/pages/[slug].astro  a tool page: title, sandboxed frame, Guide, structured data
   src/pages/sandbox/      the page that runs inside the frame (strict CSP, noindex)
   public/sandbox/         shell.js and shell.css shared by all tools; tools/<name>.js per tool UI
