@@ -164,6 +164,10 @@ check('footer links every tool group', () => {
   for (const path of ['/developer-tools/', '/pdf-tools/', '/image-tools/', '/everyday-tools/', '/payments-tools/'])
     assert.ok(footer.includes(`href="${path}"`), path);
 });
+check('the Markdown copies name their tool page as canonical', () => {
+  assert.match(read('_headers'), /^\/:tool\.md\n\s+Link: <https:\/\/stayintab\.com\/:tool\/>; rel="canonical"$/m);
+  for (const s of slugs) assert.ok(read(`${s}/index.html`).includes(`rel="canonical" href="https://stayintab.com/${s}/"`), s);
+});
 check('tool frame pages are no-transform; their scripts stay compressible', () => {
   const rules = {};
   for (const block of read('_headers').split(/\n(?=\/)/)) {
