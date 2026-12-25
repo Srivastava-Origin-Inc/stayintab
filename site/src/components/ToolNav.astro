@@ -49,13 +49,19 @@ const stripList = curHub ? mainTools().filter((t) => t.hub === curHub) : popular
   const btn = strip?.querySelector<HTMLAnchorElement>('a.alltools');
   // The sticky All tools button covers the strip's left end. Snap chips to just past it (not to
   // the edge, under it), and bring the current tool into view beside it without moving the page.
-  if (strip && btn && btn.offsetWidth) {
-    // Measured on screen: a sticky element's offsetLeft moves with the strip's scroll.
-    const lead = btn.getBoundingClientRect().right - strip.getBoundingClientRect().left + 6;
+  // Measured again once the web fonts are in: before that the button is narrower (Safari runs this
+  // first), and chips would snap under it.
+  const place = () => {
+    if (!strip || !btn || !btn.offsetWidth) return;
+    // From sizes, not positions: the sticky button's position changes with the strip's scroll. The
+    // gap (6px flex gap + 6px margin) clears the button's fade shadow, 12px past its edge.
+    const lead = parseFloat(getComputedStyle(strip).paddingLeft) + btn.offsetWidth + 12;
     strip.style.scrollPaddingLeft = `${lead}px`;
     const cur = strip.querySelector<HTMLElement>('a.chip[aria-current]');
-    if (cur) strip.scrollLeft = cur.offsetLeft - lead - Math.max(0, (strip.clientWidth - lead - cur.offsetWidth) / 2);
-  }
+    strip.scrollLeft = cur ? cur.offsetLeft - lead - Math.max(0, (strip.clientWidth - lead - cur.offsetWidth) / 2) : 0;
+  };
+  place();
+  document.fonts?.ready.then(place);
   // All tools: open and close the panel; Escape or a tap outside closes it.
   const panel = document.getElementById('allpanel');
   if (btn && panel) {

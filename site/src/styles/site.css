@@ -178,7 +178,7 @@ form.search input:not(:placeholder-shown)~kbd{display:none}
 }
 
 /* Phone strip: All tools button and panel (the panel sits outside the scrolling strip) */
-.alltools{flex:none;position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--ink);border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;color:var(--ink);text-decoration:none;background:var(--bg);box-shadow:-28px 0 0 0 var(--bg),8px 0 8px -4px var(--bg);-webkit-tap-highlight-color:transparent}
+.alltools{flex:none;margin-right:6px;position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--ink);border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;color:var(--ink);text-decoration:none;background:var(--bg);box-shadow:-28px 0 0 0 var(--bg),8px 0 8px -4px var(--bg);-webkit-tap-highlight-color:transparent}
 .alltools[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 .allpanel{position:fixed;left:0;right:0;top:calc(var(--top) + 53px);bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(32px + env(safe-area-inset-bottom,0px));display:grid;gap:18px;align-content:start}
 .allpanel[hidden]{display:none}
