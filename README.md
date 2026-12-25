@@ -78,12 +78,13 @@ refuses. Use `astro build` and `astro preview`.
 ```bash
 cargo test --workspace            # engines
 cd site
-npm test                          # build checks, sandbox, theme, export, Guide and tool tests (Chromium)
+npm test                          # build checks, sandbox, theme, export, Guide, tool and phone-width tests (Chromium)
 npm run test:browsers             # the browser tests again in Firefox and WebKit
 ```
 
 The tool tests (`site/tests/tools.test.mjs`) drive each tool like a person would and check the
-files it produces. Pull requests run all of them in GitHub Actions.
+files it produces. The phone tests (`site/tests/phone.test.mjs`) open every page at phone width
+and check nothing scrolls sideways. Pull requests run all of them in GitHub Actions.
 
 ## Contributing
 
