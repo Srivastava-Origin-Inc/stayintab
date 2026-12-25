@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Which apps open the file?', 'Microsoft Word 2007 and later on Windows and Mac, Word on phones and the web, Google Docs, Apple Pages and LibreOffice.'],
     ['Is my PDF uploaded?', 'No. The text is read and the Word file is written in this tab, which has no network access.'],
   ],
-  related: ['pdf-to-text', 'image-to-text', 'edit-pdf'],
+  related: ['pdf-to-text', 'image-to-text', 'edit-pdf', 'extract-images-from-pdf', 'ocr-pdf'],
 };
 
 // The Guide sections shown below the tool.

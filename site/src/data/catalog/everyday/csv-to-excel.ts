@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Can I combine several CSV files?', 'Yes. Each file becomes its own sheet, named after the file, in one workbook.'],
     ['Is my data uploaded?', 'No. The workbook is made in this tab.'],
   ],
-  related: ['excel-to-csv', 'csv-json', 'json-formatter'],
+  related: ['excel-to-csv', 'csv-json', 'json-formatter', 'merge-csv'],
 };
 
 // The Guide sections shown below the tool.

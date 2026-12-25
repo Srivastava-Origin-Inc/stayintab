@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['Does it handle leap seconds?', 'Unix time ignores leap seconds; every day is exactly 86,400 seconds. This tool does the same, like almost all software.'],
     ['Which time zone data does it use?', 'Your browser’s own, so daylight saving changes are applied the way your operating system knows them.'],
   ],
-  related: ['uuid-generator', 'jwt-decoder', 'json-formatter'],
+  related: ['uuid-generator', 'jwt-decoder', 'json-formatter', 'cron-expression'],
 };
 
 // The Guide sections shown below the tool.

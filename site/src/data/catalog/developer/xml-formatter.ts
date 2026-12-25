@@ -34,7 +34,7 @@ export const tool: Tool = {
     ['Are entities or DTDs resolved?', 'No. A DOCTYPE is kept as text and never fetched or expanded.'],
     ['Is the XML uploaded?', 'No. The work happens in a sandboxed frame that cannot make network requests.'],
   ],
-  related: ['json-formatter', 'iso20022-viewer', 'text-compare'],
+  related: ['json-formatter', 'iso20022-viewer', 'text-compare', 'sql-formatter'],
 };
 
 // The Guide sections shown below the tool.

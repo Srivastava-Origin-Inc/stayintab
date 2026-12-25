@@ -36,7 +36,7 @@ export const tool: Tool = {
     ['Does compressing remove location data?', 'Yes. The compressed copy is a new file made from the pixels, so GPS location, camera model, date taken and other EXIF or XMP data in the original are not included. The tool lists what it found.'],
     ['How much smaller will my photos get?', 'Phone photos usually shrink by 60 to 90 percent at quality 75 with a 1920-pixel width, with no visible difference on screen.'],
   ],
-  related: ['resize-image', 'convert-image', 'images-to-pdf'],
+  related: ['resize-image', 'convert-image', 'images-to-pdf', 'png-to-webp'],
 };
 
 // The Guide sections shown below the tool.

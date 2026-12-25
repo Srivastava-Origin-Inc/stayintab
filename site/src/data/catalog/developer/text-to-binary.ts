@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['What if the decoded text shows � signs?', 'Those bytes are not valid UTF-8. The codes may come from an older encoding, or may not be text at all.'],
     ['Can I paste binary without spaces?', 'Yes. Binary run together is read in groups of eight, and hex in pairs, as long as the length is whole bytes.'],
   ],
-  related: ['number-base-converter', 'base64', 'url-encoder'],
+  related: ['number-base-converter', 'base64', 'url-encoder', 'binary-to-decimal'],
 };
 
 // The Guide sections shown below the tool.

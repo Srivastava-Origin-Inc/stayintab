@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Can I add a logo instead?', 'Yes: switch to Logo or picture and choose a PNG, ideally with a transparent background. To repeat it across the picture, use Repeat across the picture.'],
     ['Are my photos uploaded?', 'No. The text is added in this tab.'],
   ],
-  related: ['watermark-image', 'resize-image', 'compress-image'],
+  related: ['watermark-image', 'resize-image', 'compress-image', 'merge-images', 'photo-collage'],
 };
 
 // The Guide sections shown below the tool.

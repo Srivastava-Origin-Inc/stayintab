@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Why do my pages have different margins after Trim white margins?', 'Trimming looks at each page separately, so a page with less content is cut closer. To give every page the same crop, drag the box or type margins instead.'],
     ['Is my PDF uploaded?', 'No. The pages are drawn and cropped in this tab.'],
   ],
-  related: ['resize-pdf', 'rotate-pdf', 'organize-pdf'],
+  related: ['resize-pdf', 'rotate-pdf', 'organize-pdf', 'grayscale-pdf'],
 };
 
 // The Guide sections shown below the tool.

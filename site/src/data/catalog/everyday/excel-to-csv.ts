@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Which separator should I choose?', 'Comma for most systems. Semicolon if the CSV is for Excel in a country that writes decimals with a comma, such as France or Germany. Tab when values themselves contain commas and the receiving system accepts tab-separated text.'],
     ['Can it open password-protected workbooks?', 'No. Open the file in Excel, save a copy without the password, and convert that.'],
   ],
-  related: ['csv-to-excel', 'csv-json', 'text-compare'],
+  related: ['csv-to-excel', 'csv-json', 'text-compare', 'compare-csv'],
 };
 
 // The Guide sections shown below the tool.

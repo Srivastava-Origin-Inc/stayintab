@@ -34,7 +34,7 @@ export const tool: Tool = {
     ['Will the text still be selectable?', 'Yes. Only pictures are recompressed. Text, links and form layout are kept as they were.'],
     ['Can it compress a password-protected PDF?', 'Not until a copy without the password is saved: open it in a PDF reader with the password and save or print a new copy.'],
   ],
-  related: ['merge-pdf', 'pdf-to-jpg', 'compress-image'],
+  related: ['merge-pdf', 'pdf-to-jpg', 'compress-image', 'grayscale-pdf'],
 };
 
 // The Guide sections shown below the tool.

@@ -24,7 +24,7 @@ export const tool: Tool = {
     ['Why does my decoded text look garbled?', 'The original bytes were probably not UTF-8 text: an image, a compressed file or another encoding. The tool shows hex instead and lets you save the bytes.'],
     ['What is the difference between Base64 and Base64url?', 'Base64url replaces + and / with - and _ so the result is safe in URLs and file names, and often drops the = padding. JWTs use it.'],
   ],
-  related: ['jwt-decoder', 'hash-generator', 'json-formatter'],
+  related: ['jwt-decoder', 'hash-generator', 'json-formatter', 'number-base-converter'],
 };
 
 // The Guide sections shown below the tool.

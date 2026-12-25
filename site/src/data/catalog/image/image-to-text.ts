@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Why does it take a moment the first time?', 'The reader (about 3 MB) and the language data (1 to 3 MB each) load from this site the first time you use them, then stay in your browser’s cache. No picture or text is ever sent anywhere.'],
     ['Is my picture uploaded?', 'No. The text is read in this tab, which has no network access.'],
   ],
-  related: ['pdf-to-text', 'qr-scanner', 'word-counter'],
+  related: ['pdf-to-text', 'qr-scanner', 'word-counter', 'ocr-pdf'],
 };
 
 // The Guide sections shown below the tool.

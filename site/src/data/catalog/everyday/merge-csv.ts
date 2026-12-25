@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['How are duplicates found?', 'A row is a duplicate when every value matches an earlier row, from any file. The file name column, if added, is not counted.'],
     ['Are my files uploaded?', 'No.'],
   ],
-  related: ['compare-csv', 'remove-duplicate-rows', 'csv-to-excel'],
+  related: ['compare-csv', 'remove-duplicate-rows', 'csv-to-excel', 'excel-to-csv'],
 };
 
 // The Guide sections shown below the tool.

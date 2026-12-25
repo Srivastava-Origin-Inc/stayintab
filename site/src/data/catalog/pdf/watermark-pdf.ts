@@ -13,7 +13,7 @@ export const tool: Tool = {
     ['Which characters can I use?', 'Latin letters including accents, digits, € and common symbols, which the standard PDF fonts contain. Other scripts, such as Chinese or Arabic, would need an embedded font and show as “?”; the tool warns you.'],
     ['Is my PDF uploaded?', 'No. The watermark is added in this tab.'],
   ],
-  related: ['protect-pdf', 'add-page-numbers', 'sign-pdf'],
+  related: ['protect-pdf', 'add-page-numbers', 'sign-pdf', 'watermark-image'],
 };
 
 // The Guide sections shown below the tool.

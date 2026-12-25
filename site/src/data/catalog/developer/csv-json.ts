@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['Does it open Excel files?', 'Not directly. Save the sheet as CSV (UTF-8) in Excel first.'],
     ['How big a file can it handle?', 'Files of tens of megabytes work; the table shows the first 200 rows and the conversion covers them all.'],
   ],
-  related: ['json-formatter', 'yaml-json', 'json-compare'],
+  related: ['json-formatter', 'yaml-json', 'json-compare', 'sql-formatter', 'excel-to-csv'],
 };
 
 // The Guide sections shown below the tool.

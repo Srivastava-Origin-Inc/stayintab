@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['What happens to a transparent background?', 'It becomes the background colour you pick, white by default, because JPG has no transparency.'],
     ['Is anything uploaded?', 'No. Conversion runs in this tab, in a frame blocked from the network.'],
   ],
-  related: ['compress-image', 'jpg-to-png', 'resize-image'],
+  related: ['compress-image', 'jpg-to-png', 'resize-image', 'png-to-webp'],
 };
 
 // The Guide sections shown below the tool.

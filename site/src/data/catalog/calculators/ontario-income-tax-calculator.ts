@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['When does the Ontario surtax apply?', 'When basic Ontario tax is over $5,818 for 2026: 20% of the tax above that amount, plus 36% of the tax above $7,446. With only the basic credits it starts at a taxable income of about $97,500 (a salary near $98,600), and it is why Ontario’s top combined rate is 53.53%.'],
     ['Is this my exact refund or balance owing?', 'No. It estimates the tax on employment income with the basic credits. Your employer’s withholding and your actual return can differ because of other credits, deductions and benefits.'],
   ],
-  related: ['income-tax-calculator', 'hst-calculator', 'rrsp-calculator'],
+  related: ['income-tax-calculator', 'hst-calculator', 'rrsp-calculator', 'take-home-pay-calculator'],
 };
 
 // The Guide sections shown below the tool.

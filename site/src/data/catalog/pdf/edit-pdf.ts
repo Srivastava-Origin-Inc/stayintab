@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Which characters can I type?', 'Latin letters including accents, digits, €, curly quotes and common symbols, which the standard PDF font contains. Other scripts would need an embedded font and are saved as “?”, and the tool tells you.'],
     ['Is my PDF uploaded?', 'No. Your changes are added in this tab, which has no network access.'],
   ],
-  related: ['fill-pdf-form', 'sign-pdf', 'redact-pdf'],
+  related: ['fill-pdf-form', 'sign-pdf', 'redact-pdf', 'create-fillable-pdf', 'pdf-to-word'],
 };
 
 // The Guide sections shown below the tool.

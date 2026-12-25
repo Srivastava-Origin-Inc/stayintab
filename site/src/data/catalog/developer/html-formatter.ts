@@ -15,7 +15,7 @@ export const tool: Tool = {
     ['What happens to comments?', 'Formatting keeps every comment. Minify removes comments, except conditional comments for old Internet Explorer and comments that start with <!--!, unless you untick Remove comments.'],
     ['Is my HTML uploaded?', 'No. It is formatted in this tab by code that has no network access.'],
   ],
-  related: ['css-minifier', 'javascript-formatter', 'markdown-editor'],
+  related: ['css-minifier', 'javascript-formatter', 'markdown-editor', 'css-formatter', 'markdown-to-html'],
 };
 
 // The Guide sections shown below the tool.

@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Which quality should I pick?', '85 to 92 looks identical to the original for photos while staying small.'],
     ['Are my images uploaded?', 'No. They are converted in this tab, in a frame that cannot reach the network.'],
   ],
-  related: ['webp-to-png', 'compress-image', 'jpg-to-pdf'],
+  related: ['webp-to-png', 'compress-image', 'jpg-to-pdf', 'avif-to-jpg'],
 };
 
 // The Guide sections shown below the tool.

@@ -35,7 +35,7 @@ export const tool: Tool = {
     ['Why do some fonts look different?', 'Most PDFs include their fonts and look exactly right. A PDF that relies on fonts it does not include is drawn with the closest font on your device, as in any PDF viewer.'],
     ['Can I convert a password-protected PDF?', 'Not directly. Open it with its password in a PDF reader and save a copy without protection first.'],
   ],
-  related: ['compress-pdf', 'split-pdf', 'images-to-pdf'],
+  related: ['compress-pdf', 'split-pdf', 'images-to-pdf', 'extract-images-from-pdf', 'pdf-to-png'],
   modules: ['/sandbox/pdfjs-boot.mjs'],
 };
 

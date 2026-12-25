@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Where do pictures come from?', 'Pictures from other websites are shown as a labelled placeholder in the preview, because this page cannot load anything from elsewhere. They appear normally in the HTML you copy or the .html file you save.'],
     ['Is my text saved or uploaded?', 'No. It stays in this tab and is gone when you close it, so save an .md file to keep your work.'],
   ],
-  related: ['word-counter', 'html-formatter', 'text-compare'],
+  related: ['word-counter', 'html-formatter', 'text-compare', 'markdown-to-html', 'lorem-ipsum-generator'],
 };
 
 // The Guide sections shown below the tool.

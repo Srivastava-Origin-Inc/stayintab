@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Will the text still be sharp?', 'Yes. Text and vector drawings are not touched; only photos and scans inside the PDF are recompressed, and only as much as the limit needs.'],
     ['Is my PDF uploaded?', 'No. It is compressed in this tab.'],
   ],
-  related: ['compress-pdf-to-5mb', 'compress-pdf-to-1mb', 'compress-pdf'],
+  related: ['compress-pdf-to-5mb', 'compress-pdf-to-1mb', 'compress-pdf', 'compress-pdf-to-4mb'],
 };
 
 // The Guide sections shown below the tool.

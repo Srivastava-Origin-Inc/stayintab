@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Why does a 20% rise followed by a 20% fall not get me back where I started?', 'The fall is 20% of a larger number. 100 rises to 120, and 20% of 120 is 24, leaving 96. Percentages always apply to the value at that moment.'],
     ['Is anything I type stored?', 'No. The calculations run in this browser tab and nothing is sent or saved.'],
   ],
-  related: ['percentage-change-calculator', 'unit-converter', 'mortgage-calculator'],
+  related: ['percentage-change-calculator', 'unit-converter', 'mortgage-calculator', 'tip-calculator'],
 };
 
 // The Guide sections shown below the tool.
