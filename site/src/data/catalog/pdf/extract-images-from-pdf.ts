@@ -13,7 +13,7 @@ export const tool: Tool = {
     ['Is the quality the same as in the PDF?', 'Yes. JPEG pictures are saved exactly as stored. Others are decoded and saved as PNG, which loses nothing. The size you get is the size stored in the PDF, which may be smaller than the original photo if the PDF was compressed.'],
     ['Is my PDF uploaded?', 'No. The pictures are extracted in this tab.'],
   ],
-  related: ['pdf-to-jpg', 'compress-pdf', 'pdf-to-text'],
+  related: ['pdf-to-jpg', 'compress-pdf', 'pdf-to-text', 'pdf-to-png'],
 };
 
 // The Guide sections shown below the tool.

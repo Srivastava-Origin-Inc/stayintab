@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['What happens to “Stn A” or rural route details?', 'The structured fields have no place for them, so the tool tells you they were left out.'],
     ['Why does the unit go in Room?', 'Room is the structured field for the unit, suite or apartment within a building.'],
   ],
-  related: ['iso20022-viewer', 'iban-validator', 'xml-formatter'],
+  related: ['iso20022-viewer', 'iban-validator', 'xml-formatter', 'bic-validator'],
 };
 
 // The Guide sections shown below the tool.

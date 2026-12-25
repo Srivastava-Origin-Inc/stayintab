@@ -29,7 +29,7 @@ export const tool: Tool = {
     ['Why is my contrast 4.47 and not 4.5?', 'WCAG compares the exact ratio with the threshold, without rounding up, so 4.47 fails AA for normal text. The tool shows two decimals, rounded down, for that reason.'],
     ['Is the CMYK value right for printing?', 'It is a simple conversion from screen colour. Printers convert with colour profiles for their inks and paper, so ask your printer for exact values.'],
   ],
-  related: ['regex-tester', 'json-formatter', 'png-to-ico'],
+  related: ['png-to-ico', 'image-color-picker', 'contrast-checker', 'hex-to-rgb'],
 };
 
 // The Guide sections shown below the tool.

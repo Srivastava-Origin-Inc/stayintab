@@ -201,6 +201,9 @@ html.menu-open{overflow:hidden}
 .pairs ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .pairs li a{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 .pairs li a:hover{border-color:var(--ink)}
+.hub-guide{margin-top:36px}
+.hub-guide h2{margin:28px 0 8px}
+.hub-guide li{margin:8px 0}
 .saved{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .saved a{font-weight:700}
 .report{margin:6px 0 0;font-size:13px;color:var(--muted)}

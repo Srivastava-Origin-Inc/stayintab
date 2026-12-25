@@ -13,7 +13,7 @@ export const tool: Tool = {
     ['Why does the total split not match exactly?', 'Shares are rounded up to the cent so the group never pays short; the extra is at most a few cents, added to the tip. With round up ticked, the extra is shown.'],
     ['Can I split unevenly?', 'Work out the tip and total here, then divide the shares as your group agrees. The percentage calculator can help work out each person’s portion.'],
   ],
-  related: ['discount-calculator', 'percentage-calculator', 'sales-tax-calculator'],
+  related: ['discount-calculator', 'percentage-calculator', 'sales-tax-calculator', 'hst-calculator'],
 };
 
 // The Guide sections shown below the tool.

@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Can it remove duplicate rows from a CSV file by one column?', 'This tool compares whole lines. For CSV files where only some columns should count, use Remove duplicate rows, which lets you choose the columns.'],
     ['Is my list uploaded?', 'No. It is processed in this tab, which has no network access.'],
   ],
-  related: ['remove-duplicate-rows', 'sort-lines', 'text-compare'],
+  related: ['remove-duplicate-rows', 'sort-lines', 'text-compare', 'alphabetize-list', 'find-and-replace'],
 };
 
 // The Guide sections shown below the tool.

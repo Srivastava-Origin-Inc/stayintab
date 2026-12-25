@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Can I choose a different size?', 'Yes. Pick another target such as 200 KB, or Other size to type any limit in KB.'],
     ['Are my photos uploaded?', 'No. They are processed in this tab.'],
   ],
-  related: ['compress-image-to-50kb', 'compress-image', 'compress-pdf-to-1mb'],
+  related: ['compress-image-to-50kb', 'compress-image', 'compress-pdf-to-1mb', 'compress-pdf-to-200kb'],
 };
 
 // The Guide sections shown below the tool.

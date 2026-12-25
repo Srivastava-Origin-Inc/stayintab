@@ -38,7 +38,7 @@ export const tool: Tool = {
     ['Does splitting reduce quality?', 'No. Pages are copied, not re-rendered, so text stays selectable and images keep their original resolution.'],
     ['Can I remove pages instead?', 'Yes: extract the pages you want to keep. For example, to drop page 2 of 10, type 1, 3-10.'],
   ],
-  related: ['merge-pdf', 'images-to-pdf', 'qr-code-generator'],
+  related: ['merge-pdf', 'images-to-pdf', 'delete-pdf-pages', 'unlock-pdf'],
 };
 
 // The Guide sections shown below the tool.

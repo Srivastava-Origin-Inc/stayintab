@@ -13,7 +13,7 @@ export const tool: Tool = {
     ['Why is India 5:30 hours ahead of UTC?', 'India uses one time zone, UTC+5:30, across the country. Nepal is UTC+5:45, and parts of Australia and Canada (Newfoundland) also use half-hour offsets.'],
     ['Why can I not find my city?', 'Time zones are named after one large city each, such as America/Toronto for most of Ontario and Quebec. Type the nearest large city in the same zone.'],
   ],
-  related: ['date-difference-calculator', 'age-calculator', 'unit-converter'],
+  related: ['date-difference-calculator', 'age-calculator', 'unit-converter', 'cron-expression'],
 };
 
 // The Guide sections shown below the tool.

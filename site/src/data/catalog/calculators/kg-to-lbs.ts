@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['How many kg is a stone?', 'One stone is 14 pounds, or 6.35 kg. Weight in the UK is often given in stones and pounds, such as 11 st 2 lb for 70.8 kg.'],
     ['Is the conversion exact?', 'Yes. The international pound has been defined as 0.45359237 kg since 1959, so the factor is exact.'],
   ],
-  related: ['unit-converter', 'percentage-calculator', 'age-calculator'],
+  related: ['unit-converter', 'percentage-calculator', 'age-calculator', 'bmi-calculator'],
 };
 
 // The Guide sections shown below the tool.

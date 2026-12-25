@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['How do I crop a circle for a profile picture?', 'Crop to a square: profile pictures on almost every site are uploaded square and shown as a circle by the site itself.'],
     ['Is my photo uploaded?', 'No. It is cropped in this tab.'],
   ],
-  related: ['resize-image', 'rotate-image', 'compress-image'],
+  related: ['resize-image', 'rotate-image', 'compress-image', 'flip-image'],
 };
 
 // The Guide sections shown below the tool.

@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Is the shuffle really random?', 'Yes. It uses your browser’s secure random numbers and the Fisher–Yates method, so every order is equally likely. Press Shuffle again for a new order.'],
     ['Is my list uploaded?', 'No. Sorting happens in this tab, which has no network access.'],
   ],
-  related: ['remove-duplicate-lines', 'case-converter', 'find-and-replace'],
+  related: ['remove-duplicate-lines', 'case-converter', 'find-and-replace', 'alphabetize-list'],
 };
 
 // The Guide sections shown below the tool.

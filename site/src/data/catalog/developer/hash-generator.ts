@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['Is text hashed as UTF-8?', 'Yes. The same text in another encoding gives a different hash.'],
     ['Can I hash passwords with this?', 'Plain hashes are the wrong tool for storing passwords; use a slow password hash such as Argon2 or bcrypt in your application.'],
   ],
-  related: ['base64', 'text-compare', 'uuid-generator'],
+  related: ['base64', 'text-compare', 'uuid-generator', 'luhn-check'],
 };
 
 // The Guide sections shown below the tool.

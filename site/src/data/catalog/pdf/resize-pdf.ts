@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Letter or A4?', 'Canada and the US use Letter (8.5 × 11 inches); most other countries use A4 (210 × 297 mm). A4 is slightly narrower and taller, so a Letter page shrinks by about 9 percent to fit.'],
     ['Is my PDF uploaded?', 'No. The pages are resized in this tab.'],
   ],
-  related: ['crop-pdf', 'compress-pdf', 'merge-pdf'],
+  related: ['crop-pdf', 'compress-pdf', 'merge-pdf', 'grayscale-pdf'],
 };
 
 // The Guide sections shown below the tool.

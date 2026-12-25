@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Is #777777 on white accessible?', 'Not for normal text: it is 4.47:1, just under 4.5:1. #767676 is the lightest grey that passes on white.'],
     ['Does it handle transparent colours?', 'Yes. A translucent text colour is first blended onto the background, as a browser would show it.'],
   ],
-  related: ['color-converter', 'hex-to-rgb', 'rgb-to-hex'],
+  related: ['color-converter', 'hex-to-rgb', 'rgb-to-hex', 'image-color-picker'],
 };
 
 // The Guide sections shown below the tool.

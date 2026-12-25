@@ -20,7 +20,7 @@ export const tool: Tool = {
     ['Can I duplicate a page?', 'Not here yet. Use Split PDF to extract it, then Merge PDF to add it again.'],
     ['How many pages can it handle?', 'Up to 500 pages at a time. Thumbnails appear one by one, so long documents fill in over a few seconds.'],
   ],
-  related: ['sign-pdf', 'split-pdf', 'merge-pdf'],
+  related: ['sign-pdf', 'split-pdf', 'merge-pdf', 'add-page-numbers', 'pdf-workspace', 'resize-pdf'],
 };
 
 // The Guide sections shown below the tool.

@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Why might some colour be left?', 'A few PDF features, such as special printing inks with several colours or some kinds of shading, cannot be changed in place. The check finds them, names the pages, and offers to turn those pages into gray pictures.'],
     ['Is my PDF uploaded?', 'No. The conversion and the check run in this tab.'],
   ],
-  related: ['compress-pdf', 'resize-pdf', 'pdf-to-jpg'],
+  related: ['compress-pdf', 'resize-pdf', 'pdf-to-jpg', 'crop-pdf'],
 };
 
 // The Guide sections shown below the tool.

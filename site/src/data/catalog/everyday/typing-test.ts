@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Why can I not paste the text?', 'Pasting is switched off in the test box, so the result reflects your typing.'],
     ['Is what I type saved?', 'No. It stays in this tab and is discarded when you start again or leave the page.'],
   ],
-  related: ['word-counter', 'stopwatch', 'case-converter'],
+  related: ['word-counter', 'stopwatch', 'case-converter', 'online-timer'],
 };
 
 // The Guide sections shown below the tool.

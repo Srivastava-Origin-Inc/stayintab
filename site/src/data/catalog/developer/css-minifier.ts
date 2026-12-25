@@ -15,7 +15,7 @@ export const tool: Tool = {
     ['Does it support modern CSS?', 'Yes: custom properties, nesting, @media, @supports, @layer, @container and @font-face are all read correctly, because the tool only works on tokens and never needs to know every property.'],
     ['Is my CSS uploaded?', 'No. It is processed in this tab.'],
   ],
-  related: ['html-formatter', 'javascript-minifier', 'color-converter'],
+  related: ['html-formatter', 'javascript-minifier', 'color-converter', 'html-minifier'],
 };
 
 // The Guide sections shown below the tool.

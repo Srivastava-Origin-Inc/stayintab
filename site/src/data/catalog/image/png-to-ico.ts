@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Do I still need favicon.ico?', 'Browsers also accept PNG and SVG icons through a link tag, but many tools and older browsers still request /favicon.ico directly, so it is worth having.'],
     ['Is my logo uploaded?', 'No. The icon is made in this tab.'],
   ],
-  related: ['resize-image', 'convert-image', 'jpg-to-png'],
+  related: ['resize-image', 'convert-image', 'jpg-to-png', 'remove-white-background', 'svg-to-png'],
 };
 
 // The Guide sections shown below the tool.

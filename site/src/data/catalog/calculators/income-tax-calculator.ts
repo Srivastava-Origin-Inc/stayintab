@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Why is Quebec not included?', 'Quebec residents file a separate provincial return with Revenu Québec, receive a federal abatement, and pay QPP and QPIP instead of CPP and part of EI. We only use figures we can source from the Canada Revenue Agency, so Quebec is not covered yet.'],
     ['Is my salary sent anywhere?', 'No. The calculation is compiled WebAssembly running in this tab, which has no network access.'],
   ],
-  related: ['rrsp-calculator', 'sales-tax-calculator', 'mortgage-calculator'],
+  related: ['rrsp-calculator', 'sales-tax-calculator', 'mortgage-calculator', 'take-home-pay-calculator'],
 };
 
 // The Guide sections shown below the tool.

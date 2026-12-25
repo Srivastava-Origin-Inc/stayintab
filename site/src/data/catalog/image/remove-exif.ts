@@ -18,7 +18,7 @@ export const tool: Tool = {
     ['Are my photos uploaded?', 'No. They are read and cleaned in this tab, in a frame blocked from the network.'],
     ['Which formats work?', 'JPEG, PNG and WebP. For HEIC, AVIF or others, use Convert image: the converted copy contains no metadata.'],
   ],
-  related: ['compress-image', 'resize-image', 'convert-image'],
+  related: ['compress-image', 'resize-image', 'convert-image', 'blur-image'],
 };
 
 // The Guide sections shown below the tool.

@@ -15,7 +15,7 @@ export const tool: Tool = {
     ['Does the watermark resize for different photo sizes?', 'Yes. Size is a share of each picture’s width, so portrait and landscape photos of any resolution get a matching watermark.'],
     ['Are my photos uploaded?', 'No. The watermark is added in this tab.'],
   ],
-  related: ['add-text-to-image', 'remove-exif', 'compress-image'],
+  related: ['add-text-to-image', 'remove-exif', 'compress-image', 'watermark-pdf'],
 };
 
 // The Guide sections shown below the tool.

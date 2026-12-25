@@ -36,7 +36,7 @@ export const tool: Tool = {
     ['How large a file can it handle?', 'Files of tens of megabytes format in a second or two on a laptop. The limit is your browser’s memory, not a server.'],
     ['Does it accept comments or trailing commas (JSON5)?', 'Not yet. It checks strict JSON, which is what APIs expect, and points at the comment or comma that breaks it.'],
   ],
-  related: ['jwt-decoder', 'xml-formatter', 'text-compare'],
+  related: ['jwt-decoder', 'xml-formatter', 'text-compare', 'yaml-json'],
 };
 
 // The Guide sections shown below the tool.

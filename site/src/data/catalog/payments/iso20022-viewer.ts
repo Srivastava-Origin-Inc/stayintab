@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['Does it validate against the XSD?', 'Not yet. It checks that the XML is well formed and runs the arithmetic and reference checks shown.'],
     ['Is it safe for production messages?', 'The page cannot make network requests, so the message never leaves your browser. Follow your employer’s data rules all the same.'],
   ],
-  related: ['ca-address-iso20022', 'xml-formatter', 'iban-validator'],
+  related: ['ca-address-iso20022', 'xml-formatter', 'iban-validator', 'bic-validator'],
 };
 
 // The Guide sections shown below the tool.

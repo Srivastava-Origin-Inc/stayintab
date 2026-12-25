@@ -15,7 +15,7 @@ export const tool: Tool = {
     ['Which languages are supported?', 'English, French, Spanish and German. The searchable layer uses the standard PDF font, which has no Devanagari or other non-Latin letters; to copy Hindi text from a scan, use Image to text.'],
     ['Is my scan uploaded?', 'No. The text is read by Tesseract compiled to WebAssembly, in this tab, which is blocked from the network. Its language data loads from this site once.'],
   ],
-  related: ['image-to-text', 'pdf-workspace', 'compress-pdf'],
+  related: ['image-to-text', 'pdf-workspace', 'compress-pdf', 'pdf-to-word'],
 };
 
 // The Guide sections shown below the tool.

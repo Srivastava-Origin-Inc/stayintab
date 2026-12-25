@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Can I find someone’s age on a past or future date?', 'Yes. Change the “Age on” date to any date after the birth date, such as an application deadline or a future event.'],
     ['Is the date of birth stored?', 'No. It is used only in this tab and forgotten when you close it.'],
   ],
-  related: ['date-difference-calculator', 'percentage-calculator', 'time-zone-converter'],
+  related: ['date-difference-calculator', 'percentage-calculator', 'time-zone-converter', 'bmi-calculator'],
 };
 
 // The Guide sections shown below the tool.

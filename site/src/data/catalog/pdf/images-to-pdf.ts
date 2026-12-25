@@ -25,7 +25,7 @@ export const tool: Tool = {
     ['Can it open iPhone HEIC photos?', 'Only if your browser can, which today mostly means Safari. Otherwise set the iPhone camera to Most Compatible, or share the photos as JPEG.'],
     ['Will a sideways photo come out sideways?', 'No. The orientation tag that phones store in photos is applied, so pages come out the way the photo looks in your gallery.'],
   ],
-  related: ['merge-pdf', 'compress-image', 'resize-image'],
+  related: ['merge-pdf', 'compress-image', 'resize-image', 'merge-images', 'png-to-pdf'],
 };
 
 // The Guide sections shown below the tool.

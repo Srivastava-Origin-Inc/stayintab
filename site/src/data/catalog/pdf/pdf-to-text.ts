@@ -13,7 +13,7 @@ export const tool: Tool = {
     ['Will tables keep their columns?', 'Each row of a table comes out as a line, with wider gaps kept as spaces. For spreadsheets, copying a small table by hand into a spreadsheet is often the quickest way to clean it up.'],
     ['Is my PDF uploaded?', 'No. The text is extracted in this tab.'],
   ],
-  related: ['image-to-text', 'word-counter', 'extract-images-from-pdf'],
+  related: ['image-to-text', 'word-counter', 'extract-images-from-pdf', 'ocr-pdf', 'pdf-to-word'],
 };
 
 // The Guide sections shown below the tool.

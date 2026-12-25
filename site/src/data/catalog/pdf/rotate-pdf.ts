@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Does rotating reduce quality?', 'No. Nothing is redrawn or recompressed; the PDF just records which way up each page should be shown.'],
     ['Is my PDF uploaded?', 'No. Everything happens in this tab.'],
   ],
-  related: ['organize-pdf', 'compress-pdf', 'sign-pdf'],
+  related: ['organize-pdf', 'compress-pdf', 'sign-pdf', 'crop-pdf'],
 };
 
 // The Guide sections shown below the tool.

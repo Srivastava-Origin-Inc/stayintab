@@ -94,6 +94,26 @@ check('every “Try next” link on a tool page leads to a tool', () => {
   assert.deepEqual(bad, []);
 });
 
+// A page nothing links to is hard to find, for people and search engines. Focused pages also get
+// links from their parent and siblings, so they need fewer here.
+check('every tool is suggested by at least three others (two for focused pages)', () => {
+  const from = {};
+  for (const { entry } of toolEntries) {
+    for (const [, r] of (entry.match(/related: \[([^\]]*)\]/) || ['', ''])[1].matchAll(/'([a-z0-9-]+)'/g)) from[r] = (from[r] || 0) + 1;
+  }
+  const bad = toolEntries.map(({ entry }) => [entry.match(/slug: '([a-z0-9-]+)'/)[1], /variantOf: '/.test(entry) ? 2 : 3])
+    .filter(([slug, least]) => (from[slug] || 0) < least).map(([slug]) => `${slug}: ${from[slug] || 0}`);
+  assert.deepEqual(bad, []);
+});
+
+check('every group page has a guide to choosing a tool, with links', () => {
+  for (const path of ['developer-tools', 'pdf-tools', 'image-tools', 'everyday-tools', 'calculators', 'payments-tools']) {
+    const guide = (read(`${path}/index.html`).split('hub-guide')[1] || '').split('</section>')[0];
+    assert.ok(guide.replace(/<[^>]+>/g, ' ').split(/\s+/).length > 250, `${path} guide is substantial`);
+    assert.ok((guide.match(/<a href="\/[a-z0-9-]+\/"/g) || []).length >= 5, `${path} guide links to tools`);
+  }
+});
+
 check('the About page names every tool that may start a background worker', () => {
   const about = read('about/index.html');
   const missing = [];

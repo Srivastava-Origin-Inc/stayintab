@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Why does my paycheque differ slightly?', 'Employers withhold tax per pay period using CRA’s payroll formulas, which spread credits evenly through the year, and your paycheque may also have benefits, pension or union deductions. Over a full year the totals come close to this estimate.'],
     ['How much of a raise do I keep?', 'The calculator shows how much of each extra $100 goes to tax, CPP and EI. Depending on income and province, you typically keep between about half and four-fifths of a raise.'],
   ],
-  related: ['income-tax-calculator', 'percentage-calculator', 'tip-calculator'],
+  related: ['income-tax-calculator', 'percentage-calculator', 'tip-calculator', 'ontario-income-tax-calculator'],
 };
 
 // The Guide sections shown below the tool.

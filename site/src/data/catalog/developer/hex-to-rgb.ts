@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['What about 3-digit and 8-digit hex?', 'A 3-digit code doubles each digit: #abc is #aabbcc. An 8-digit code adds alpha: #1f3a8a80 is the colour at about 50 percent opacity, rgba(31, 58, 138, 0.502).'],
     ['Which RGB syntax should I use in CSS?', 'Both work in all current browsers. rgb(31 58 138 / 50%) is the modern form; rgba(31, 58, 138, 0.5) is the older one.'],
   ],
-  related: ['rgb-to-hex', 'color-converter', 'contrast-checker'],
+  related: ['rgb-to-hex', 'color-converter', 'contrast-checker', 'image-color-picker'],
 };
 
 // The Guide sections shown below the tool.

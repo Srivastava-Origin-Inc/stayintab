@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Is it safe to open SVG files from others?', 'Yes, here. SVG can contain scripts, but the drawing is made as a picture, which never runs them, inside a frame that has no network access.'],
     ['Are my files uploaded?', 'No. They are converted in this tab.'],
   ],
-  related: ['png-to-ico', 'convert-image', 'compress-image'],
+  related: ['png-to-ico', 'convert-image', 'compress-image', 'svg-to-jpg'],
 };
 
 // The Guide sections shown below the tool.

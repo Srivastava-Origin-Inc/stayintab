@@ -13,7 +13,7 @@ export const tool: Tool = {
     ['Is BMI accurate for everyone?', 'No. It does not distinguish muscle from fat, so very muscular people can be classed as overweight. Health Canada notes it may also misjudge risk for young adults still growing, very lean adults, adults over 65 and some ethnic groups. It is not used in pregnancy.'],
     ['What about children?', 'BMI categories for adults do not apply under 18. Children and teens are assessed with growth charts for their age and sex; ask a health professional.'],
   ],
-  related: ['unit-converter', 'age-calculator', 'percentage-calculator'],
+  related: ['unit-converter', 'age-calculator', 'percentage-calculator', 'kg-to-lbs'],
 };
 
 // The Guide sections shown below the tool.

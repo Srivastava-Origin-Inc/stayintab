@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Can I draw lottery or raffle numbers?', 'Yes. Set the range, the count and No repeats, for example 6 numbers from 1 to 49. Use it for fun and informal draws; official lotteries use their own audited equipment.'],
     ['Is anything sent to a server?', 'No. The numbers are made in this tab, which has no network access.'],
   ],
-  related: ['spin-the-wheel', 'dice-roller', 'password-generator'],
+  related: ['spin-the-wheel', 'dice-roller', 'password-generator', 'flip-a-coin', 'random-name-picker'],
 };
 
 // The Guide sections shown below the tool.

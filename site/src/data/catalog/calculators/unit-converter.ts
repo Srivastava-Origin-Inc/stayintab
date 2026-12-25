@@ -13,7 +13,7 @@ export const tool: Tool = {
     ['Why does my 1 TB drive show less space?', 'Drive makers count 1 TB as 1,000,000,000,000 bytes, while many computers count in binary units (TiB), and 1 TB is 0.909 TiB, often shown as 931 GB. Convert between TB and TiB to see it.'],
     ['How accurate are the conversions?', 'The factors are the exact legal definitions, such as 1 inch = 2.54 cm and 1 pound = 0.45359237 kg. Results are shown to 10 significant digits.'],
   ],
-  related: ['kg-to-lbs', 'percentage-calculator', 'time-zone-converter'],
+  related: ['kg-to-lbs', 'percentage-calculator', 'time-zone-converter', 'bmi-calculator'],
 };
 
 // The Guide sections shown below the tool.

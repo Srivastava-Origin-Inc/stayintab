@@ -15,7 +15,7 @@ export const tool: Tool = {
     ['Does it support TypeScript or JSX?', 'Modern JavaScript is supported: classes with private fields, async functions, optional chaining, template literals and modules. JSX and TypeScript-only syntax such as type annotations may not be read correctly.'],
     ['Is my code uploaded?', 'No. It is processed in this tab, which has no network access.'],
   ],
-  related: ['json-formatter', 'javascript-minifier', 'regex-tester'],
+  related: ['json-formatter', 'javascript-minifier', 'regex-tester', 'css-formatter', 'sql-formatter'],
 };
 
 // The Guide sections shown below the tool.

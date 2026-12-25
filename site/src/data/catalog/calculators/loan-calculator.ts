@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Does paying more often save money?', 'Slightly, because the balance falls sooner, but most of the saving from bi-weekly plans comes from paying more in total each year. An extra amount per payment saves far more.'],
     ['Is APR the same as the interest rate?', 'Not always. APR includes some fees, so it can be higher than the rate used for the payment. Use the interest rate from your loan agreement.'],
   ],
-  related: ['mortgage-calculator', 'percentage-calculator', 'percentage-change-calculator'],
+  related: ['mortgage-calculator', 'percentage-calculator', 'percentage-change-calculator', 'compound-interest-calculator'],
 };
 
 // The Guide sections shown below the tool.

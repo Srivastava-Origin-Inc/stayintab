@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Can I remove pages by number instead?', 'Use Split PDF and type the pages to keep, for example 1-3, 6-last.'],
     ['Is my PDF uploaded?', 'No. It is processed in this tab.'],
   ],
-  related: ['organize-pdf', 'split-pdf', 'compress-pdf'],
+  related: ['organize-pdf', 'split-pdf', 'compress-pdf', 'rotate-pdf'],
 };
 
 // The Guide sections shown below the tool.

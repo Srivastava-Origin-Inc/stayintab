@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Can I put several JPGs in one PDF?', 'Yes, one per page, in the order you set. There is no limit on the number of photos beyond your device’s memory.'],
     ['Are my photos uploaded?', 'No. The PDF is built by WebAssembly in this tab, which is blocked from the network.'],
   ],
-  related: ['compress-pdf', 'merge-pdf', 'compress-image'],
+  related: ['compress-pdf', 'merge-pdf', 'compress-image', 'png-to-pdf'],
 };
 
 // The Guide sections shown below the tool.

@@ -25,7 +25,7 @@ export const tool: Tool = {
     ['Can it merge password-protected PDFs?', 'No. Open the file in a PDF reader with the password and save or print a copy without protection first. The tool tells you which file is protected.'],
     ['Will bookmarks and form fields be kept?', 'Page content, links and annotations are kept. The outline (bookmarks) of each source file and interactive form fields may not carry over; fill and flatten forms before merging if you need them.'],
   ],
-  related: ['split-pdf', 'images-to-pdf', 'qr-code-generator'],
+  related: ['split-pdf', 'images-to-pdf', 'add-page-numbers', 'pdf-workspace'],
 };
 
 // The Guide sections shown below the tool.

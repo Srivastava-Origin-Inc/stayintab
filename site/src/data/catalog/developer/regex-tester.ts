@@ -39,7 +39,7 @@ export const tool: Tool = {
     ['Why does my pattern match too much?', 'Quantifiers such as .* are greedy and take as much as they can. Make them lazy with .*? or use a narrower class such as [^"]* instead of .*.'],
     ['Is my test text uploaded?', 'No. The pattern and text are processed by WebAssembly inside the page, which is blocked from making network requests.'],
   ],
-  related: ['url-encoder', 'json-formatter', 'text-compare'],
+  related: ['url-encoder', 'json-formatter', 'text-compare', 'cron-expression'],
 };
 
 // The Guide sections shown below the tool.
