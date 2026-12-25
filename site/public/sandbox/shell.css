@@ -46,6 +46,8 @@ h4{margin:16px 0 6px;font-size:15px}
 .diff tr.skip td{color:var(--muted);background:var(--bg);text-align:center;padding:4px}
 .digests td:first-child{white-space:nowrap;width:1%}
 .digests td.mono{white-space:normal;overflow-wrap:anywhere;word-break:break-all}
+/* Phones: the name on its own line, so the digest gets the full width beside Copy. */
+@media(max-width:560px){.digests tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.digests th{grid-column:1/-1;border-bottom:0;padding-bottom:0}}
 tr.match{background:var(--ok-bg)}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--bad-bg);color:var(--bad);margin-left:6px}
 details.tree{font:13px/1.5 var(--mono)}
@@ -507,6 +509,8 @@ input[type=datetime-local]{font:inherit;font-size:16px;border:1px solid var(--li
   .ws-main:not(.ws-pagesmode) .ws-pages{grid-auto-flow:column;grid-auto-columns:120px}
   .ws-main:not(.ws-pagesmode) .ws-thumb .ctl{display:none}
   .ws-thumb .pic canvas{max-width:96px;max-height:120px}
+  /* Two pages a row on phones, as in Merge PDF (150px columns leave one). */
+  .ws-main.ws-pagesmode .ws-pages{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 }
 
 /* PDF workspace: modes as tabs; tools in groups, one row each; settings only when they apply */
