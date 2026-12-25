@@ -10,6 +10,13 @@ const jsonld = [
   { '@context': 'https://schema.org', '@type': 'ItemList', name: 'StayInTab tools', itemListElement: tools.map((t, i) => ({
     '@type': 'ListItem', position: i + 1, name: t.h1, url: `https://stayintab.com/${t.slug}/`, description: t.description })) },
 ];
+// Each group shows its first few tools (catalog order) that are not already under Most used; the
+// group page and the side menu list the rest. Keeps the page short as tools are added.
+const PER_GROUP = 8;
+const groups = hubOrder.map((h) => {
+  const all = mainTools().filter((t) => t.hub === h);
+  return { hub: h, count: all.length, shown: all.filter((t) => !popular.includes(t.slug)).slice(0, PER_GROUP) };
+});
 ---
 <Base title="StayInTab — Free, Private Browser Tools" description="Free PDF, image, OCR, calculator, QR code and JSON tools that run in your browser. Your files never leave the tab." jsonld={jsonld}>
   <section class="intro">
@@ -22,11 +29,11 @@ const jsonld = [
       <a class="card" href={`/${t.slug}/`}><Tile tool={t} size="lg" /><div><strong>{t.name}</strong><span class="b">{t.blurb}</span></div></a>
     ))}
   </div>
-  {hubOrder.map((h, i) => (
+  {groups.map(({ hub: h, count, shown }, i) => (
     <>
-      <div class="group-head"><h2>{hubs[h].name}</h2><a href={hubs[h].path}>See all</a></div>
+      <div class="group-head"><h2>{hubs[h].name}</h2><a href={hubs[h].path}>See all {count}<span class="sr"> {hubs[h].name.toLowerCase()}</span></a></div>
       <div class="cards">
-        {mainTools().filter((t) => t.hub === h).map((t) => (
+        {shown.map((t) => (
           <a class="card" href={`/${t.slug}/`}><Tile tool={t} size="lg" /><div><strong>{t.name}</strong><span class="b">{t.blurb}</span></div></a>
         ))}
       </div>
