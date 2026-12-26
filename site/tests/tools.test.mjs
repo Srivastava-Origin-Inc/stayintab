@@ -772,6 +772,23 @@ try {
   await frame.getByRole('button', { name: 'Check', exact: true }).click();
   check('ACH file viewer: records with their trailing spaces cut off are reported by line', /Line 1: the record has 81 characters; ACH records have exactly 94/.test(await text()), await text());
 
+  // ---------- Payments: SWIFT MT ----------
+  await page.goto(`${BASE}/mt940-to-csv/`);
+  await frame.getByText('every balance adds up').waitFor();
+  check('MT940 to CSV: two chained statements reconcile, the reversal counts as a debit', /2 statements, 5 entries/.test(await text()) && /✓ Statement 363\/1 opens where 362\/1 closed/.test(await text()) && /−100\.00 \(reversal\)/.test(await text()), await text());
+  const sta = await frame.locator('#in').inputValue();
+  await frame.locator('#in').fill(sta.replace(':62F:C261228EUR9475,50', ':62F:C261228EUR9475,05'));
+  await frame.getByRole('button', { name: 'Convert' }).click();
+  check('MT940 to CSV: a wrong closing balance and the broken chain are both caught', /✗ Opening balance \+ entries = closing balance/.test(await text()) && /✗ Statement 363\/1 opens where 362\/1 closed/.test(await text()), await text());
+
+  await page.goto(`${BASE}/mt103-viewer/`);
+  await frame.getByText('MT103 reads cleanly').waitFor();
+  check('MT103 viewer: the sample names payer, payee and the SHA charge rule', /TESTGB2LXXX → DEMOBE22XXX/.test(await text()) && /EXAMPLE CREDITOR SA · account BE00DEMO000000000000/.test(await text()) && /payer and payee each pay/.test(await text()), await text());
+  const mt = await frame.locator('#in').inputValue();
+  await frame.locator('#in').fill(mt.replace(':71A:SHA', ':71A:BEN').replace('EXAMPLE CREDITOR SA', 'EXAMPLE CRÉDITOR & CO'));
+  await frame.getByRole('button', { name: 'View' }).click();
+  check('MT103 viewer: BEN without 71F, and characters outside the SWIFT set, are reported', /BEN needs at least one 71F/.test(await text()) && /not allow: & É/.test(await text()), await text());
+
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();
 } finally {

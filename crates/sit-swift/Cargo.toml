@@ -1,0 +1,15 @@
+[package]
+name = "sit-swift"
+description = "SWIFT MT statement (MT940, MT942) and payment (MT103) reader"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen.workspace = true
+serde_json.workspace = true

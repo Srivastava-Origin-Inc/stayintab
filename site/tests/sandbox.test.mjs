@@ -37,6 +37,8 @@ const tools = {
   'rf-creditor-reference': 'Valid RF reference',
   'sepa-creditor-identifier': 'Valid creditor identifier',
   'ach-file-viewer': 'Every count and total matches',
+  'mt940-to-csv': 'every balance adds up',
+  'mt103-viewer': 'MT103 reads cleanly',
   'regex-tester': '3 matches, 3 groups each',
   'url-encoder': '2 tracking parameters',
   'password-generator': 'Very strong',

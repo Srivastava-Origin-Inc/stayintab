@@ -286,7 +286,7 @@ fn entry(line: &str, n: usize, b: &mut Batch, ctx: &mut Ctx) -> Value {
     }
     match num(trace) {
         Some(t) => {
-            if !b.odfi.is_empty() && &trace[..8] != b.odfi {
+            if !b.odfi.is_empty() && trace[..8] != b.odfi {
                 ctx.warn(n, format!("trace number {trace} does not start with the originating bank's routing number {}", b.odfi));
             }
             if b.last_trace.is_some_and(|l| t <= l) {
