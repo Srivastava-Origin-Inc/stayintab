@@ -54,6 +54,6 @@ export const hubs: Record<Hub, { path: string; name: string; h1: string; intro: 
     path: '/payments-tools/',
     name: 'Payments tools',
     h1: 'Payments tools that run offline',
-    intro: 'IBANs, BICs, Canadian and US routing numbers, payment references, ISO 20022 messages and structured addresses. Built for people who handle payment data and cannot paste it into a website that uploads it.',
+    intro: 'Payment files and messages (ACH, CPA 005, pain.001, camt.053, MT940, MT103), IBANs, BICs, Canadian and US routing numbers, payment references and structured addresses. Built for people who handle payment data and cannot paste it into a website that uploads it.',
   },
 };

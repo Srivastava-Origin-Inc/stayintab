@@ -855,6 +855,191 @@ pub fn message_str(input: &str) -> Value {
     })
 }
 
+// ---------- MT103 to pacs.008 ----------
+
+fn esc(s: &str) -> String {
+    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+}
+
+fn looks_like_iban(s: &str) -> bool {
+    let b = s.as_bytes();
+    (15..=34).contains(&b.len()) && b[..2].iter().all(u8::is_ascii_uppercase) && b[2..4].iter().all(u8::is_ascii_digit) && b.iter().all(u8::is_ascii_alphanumeric)
+}
+
+fn acct_xml(tag: &str, account: Option<&str>, ind: &str) -> String {
+    match account {
+        Some(a) if !a.is_empty() => {
+            let id = if looks_like_iban(a) { format!("<IBAN>{}</IBAN>", esc(a)) } else { format!("<Othr><Id>{}</Id></Othr>", esc(a)) };
+            format!("{ind}<{tag}><Id>{id}</Id></{tag}>\n")
+        }
+        _ => String::new(),
+    }
+}
+
+fn agent_xml(tag: &str, bic: Option<&str>, ind: &str) -> String {
+    match bic {
+        Some(b) if !b.is_empty() => format!("{ind}<{tag}><FinInstnId><BICFI>{}</BICFI></FinInstnId></{tag}>\n", esc(b)),
+        _ => String::new(),
+    }
+}
+
+/// A party (debtor or creditor) as pacs.008 XML, and a warning when only address lines are known.
+fn party_xml(tag: &str, p: &Value, ind: &str, warnings: &mut Vec<String>, label: &str) -> String {
+    if let Some(bic) = p["bic"].as_str() {
+        return format!("{ind}<{tag}><Id><OrgId><AnyBIC>{}</AnyBIC></OrgId></Id></{tag}>\n", esc(bic));
+    }
+    let name = p["name"].as_str().unwrap_or("").trim().to_string();
+    let lines: Vec<String> = p["address"].as_array().map(|a| a.iter().filter_map(|x| x.as_str()).filter(|x| !x.is_empty()).map(str::to_string).collect()).unwrap_or_default();
+    let mut addr = String::new();
+    if let Some(ct) = p["country_town"].as_str() {
+        // 50F/59F line 3: country code, then town (and postcode).
+        let (ctry, town) = ct.split_once('/').unwrap_or((ct, ""));
+        for l in lines.iter().take(2) {
+            addr.push_str(&format!("<AdrLine>{}</AdrLine>", esc(l)));
+        }
+        if !town.is_empty() {
+            addr.push_str(&format!("<TwnNm>{}</TwnNm>", esc(town)));
+        }
+        addr.push_str(&format!("<Ctry>{}</Ctry>", esc(ctry)));
+        addr = format!("<PstlAdr>{addr}</PstlAdr>");
+    } else if !lines.is_empty() {
+        let mut a = String::new();
+        for l in lines.iter().take(3) {
+            a.push_str(&format!("<AdrLine>{}</AdrLine>", esc(l)));
+        }
+        addr = format!("<PstlAdr>{a}</PstlAdr>");
+        warnings.push(format!("{label}: the MT103 gives the address as free lines only, so it is copied as AdrLine. CBPR+ no longer accepts address lines alone since November 2026: add at least the town (TwnNm) and country (Ctry), or a fully structured address, before sending"));
+    }
+    if name.is_empty() {
+        warnings.push(format!("{label}: no name found; pacs.008 needs one"));
+    }
+    format!("{ind}<{tag}><Nm>{}</Nm>{addr}</{tag}>\n", esc(&name))
+}
+
+pub fn to_pacs008_str(input: &str, created: &str) -> Value {
+    let r = message_str(input);
+    if r["ok"] != true {
+        return r;
+    }
+    if r["kind"] != "MT103" {
+        return json!({ "ok": false, "error": format!("this is {}, not an MT103; only MT103 converts to pacs.008 here", r["kind"].as_str().unwrap_or("not an MT message")) });
+    }
+    let field = |t: &str| r["fields"].as_array().unwrap().iter().find(|f| f["tag"] == t).and_then(|f| f["value"].as_str()).map(str::to_string);
+    let s = &r["summary"];
+    let h = &r["header"];
+    let mut warnings: Vec<String> = vec![];
+    let mut map: Vec<Value> = vec![];
+    let mut note = |mt: &str, mx: &str| map.push(json!({ "mt": mt, "mx": mx }));
+    let reference = s["reference"].as_str().unwrap_or("NOTPROVIDED").to_string();
+    let ind = "      ";
+    let mut x = String::new();
+    x.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n");
+    x.push_str(&format!("      <MsgId>{}</MsgId>\n      <CreDtTm>{}</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n", esc(&reference), esc(created)));
+    note(":20: sender's reference", "GrpHdr/MsgId and PmtId/InstrId");
+    let uetr = h["uetr"].as_str();
+    // The MT103 has no separate end-to-end reference; CBPR+ guidance is NOTPROVIDED unless one was agreed.
+    x.push_str(&format!("      <PmtId><InstrId>{}</InstrId><EndToEndId>NOTPROVIDED</EndToEndId>{}</PmtId>\n", esc(&reference), uetr.map(|u| format!("<UETR>{}</UETR>", esc(u))).unwrap_or_default()));
+    note("(none)", "PmtId/EndToEndId = NOTPROVIDED");
+    match uetr {
+        Some(_) => note("block 3 {121:} UETR", "PmtId/UETR"),
+        None => warnings.push("no UETR in block 3: pacs.008 on the SWIFT network requires one; generate a version 4 UUID".into()),
+    }
+    if let Some(c) = field("23B") {
+        if c.trim() != "CRED" {
+            warnings.push(format!("23B is {}; only CRED maps without manual review", c.trim()));
+        }
+    }
+    match (s["amount"].as_str(), s["currency"].as_str(), s["value_date"].as_str()) {
+        (Some(a), Some(c), Some(d)) => {
+            x.push_str(&format!("      <IntrBkSttlmAmt Ccy=\"{}\">{}</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>{}</IntrBkSttlmDt>\n", esc(c), esc(a), esc(d)));
+            note(":32A: value date, currency, amount", "IntrBkSttlmDt, IntrBkSttlmAmt");
+        }
+        _ => warnings.push("field 32A is missing or invalid, so the settlement amount and date are missing".into()),
+    }
+    if let Some(i) = field("33B").and_then(|v| ccy_amount(&v)) {
+        x.push_str(&format!("      <InstdAmt Ccy=\"{}\">{}</InstdAmt>\n", i.0, fmt(i.1, decimals(&i.0))));
+        note(":33B: instructed amount", "InstdAmt");
+    }
+    if let Some(rate) = field("36") {
+        x.push_str(&format!("      <XchgRate>{}</XchgRate>\n", esc(&rate.trim().replace(',', "."))));
+        note(":36: exchange rate", "XchgRate");
+    }
+    let charges = match field("71A").as_deref().map(str::trim) {
+        Some("OUR") => "DEBT",
+        Some("BEN") => "CRED",
+        _ => "SHAR",
+    };
+    x.push_str(&format!("      <ChrgBr>{charges}</ChrgBr>\n"));
+    note(":71A: OUR / SHA / BEN", "ChrgBr DEBT / SHAR / CRED");
+    for (tag, who) in [("71F", h["sender"].as_str()), ("71G", h["receiver"].as_str())] {
+        for f in r["fields"].as_array().unwrap().iter().filter(|f| f["tag"] == tag) {
+            if let Some((c, a, _)) = f["value"].as_str().and_then(ccy_amount) {
+                x.push_str(&format!("      <ChrgsInf><Amt Ccy=\"{c}\">{}</Amt>{}</ChrgsInf>\n", fmt(a, decimals(&c)), who.map(|b| format!("<Agt><FinInstnId><BICFI>{}</BICFI></FinInstnId></Agt>", esc(b))).unwrap_or_default()));
+            }
+        }
+    }
+    if r["fields"].as_array().unwrap().iter().any(|f| f["tag"] == "71F" || f["tag"] == "71G") {
+        note(":71F: / :71G: charges", "ChrgsInf");
+    }
+    x.push_str(&agent_xml("InstgAgt", h["sender"].as_str(), ind));
+    x.push_str(&agent_xml("InstdAgt", h["receiver"].as_str(), ind));
+    if h["sender"].is_null() || h["receiver"].is_null() {
+        warnings.push("without blocks 1 and 2 the sending and receiving banks are unknown: add InstgAgt and InstdAgt".into());
+    } else {
+        note("blocks 1 and 2: sender, receiver", "InstgAgt, InstdAgt");
+    }
+    let empty = json!({});
+    let dbtr = s.get("ordering_customer_detail").unwrap_or(&empty);
+    x.push_str(&party_xml("Dbtr", dbtr, ind, &mut warnings, "debtor (50a)"));
+    x.push_str(&acct_xml("DbtrAcct", dbtr["account"].as_str(), ind));
+    note(":50a: ordering customer", "Dbtr, DbtrAcct");
+    let dagent = s.get("ordering_institution_detail").and_then(|p| p["bic"].as_str()).or(h["sender"].as_str());
+    x.push_str(&agent_xml("DbtrAgt", dagent, ind));
+    note(":52A: ordering institution (or the sender)", "DbtrAgt");
+    if let Some(b) = s.get("intermediary_detail").and_then(|p| p["bic"].as_str()) {
+        x.push_str(&agent_xml("IntrmyAgt1", Some(b), ind));
+        note(":56A: intermediary", "IntrmyAgt1");
+    }
+    let cagent = s.get("account_with_detail").and_then(|p| p["bic"].as_str()).or(h["receiver"].as_str());
+    x.push_str(&agent_xml("CdtrAgt", cagent, ind));
+    note(":57A: account with institution (or the receiver)", "CdtrAgt");
+    for (k, t) in [("ordering_institution_detail", "52D"), ("intermediary_detail", "56C/56D"), ("account_with_detail", "57B/57C/57D")] {
+        if s.get(k).is_some_and(|p| p["bic"].is_null()) {
+            warnings.push(format!("{t} is given by name or code, not BIC; map it by hand"));
+        }
+    }
+    let cdtr = s.get("beneficiary_detail").unwrap_or(&empty);
+    x.push_str(&party_xml("Cdtr", cdtr, ind, &mut warnings, "creditor (59a)"));
+    x.push_str(&acct_xml("CdtrAcct", cdtr["account"].as_str(), ind));
+    note(":59a: beneficiary customer", "Cdtr, CdtrAcct");
+    if let Some(i) = field("72") {
+        warnings.push(format!("field 72 ({}) has no single pacs.008 home; review it and use InstrForNxtAgt or InstrForCdtrAgt as appropriate", i.replace('\n', " ")));
+    }
+    if let Some(rem) = field("70") {
+        let text: String = rem.lines().map(str::trim).collect::<Vec<_>>().join(" ");
+        x.push_str(&format!("      <RmtInf><Ustrd>{}</Ustrd></RmtInf>\n", esc(&text.chars().take(140).collect::<String>())));
+        note(":70: remittance information", "RmtInf/Ustrd");
+    }
+    if field("77B").is_some() {
+        warnings.push("field 77B (regulatory reporting) needs mapping to RgltryRptg by hand".into());
+    }
+    x.push_str("    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>\n");
+    json!({
+        "ok": true,
+        "xml": x,
+        "mapping": map,
+        "warnings": warnings,
+        "source_problems": r["problems"],
+        "source_valid": r["valid"],
+        "reference": reference,
+    })
+}
+
+#[wasm_bindgen]
+pub fn to_pacs008(input: &str, created: &str) -> String {
+    to_pacs008_str(input, created).to_string()
+}
+
 #[wasm_bindgen]
 pub fn statement(input: &str) -> String {
     statement_str(input).to_string()
@@ -1021,4 +1206,40 @@ BRUXELLES
         assert_eq!(statement_str("hello")["ok"], false);
         assert_eq!(message_str("hello")["ok"], false);
     }
+
+    #[test]
+    fn mt103_to_pacs008() {
+        let r = to_pacs008_str(MT103, "2026-12-28T10:00:00Z");
+        assert_eq!(r["ok"], true, "{r}");
+        let x = r["xml"].as_str().unwrap();
+        for want in [
+            "<MsgId>REF-2026-042</MsgId>",
+            "<UETR>8a562c67-ca16-48ba-b074-65581be6f001</UETR>",
+            "<IntrBkSttlmAmt Ccy=\"EUR\">1250.00</IntrBkSttlmAmt>",
+            "<IntrBkSttlmDt>2026-12-28</IntrBkSttlmDt>",
+            "<ChrgBr>SHAR</ChrgBr>",
+            "<InstgAgt><FinInstnId><BICFI>TESTGB2LXXX</BICFI>",
+            "<Dbtr><Nm>EXAMPLE DEBTOR LTD</Nm><PstlAdr><AdrLine>1 TEST STREET</AdrLine><AdrLine>LONDON</AdrLine></PstlAdr></Dbtr>",
+            "<DbtrAcct><Id><IBAN>GB00TEST12345612345678</IBAN></Id></DbtrAcct>",
+            "<CdtrAgt><FinInstnId><BICFI>DEMOBE22</BICFI>",
+            "<Nm>EXAMPLE CREDITOR SA</Nm>",
+            "<RmtInf><Ustrd>INVOICE 42</Ustrd></RmtInf>",
+        ] {
+            assert!(x.contains(want), "missing {want} in\n{x}");
+        }
+        assert!(r["warnings"].to_string().contains("CBPR+ no longer accepts address lines alone"));
+    }
+
+    #[test]
+    fn pacs008_structured_and_charges() {
+        let mt = MT103.replace(":59:/BE00DEMO000000000000\nEXAMPLE CREDITOR SA\nRUE DE L'EXEMPLE 2\nBRUXELLES", ":59F:/BE00DEMO000000000000\n1/EXAMPLE CREDITOR SA\n2/RUE DE L'EXEMPLE 2\n3/BE/BRUXELLES")
+            .replace(":71A:SHA", ":71A:BEN\n:71F:EUR10,00");
+        let r = to_pacs008_str(&mt, "2026-12-28T10:00:00Z");
+        let x = r["xml"].as_str().unwrap();
+        assert!(x.contains("<Cdtr><Nm>EXAMPLE CREDITOR SA</Nm><PstlAdr><AdrLine>RUE DE L'EXEMPLE 2</AdrLine><TwnNm>BRUXELLES</TwnNm><Ctry>BE</Ctry></PstlAdr></Cdtr>"), "{x}");
+        assert!(x.contains("<ChrgBr>CRED</ChrgBr>"));
+        assert!(x.contains("<ChrgsInf><Amt Ccy=\"EUR\">10.00</Amt><Agt><FinInstnId><BICFI>TESTGB2LXXX</BICFI>"), "{x}");
+        assert!(to_pacs008_str(":20:X\n:25:Y\n:28C:1/1\n:60F:C261228EUR1,00\n:62F:C261228EUR1,00", "t")["ok"] == false);
+    }
+
 }

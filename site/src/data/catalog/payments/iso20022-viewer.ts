@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['Does it validate against the XSD?', 'Not yet. It checks that the XML is well formed and runs the arithmetic and reference checks shown.'],
     ['Is it safe for production messages?', 'The page cannot make network requests, so the message never leaves your browser. Follow your employer’s data rules all the same.'],
   ],
-  related: ['pain-001-validator', 'camt-053-to-csv', 'pain-002-viewer', 'ca-address-iso20022', 'mt940-to-csv', 'mt103-viewer', 'ach-file-viewer', 'xml-formatter', 'iban-validator', 'bic-validator', 'rf-creditor-reference', 'sepa-creditor-identifier'],
+  related: ['pain-001-validator', 'camt-053-to-csv', 'pain-002-viewer', 'ca-address-iso20022', 'mt940-to-csv', 'mt103-viewer', 'mt103-to-pacs008', 'ach-file-viewer', 'xml-formatter', 'iban-validator', 'bic-validator', 'rf-creditor-reference', 'sepa-creditor-identifier'],
 };
 
 // The Guide sections shown below the tool.

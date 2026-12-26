@@ -148,6 +148,7 @@ export const hubGuides: Record<Hub, HubGuide> = {
       { need: 'Turn an MT940 bank statement into a spreadsheet', slug: 'mt940-to-csv', why: 'exports the entries as CSV and checks that the balances add up.' },
       { need: 'Read a SWIFT MT103 payment', slug: 'mt103-viewer', why: 'names every field and checks the rules banks reject payments for.' },
       { need: 'Check a pain.001 payment file before uploading it', slug: 'pain-001-validator', why: 'checks counts, control sums, IBANs, BICs and dates per payment block.' },
+      { need: 'See an MT103 as an ISO 20022 pacs.008', slug: 'mt103-to-pacs008', why: 'converts it to a draft pacs.008, shows the mapping and flags what needs review.' },
       { need: 'Read a pacs.008, pacs.009 or camt.053 message', slug: 'iso20022-viewer', why: 'shows it as tables and checks totals and balances.' },
       { need: 'Structure a Canadian address', slug: 'ca-address-iso20022', why: 'splits it into ISO 20022 fields with the XML ready to paste.' },
     ],
@@ -157,6 +158,9 @@ export const hubGuides: Record<Hub, HubGuide> = {
       ] },
       { h: 'When a payment message does not add up', p: [
         'Open it in the ISO 20022 viewer first. For credit transfers it compares the header’s count and total with the transactions; for camt.053 statements it checks that the opening balance plus the booked entries equals the closing balance. If the file will not open at all, the XML formatter in the developer tools shows where the XML is broken.',
+      ] },
+      { h: 'Checking a payment file before it goes to the bank', p: [
+        'Every bulk payment format repeats its totals in a control record: the ACH batch and file control, the CPA 005 trailer, the pain.001 group header and payment blocks. The file viewers recompute those totals from the payments themselves and report any difference, along with records of the wrong length, bad routing numbers or IBANs, and dates that do not exist. Run a file through the matching viewer whenever it has been edited by hand or produced by a new system, and export the payments as CSV for whoever approves the run.',
       ] },
       { h: 'Test data without real accounts', p: [
         'The IBAN and Luhn tools can make synthetic numbers with correct check digits for testing. The Luhn generator will not make numbers in payment card ranges; use the test cards your payment provider publishes.',

@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['What happens to “Stn A” or rural route details?', 'The structured fields have no place for them, so the tool tells you they were left out.'],
     ['Why does the unit go in Room?', 'Room is the structured field for the unit, suite or apartment within a building.'],
   ],
-  related: ['cpa-005-file-viewer', 'iso20022-viewer', 'iban-validator', 'xml-formatter', 'bic-validator', 'canadian-routing-number'],
+  related: ['cpa-005-file-viewer', 'mt103-to-pacs008', 'iso20022-viewer', 'iban-validator', 'xml-formatter', 'bic-validator', 'canadian-routing-number'],
 };
 
 // The Guide sections shown below the tool.

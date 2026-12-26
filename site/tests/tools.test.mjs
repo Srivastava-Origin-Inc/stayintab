@@ -789,6 +789,13 @@ try {
   await frame.getByRole('button', { name: 'View' }).click();
   check('MT103 viewer: BEN without 71F, and characters outside the SWIFT set, are reported', /BEN needs at least one 71F/.test(await text()) && /not allow: & É/.test(await text()), await text());
 
+  await page.goto(`${BASE}/mt103-to-pacs008/`);
+  await frame.getByText('to review before sending').waitFor();
+  const px = await frame.locator('#out').inputValue();
+  check('MT103 to pacs.008: amount, UETR, charge bearer and debtor carry over, and free-text addresses are flagged',
+    px.includes('<IntrBkSttlmAmt Ccy="EUR">1250.00</IntrBkSttlmAmt>') && px.includes('<UETR>8a562c67-ca16-48ba-b074-65581be6f001</UETR>') && px.includes('<ChrgBr>SHAR</ChrgBr>') && px.includes('<Nm>EXAMPLE DEBTOR LTD</Nm>')
+      && /CBPR\+ no longer accepts address lines alone/.test(await text()), px);
+
   // ---------- Payments: ISO 20022 focused pages ----------
   await page.goto(`${BASE}/pain-001-validator/`);
   await frame.getByText('No problems found').waitFor();

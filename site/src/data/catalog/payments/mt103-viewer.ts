@@ -24,7 +24,7 @@ export const tool: Tool = {
     ['Does it check the BICs exist?', 'No. It checks their format only: 8 or 11 characters, with letters where letters belong. No directory is used.'],
     ['Which charge rules does it check?', 'With OUR, field 71F (sender’s charges) is not allowed. With SHA, 71G (receiver’s charges) is not allowed. With BEN, at least one 71F is required and 71G is not allowed. Whenever 71F or 71G appears, 33B (instructed amount) must be present.'],
   ],
-  related: ['bic-validator', 'iban-validator', 'iso20022-viewer', 'mt940-to-csv'],
+  related: ['mt103-to-pacs008', 'bic-validator', 'iban-validator', 'iso20022-viewer', 'mt940-to-csv'],
 };
 
 // The Guide sections shown below the tool.

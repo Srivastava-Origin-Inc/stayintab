@@ -39,6 +39,7 @@ const tools = {
   'ach-file-viewer': 'Every count and total matches',
   'mt940-to-csv': 'every balance adds up',
   'mt103-viewer': 'MT103 reads cleanly',
+  'mt103-to-pacs008': 'things to review before sending',
   'cpa-005-file-viewer': 'Every total matches',
   'pain-001-validator': 'No problems found',
   'camt-053-to-csv': 'Opening balance + booked entries = closing balance',
