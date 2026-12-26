@@ -37,7 +37,7 @@ export const tool: Tool = {
     ['How is reading time worked out?', 'Words divided by 238 a minute, the average silent reading speed measured for adults reading non-fiction in English. Speaking time uses 140 words a minute, a typical presentation pace.'],
     ['Why does my SMS need more parts than expected?', 'One emoji or a character outside the GSM alphabet, such as “ç” or a curly quote from a word processor, switches the whole message to Unicode, where a part holds 70 characters instead of 160.'],
   ],
-  related: ['qr-code-generator', 'text-compare', 'password-generator', 'markdown-editor', 'lorem-ipsum-generator', 'typing-test'],
+  related: ['fancy-text-generator', 'qr-code-generator', 'text-compare', 'password-generator', 'markdown-editor', 'lorem-ipsum-generator', 'typing-test'],
 };
 
 // The Guide sections shown below the tool.

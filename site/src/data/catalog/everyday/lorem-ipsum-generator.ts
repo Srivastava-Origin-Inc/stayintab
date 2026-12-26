@@ -13,7 +13,7 @@ export const tool: Tool = {
     ['Why use placeholder text at all?', 'Real-looking text shows how a layout will work with paragraphs of realistic length, while making clear that the words are not final. Readers look at the design instead of reading the copy.'],
     ['Can I get an exact word count?', 'Yes. Choose Words and type the number; you get exactly that many. For paragraphs and sentences, the word count of what was generated is shown below.'],
   ],
-  related: ['word-counter', 'case-converter', 'password-generator'],
+  related: ['fancy-text-generator', 'word-counter', 'case-converter', 'password-generator'],
 };
 
 // The Guide sections shown below the tool.

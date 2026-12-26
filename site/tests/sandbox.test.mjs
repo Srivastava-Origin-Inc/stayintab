@@ -39,6 +39,9 @@ const tools = {
   'ach-file-viewer': 'Every count and total matches',
   'mt940-to-csv': 'every balance adds up',
   'mt103-viewer': 'MT103 reads cleanly',
+  'fancy-text-generator': '𝐅𝐚𝐧𝐜𝐲 𝐭𝐞𝐱𝐭',
+  'pdf-metadata': 'Sam Example',
+  'wifi-qr-code': 'WIFI:T:WPA;S:Cafe-Guest;',
   'invoice-generator': 'Total due (CAD)',
   'mp3-cutter': 'Keeping 0:04.0 of 0:04.0',
   // The sample clip is recorded from a canvas; WebKit builds without a video encoder (Linux CI)

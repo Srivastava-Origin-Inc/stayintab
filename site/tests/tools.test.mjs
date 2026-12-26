@@ -831,6 +831,36 @@ try {
   await frame.getByText('LinkedIn banner: crop shape set to 1584 × 396').waitFor({ timeout: 20000 });
   check('LinkedIn banner page: opens with the 1584 × 396 size set', (await frame.locator('#w').inputValue()) === '1584' && (await frame.locator('#h').inputValue()) === '396', `${await frame.locator('#w').inputValue()} × ${await frame.locator('#h').inputValue()}`);
 
+  // ---------- QR code pages ----------
+  await page.goto(`${BASE}/wifi-qr-code/`);
+  await frame.getByText('WIFI:T:WPA;S:Cafe-Guest;').waitFor();
+  check('Wi-Fi QR page: opens on Wi-Fi, with the network and password in the code', /WIFI:T:WPA;S:Cafe-Guest;P:sample-pass-2026;/.test(await frame.locator('#app').innerText()), await frame.locator('#app').innerText());
+  await page.goto(`${BASE}/whatsapp-qr-code/`);
+  await frame.locator('#wanum').waitFor();
+  await frame.locator('#wanum').fill('+44 (0)20 7946 0000');
+  check('WhatsApp QR page: the number becomes international digits only (the (0) dropped), and the message is encoded', (await frame.locator('#app').innerText()).includes('https://wa.me/442079460000?text=Hi!%20I%20would%20like%20to%20book%20a%20table.'), await frame.locator('#app').innerText());
+  await frame.locator('#wanum').fill('020 7946 0000');
+  check('WhatsApp QR page: a number without a country code is flagged', /Start the number with \+ and the country code/.test(await frame.locator('#app').innerText()));
+  await page.goto(`${BASE}/vcard-qr-code/`);
+  await frame.getByText('BEGIN:VCARD').waitFor();
+  check('vCard QR page: opens on Contact, with a vCard in the code', /BEGIN:VCARD[\s\S]*Example Bakery/.test(await frame.locator('#app').innerText()));
+
+  // ---------- Fancy text ----------
+  await page.goto(`${BASE}/fancy-text-generator/`);
+  await frame.locator('#in').fill('Hello 2027');
+  const style = (n) => frame.locator(`[data-style="${n}"]`).innerText();
+  check('Fancy text: bold, script with its special letters, and upside down', (await style('Bold')) === '𝐇𝐞𝐥𝐥𝐨 𝟐𝟎𝟐𝟕' && (await style('Script')) === 'ℋℯ𝓁𝓁ℴ 2027' && (await style('Upside down')) === 'ㄥᄅ0ᄅ ollǝH', `${await style('Bold')} | ${await style('Script')} | ${await style('Upside down')}`);
+
+  // ---------- PDF metadata and flattening ----------
+  await page.goto(`${BASE}/remove-pdf-metadata/`);
+  await frame.getByText('Sam Example').first().waitFor();
+  const [metaDl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Remove all metadata' }).click()]);
+  const metaPdf = await readFile(await metaDl.path());
+  check('Remove PDF metadata: the saved file reads back clean, and the old author is not in its bytes', /No metadata/.test(await frame.locator('#app').innerText()) && !metaPdf.includes('Sam Example') && !metaPdf.includes('Example Word Processor'), metaDl.suggestedFilename());
+  await page.goto(`${BASE}/flatten-pdf/`);
+  await frame.locator('#flatten').waitFor();
+  check('Flatten PDF page: starts with Flatten ticked', await frame.locator('#flatten').isChecked());
+
   // ---------- Invoice generator ----------
   await page.goto(`${BASE}/invoice-generator/`);
   await frame.getByText('Total due (CAD)').waitFor();

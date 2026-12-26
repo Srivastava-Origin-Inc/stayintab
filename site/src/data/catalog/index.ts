@@ -17,6 +17,9 @@ import * as t_url_encoder from './developer/url-encoder.ts';
 import * as t_password_generator from './developer/password-generator.ts';
 import * as t_cron_expression from './developer/cron-expression.ts';
 import * as t_qr_code_generator from './everyday/qr-code-generator.ts';
+import * as t_wifi_qr_code from './everyday/wifi-qr-code.ts';
+import * as t_vcard_qr_code from './everyday/vcard-qr-code.ts';
+import * as t_whatsapp_qr_code from './everyday/whatsapp-qr-code.ts';
 import * as t_pdf_workspace from './pdf/pdf-workspace.ts';
 import * as t_ocr_pdf from './pdf/ocr-pdf.ts';
 import * as t_create_fillable_pdf from './pdf/create-fillable-pdf.ts';
@@ -90,6 +93,9 @@ import * as t_compress_pdf_to_5mb from './pdf/compress-pdf-to-5mb.ts';
 import * as t_image_to_text from './image/image-to-text.ts';
 import * as t_edit_pdf from './pdf/edit-pdf.ts';
 import * as t_fill_pdf_form from './pdf/fill-pdf-form.ts';
+import * as t_flatten_pdf from './pdf/flatten-pdf.ts';
+import * as t_pdf_metadata from './pdf/pdf-metadata.ts';
+import * as t_remove_pdf_metadata from './pdf/remove-pdf-metadata.ts';
 import * as t_redact_pdf from './pdf/redact-pdf.ts';
 import * as t_pdf_to_text from './pdf/pdf-to-text.ts';
 import * as t_extract_images_from_pdf from './pdf/extract-images-from-pdf.ts';
@@ -114,6 +120,7 @@ import * as t_bmi_calculator from './calculators/bmi-calculator.ts';
 import * as t_tip_calculator from './calculators/tip-calculator.ts';
 import * as t_discount_calculator from './calculators/discount-calculator.ts';
 import * as t_case_converter from './everyday/case-converter.ts';
+import * as t_fancy_text_generator from './everyday/fancy-text-generator.ts';
 import * as t_sort_lines from './everyday/sort-lines.ts';
 import * as t_alphabetize_list from './everyday/alphabetize-list.ts';
 import * as t_remove_duplicate_lines from './everyday/remove-duplicate-lines.ts';
@@ -192,6 +199,9 @@ export const entries = [
   t_password_generator,
   t_cron_expression,
   t_qr_code_generator,
+  t_wifi_qr_code,
+  t_vcard_qr_code,
+  t_whatsapp_qr_code,
   t_pdf_workspace,
   t_ocr_pdf,
   t_create_fillable_pdf,
@@ -265,6 +275,9 @@ export const entries = [
   t_image_to_text,
   t_edit_pdf,
   t_fill_pdf_form,
+  t_flatten_pdf,
+  t_pdf_metadata,
+  t_remove_pdf_metadata,
   t_redact_pdf,
   t_pdf_to_text,
   t_extract_images_from_pdf,
@@ -289,6 +302,7 @@ export const entries = [
   t_tip_calculator,
   t_discount_calculator,
   t_case_converter,
+  t_fancy_text_generator,
   t_sort_lines,
   t_alphabetize_list,
   t_remove_duplicate_lines,

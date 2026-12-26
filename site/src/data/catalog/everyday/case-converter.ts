@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Does it work with accents and other alphabets?', 'Yes. It uses Unicode case rules, so é becomes É, Greek and Cyrillic letters change case, and the German ß becomes SS in upper case.'],
     ['Is my text uploaded?', 'No. The conversion happens in this tab, which has no network access.'],
   ],
-  related: ['word-counter', 'find-and-replace', 'sort-lines', 'lorem-ipsum-generator'],
+  related: ['fancy-text-generator', 'word-counter', 'find-and-replace', 'sort-lines', 'lorem-ipsum-generator'],
 };
 
 // The Guide sections shown below the tool.
