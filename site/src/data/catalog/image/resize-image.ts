@@ -38,7 +38,7 @@ export const tool: Tool = {
     ['How do I resize without cropping?', 'Leave the crop shape on Free with the box covering the whole picture (the default, or press Reset), then type the width you want.'],
     ['Can I resize to an exact file size, like under 100 KB?', 'Use a smaller width and JPEG at a lower quality; the file size is shown before you download. The Compress image tool shows sizes for several settings quickly.'],
   ],
-  related: ['compress-image', 'passport-photo', 'convert-image', 'images-to-pdf', 'rotate-image'],
+  related: ['youtube-thumbnail-size', 'instagram-post-size', 'compress-image', 'passport-photo', 'convert-image', 'images-to-pdf', 'rotate-image'],
 };
 
 // The Guide sections shown below the tool.

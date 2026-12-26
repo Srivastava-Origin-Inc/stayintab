@@ -796,6 +796,11 @@ try {
   const mp3Out = await readFile(await mp3Dl.path());
   check('MP3 cutter: an MP3 is cut between its frames, byte for byte, without re-encoding', mp3Dl.suggestedFilename() === 'silence-cut.mp3' && mp3Out.equals(Buffer.concat(mp3Frames.slice(50, 100))), `${mp3Dl.suggestedFilename()} ${mp3Out.length} bytes`);
 
+  // ---------- Social media sizes (Resize image, starting on a size) ----------
+  await page.goto(`${BASE}/linkedin-banner-size/`);
+  await frame.getByText('LinkedIn banner: crop shape set to 1584 × 396').waitFor({ timeout: 20000 });
+  check('LinkedIn banner page: opens with the 1584 × 396 size set', (await frame.locator('#w').inputValue()) === '1584' && (await frame.locator('#h').inputValue()) === '396', `${await frame.locator('#w').inputValue()} × ${await frame.locator('#h').inputValue()}`);
+
   // ---------- Invoice generator ----------
   await page.goto(`${BASE}/invoice-generator/`);
   await frame.getByText('Total due (CAD)').waitFor();

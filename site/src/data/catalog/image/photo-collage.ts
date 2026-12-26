@@ -15,7 +15,7 @@ export const tool: Tool = {
     ['Some photos are cut off at the edges.', '“Fill each cell” trims edges so every cell is full. Choose “Whole picture in each cell”, or a cell shape closer to your photos.'],
     ['Are my photos uploaded?', 'No. The collage is made in this tab.'],
   ],
-  related: ['merge-images', 'add-text-to-image', 'compress-image'],
+  related: ['instagram-story-size', 'merge-images', 'add-text-to-image', 'compress-image'],
 };
 
 // The Guide sections shown below the tool.

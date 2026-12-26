@@ -99,7 +99,7 @@ SIT.mount((app, api) => {
 
   const PRESETS = [
     ['Instagram square', 1080, 1080], ['Instagram portrait', 1080, 1350], ['Story or Reel', 1080, 1920], ['YouTube thumbnail', 1280, 720],
-    ['X / Twitter post image', 1600, 900], ['LinkedIn banner', 1584, 396], ['Facebook cover', 820, 312], ['Profile photo', 400, 400],
+    ['X / Twitter post image', 1600, 900], ['X / Twitter header', 1500, 500], ['LinkedIn banner', 1584, 396], ['Facebook cover', 820, 312], ['Profile photo', 400, 400],
     ['Full HD', 1920, 1080], ['Passport photo, 2 × 2 in at 300 dpi', 600, 600],
   ];
   const preset = h('select', { id: 'preset', 'aria-label': 'Size for' }, h('option', { value: '' }, 'Size for…'), PRESETS.map(([n, w, hh], i) => h('option', { value: String(i) }, `${n} · ${w} × ${hh}`)));
@@ -180,6 +180,9 @@ SIT.mount((app, api) => {
     fitCrop(); outW = crop[2];
     fileLabel.replaceChildren(f.name, sample ? h('span', { class: 'tag', style: 'background:var(--ok-bg);color:var(--ok)' }, 'sample') : '', h('span', { class: 'sample' }, ` ${img.w} × ${img.h} · ${SIT.size(f.bytes.length)}`));
     syncFmt(); drawPreview(); sizeFromCrop(); schedule();
+    // A focused page (YouTube thumbnail, LinkedIn banner…) starts on its size.
+    const sized = PRESETS.findIndex(([n]) => n === SIT.preset.size);
+    if (sized >= 0) { preset.value = String(sized); preset.dispatchEvent(new Event('change')); }
   };
   const fileLabel = h('span', { class: 'fn', style: 'font-weight:600' }, h('span', { class: 'sample' }, 'Loading a sample photo…'));
 

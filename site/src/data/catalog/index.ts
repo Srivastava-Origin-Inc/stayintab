@@ -142,6 +142,11 @@ import * as t_markdown_to_html from './developer/markdown-to-html.ts';
 import * as t_svg_to_png from './image/svg-to-png.ts';
 import * as t_svg_to_jpg from './image/svg-to-jpg.ts';
 import * as t_crop_image from './image/crop-image.ts';
+import * as t_youtube_thumbnail_size from './image/youtube-thumbnail-size.ts';
+import * as t_instagram_post_size from './image/instagram-post-size.ts';
+import * as t_instagram_story_size from './image/instagram-story-size.ts';
+import * as t_linkedin_banner_size from './image/linkedin-banner-size.ts';
+import * as t_x_header_size from './image/x-header-size.ts';
 import * as t_rotate_image from './image/rotate-image.ts';
 import * as t_flip_image from './image/flip-image.ts';
 import * as t_add_text_to_image from './image/add-text-to-image.ts';
@@ -311,6 +316,11 @@ export const entries = [
   t_svg_to_png,
   t_svg_to_jpg,
   t_crop_image,
+  t_youtube_thumbnail_size,
+  t_instagram_post_size,
+  t_instagram_story_size,
+  t_linkedin_banner_size,
+  t_x_header_size,
   t_rotate_image,
   t_flip_image,
   t_add_text_to_image,
