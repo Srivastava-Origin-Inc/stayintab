@@ -154,6 +154,7 @@ import * as t_camt_053_to_csv from './payments/camt-053-to-csv.ts';
 import * as t_pain_002_viewer from './payments/pain-002-viewer.ts';
 import * as t_ca_address_iso20022 from './payments/ca-address-iso20022.ts';
 import * as t_ach_file_viewer from './payments/ach-file-viewer.ts';
+import * as t_cpa_005_file_viewer from './payments/cpa-005-file-viewer.ts';
 import * as t_mt940_to_csv from './payments/mt940-to-csv.ts';
 import * as t_mt103_viewer from './payments/mt103-viewer.ts';
 
@@ -311,6 +312,7 @@ export const entries = [
   t_pain_002_viewer,
   t_ca_address_iso20022,
   t_ach_file_viewer,
+  t_cpa_005_file_viewer,
   t_mt940_to_csv,
   t_mt103_viewer,
 ];

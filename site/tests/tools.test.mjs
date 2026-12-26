@@ -808,6 +808,15 @@ try {
   await frame.getByRole('button', { name: 'camt.054 sample' }).click();
   check('camt.053 to CSV: a camt.054 notification reads as entries without balances', /Notification N-2026-1228-07/.test(await text()) && !/Balances/.test(await text()) && !/cannot be reconciled/.test(await text()), await text());
 
+  // ---------- Payments: CPA 005 ----------
+  await page.goto(`${BASE}/cpa-005-file-viewer/`);
+  await frame.getByText('Every total matches').waitFor();
+  check('CPA 005 viewer: the sample has 3 credits for 4250.85, with TD and Desjardins named', /3 credits for 4250\.85/.test(await text()) && /004 TD/.test(await text()) && /815 Desjardins/.test(await text()) && /2026-12-31/.test(await text()), await text());
+  const cpa = await frame.locator('#in').inputValue();
+  await frame.locator('#in').fill(cpa.replace('0000185025026365', '0000185125026366'));
+  await frame.getByRole('button', { name: 'Check', exact: true }).click();
+  check('CPA 005 viewer: an edited amount fails the trailer, and day 366 of 2026 is refused', /✗ Total value of credits — trailer says 4250\.85, payments add up to 4251\.85/.test(await text()) && /Record 2: segment 1: due date "026366" is not a valid 0YYDDD date/.test(await text()), await text());
+
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();
 } finally {

@@ -1920,6 +1920,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sit-cpa005"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "sit-cron"
 version = "0.1.0"
 dependencies = [

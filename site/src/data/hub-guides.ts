@@ -143,6 +143,7 @@ export const hubGuides: Record<Hub, HubGuide> = {
       { need: 'Put a payment reference on an invoice', slug: 'rf-creditor-reference', why: 'makes an RF reference from your invoice number, or checks one.' },
       { need: 'Check who is collecting a SEPA direct debit', slug: 'sepa-creditor-identifier', why: 'tests the creditor identifier’s country and check digits.' },
       { need: 'Check a card, SIN or IMEI for typing mistakes', slug: 'luhn-check', why: 'tests the last digit and works out the right one.' },
+      { need: 'Check a Canadian direct deposit (EFT) file before sending it', slug: 'cpa-005-file-viewer', why: 'reads a CPA 005 file and checks counts, dates, transit numbers and trailer totals.' },
       { need: 'Check a US payroll or vendor payment file before sending it', slug: 'ach-file-viewer', why: 'reads a NACHA ACH file and recomputes every count, total and entry hash.' },
       { need: 'Turn an MT940 bank statement into a spreadsheet', slug: 'mt940-to-csv', why: 'exports the entries as CSV and checks that the balances add up.' },
       { need: 'Read a SWIFT MT103 payment', slug: 'mt103-viewer', why: 'names every field and checks the rules banks reject payments for.' },

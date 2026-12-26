@@ -25,7 +25,7 @@ export const tool: Tool = {
     ['What about IAT (international) entries?', 'IAT batches are read and checked for counts and totals, and the receiver’s name is taken from the first IAT addenda record. The other IAT addenda are listed as they are.'],
     ['Why does it say my file is not padded?', 'ACH files are grouped in blocks of ten records, and the last block is filled with records of nines. Many banks insist on it; some do not. It is a warning, not an error.'],
   ],
-  related: ['aba-routing-number', 'iso20022-viewer', 'canadian-routing-number', 'csv-json'],
+  related: ['aba-routing-number', 'cpa-005-file-viewer', 'iso20022-viewer', 'canadian-routing-number', 'csv-json'],
 };
 
 // The Guide sections shown below the tool.
