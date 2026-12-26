@@ -779,6 +779,8 @@ try {
   if (noSample && ENGINE !== 'webkit') check('Video to GIF: the sample clip is recorded', false);
   if (noSample) console.log(`SKIP [${ENGINE}] Video to GIF: this browser build cannot record the sample clip, so the GIF checks are skipped`);
   else {
+  // The recorded clip is about 3 s; its exact length (and so the frame count) varies a little.
+  const wantFrames = +((await frame.locator('#app').innerText()).match(/· (\d+) frames ·/) || [])[1];
   await frame.getByRole('button', { name: 'Make GIF' }).click();
   await frame.getByText('GIF made').waitFor({ timeout: 60000 });
   await frame.locator('#end').fill('0');
@@ -788,8 +790,19 @@ try {
   await frame.locator('#end').dispatchEvent('input');
   const [gifDl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Download GIF' }).click()]);
   const gifBytes = await readFile(await gifDl.path());
-  const gifFrames = gifBytes.toString('latin1').split('\x21\xf9\x04').length - 1; // graphic control blocks, one per frame
-  check('Video to GIF: the sample clip becomes a looping GIF of 30 frames, 480 px wide', gifBytes.toString('latin1', 0, 6) === 'GIF89a' && gifBytes.readUInt16LE(6) === 480 && gifFrames === 30 && gifBytes.includes('NETSCAPE2.0'), `${gifBytes.toString('latin1', 0, 6)} ${gifBytes.readUInt16LE(6)} ${gifFrames}`);
+  // Count image blocks by walking the GIF's structure (a byte search can match inside image data).
+  const gifFrames = ((b) => {
+    let i = 13 + ((b[10] & 0x80) ? 3 * (2 << (b[10] & 7)) : 0), n = 0;
+    const skipSubBlocks = () => { while (i < b.length && b[i] !== 0) i += b[i] + 1; i++; };
+    while (i < b.length) {
+      if (b[i] === 0x3b) break;
+      if (b[i] === 0x21) { i += 2; skipSubBlocks(); continue; }
+      if (b[i] === 0x2c) { n++; const lct = b[i + 9]; i += 10 + ((lct & 0x80) ? 3 * (2 << (lct & 7)) : 0); i++; skipSubBlocks(); continue; }
+      return -1; // not a well-formed GIF
+    }
+    return n;
+  })(gifBytes);
+  check('Video to GIF: the sample clip becomes a looping GIF, 480 px wide, with the frame count shown', gifBytes.toString('latin1', 0, 6) === 'GIF89a' && gifBytes.readUInt16LE(6) === 480 && wantFrames >= 29 && gifFrames === wantFrames && gifBytes.includes('NETSCAPE2.0'), `${gifBytes.toString('latin1', 0, 6)} ${gifBytes.readUInt16LE(6)} ${gifFrames} of ${wantFrames}`);
   }
 
   await page.goto(`${BASE}/mp3-cutter/`);
