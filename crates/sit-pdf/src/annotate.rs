@@ -226,9 +226,70 @@ pub struct DocInfo {
     pub author: String,
     pub subject: String,
     pub keywords: String,
+    pub creator: String,
+    pub producer: String,
+    /// Everything: also set Creator and Producer (empty removes them), remove the creation and
+    /// change dates, and remove the XMP metadata copy, which would otherwise keep the old values.
+    pub all: bool,
+}
+
+/// A PDF text string as text (UTF-16 with a byte-order mark, UTF-8 with one, or PDFDocEncoding).
+fn text_of(b: &[u8]) -> String {
+    if b.starts_with(&[0xFE, 0xFF]) {
+        let u: Vec<u16> = b[2..].chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+        String::from_utf16_lossy(&u)
+    } else if b.starts_with(&[0xEF, 0xBB, 0xBF]) {
+        String::from_utf8_lossy(&b[3..]).into_owned()
+    } else {
+        b.iter().map(|&c| c as char).collect()
+    }
+}
+
+/// D:YYYYMMDDHHmmSS (the PDF date form) as YYYY-MM-DD HH:mm, or the raw text.
+fn pdf_date(s: &str) -> String {
+    let d = s.trim_start_matches("D:");
+    if d.len() >= 8 && d[..8].bytes().all(|b| b.is_ascii_digit()) {
+        let mut out = format!("{}-{}-{}", &d[..4], &d[4..6], &d[6..8]);
+        if d.len() >= 12 && d[8..12].bytes().all(|b| b.is_ascii_digit()) {
+            out += &format!(" {}:{}", &d[8..10], &d[10..12]);
+        }
+        out
+    } else {
+        s.to_string()
+    }
+}
+
+/// The document information and whether an XMP metadata stream is present, as JSON.
+pub fn doc_info_json(bytes: &[u8]) -> serde_json::Value {
+    let doc = match load(bytes, "The file") {
+        Ok(d) => d,
+        Err(e) => return serde_json::json!({ "ok": false, "error": e }),
+    };
+    let d = match doc.trailer.get(b"Info") {
+        Ok(Object::Reference(r)) => doc.get_dictionary(*r).cloned().unwrap_or_default(),
+        Ok(Object::Dictionary(d)) => d.clone(),
+        _ => Dictionary::new(),
+    };
+    let get = |k: &str| match d.get(k.as_bytes()) {
+        Ok(Object::String(b, _)) => text_of(b),
+        Ok(Object::Reference(r)) => match doc.get_object(*r) {
+            Ok(Object::String(b, _)) => text_of(b),
+            _ => String::new(),
+        },
+        _ => String::new(),
+    };
+    let xmp = doc.catalog().ok().is_some_and(|c| c.get(b"Metadata").is_ok());
+    serde_json::json!({
+        "ok": true,
+        "title": get("Title"), "author": get("Author"), "subject": get("Subject"), "keywords": get("Keywords"),
+        "creator": get("Creator"), "producer": get("Producer"),
+        "created": pdf_date(&get("CreationDate")), "modified": pdf_date(&get("ModDate")),
+        "xmp": xmp,
+    })
 }
 
 /// Sets the document information (title, author, subject, keywords); empty values are removed.
+/// With `all`, Creator and Producer too, the dates are removed, and so is the XMP copy.
 pub fn set_info_pdf(bytes: &[u8], info: &DocInfo) -> Result<Vec<u8>, String> {
     let mut doc = load(bytes, "The file")?;
     let mut d = match doc.trailer.get(b"Info") {
@@ -236,6 +297,18 @@ pub fn set_info_pdf(bytes: &[u8], info: &DocInfo) -> Result<Vec<u8>, String> {
         Ok(Object::Dictionary(d)) => d.clone(),
         _ => Dictionary::new(),
     };
+    if info.all {
+        for (k, v) in [("Creator", &info.creator), ("Producer", &info.producer)] {
+            let v = v.trim();
+            if v.is_empty() { d.remove(k.as_bytes()); } else { d.set(k, text_string(&v.chars().take(500).collect::<String>())); }
+        }
+        d.remove(b"CreationDate");
+        d.remove(b"ModDate");
+        let root = doc.trailer.get(b"Root").and_then(|r| r.as_reference()).map_err(|_| "The PDF has no catalog.".to_string())?;
+        if let Ok(cat) = doc.get_dictionary_mut(root) {
+            cat.remove(b"Metadata");
+        }
+    }
     for (k, v) in [("Title", &info.title), ("Author", &info.author), ("Subject", &info.subject), ("Keywords", &info.keywords)] {
         let v = v.trim();
         if v.is_empty() {
@@ -246,6 +319,9 @@ pub fn set_info_pdf(bytes: &[u8], info: &DocInfo) -> Result<Vec<u8>, String> {
     }
     let id = doc.add_object(d);
     doc.trailer.set("Info", id);
+    // Drop what nothing points to any more (the old information dictionary, the XMP stream), so
+    // replaced or removed values are gone from the file, not only unlinked.
+    doc.prune_objects();
     save(&mut doc)
 }
 
@@ -260,6 +336,11 @@ pub fn annotate(bytes: &[u8], items_json: &str) -> Result<Vec<u8>, JsError> {
 #[wasm_bindgen]
 pub fn blank_pdf(width: f64, height: f64, count: u32) -> Result<Vec<u8>, JsError> {
     blank_pdf_bytes(width, height, count).map_err(js)
+}
+
+#[wasm_bindgen]
+pub fn doc_info(bytes: &[u8]) -> String {
+    doc_info_json(bytes).to_string()
 }
 
 #[wasm_bindgen]
@@ -375,4 +456,32 @@ mod tests {
         assert!(c.contains(" l h f"), "arrow head");
         assert!(edit_pdf(&pdf, &[EditItem { page: 1, kind: "line".into(), points: vec![[0.1, 0.1]], ..Default::default() }]).is_err());
     }
+
+    #[test]
+    fn info_is_read_edited_and_cleared() {
+        let pdf = blank_pdf_bytes(612.0, 792.0, 1).unwrap();
+        let set = set_info_pdf(&pdf, &DocInfo { title: "Report Zoë".into(), author: "Sam Example".into(), creator: "Writer".into(), ..Default::default() }).unwrap();
+        let r = doc_info_json(&set);
+        assert_eq!(r["title"], "Report Zoë");
+        assert_eq!(r["author"], "Sam Example");
+        assert_eq!(r["creator"], "", "creator only changes with all");
+        // Add an XMP stream and dates, then clear everything.
+        let mut doc = Document::load_mem(&set).unwrap();
+        let xmp = doc.add_object(lopdf::Stream::new(Dictionary::new(), b"<x:xmpmeta>Sam Example</x:xmpmeta>".to_vec()));
+        let root = doc.trailer.get(b"Root").unwrap().as_reference().unwrap();
+        doc.get_dictionary_mut(root).unwrap().set("Metadata", xmp);
+        let info = doc.trailer.get(b"Info").unwrap().as_reference().unwrap();
+        doc.get_dictionary_mut(info).unwrap().set("CreationDate", Object::String(b"D:20261226101500Z".to_vec(), StringFormat::Literal));
+        let mut out = vec![];
+        doc.save_to(&mut out).unwrap();
+        let r = doc_info_json(&out);
+        assert_eq!(r["xmp"], true);
+        assert_eq!(r["created"], "2026-12-26 10:15");
+        let cleared = set_info_pdf(&out, &DocInfo { all: true, ..Default::default() }).unwrap();
+        let r = doc_info_json(&cleared);
+        assert_eq!((r["title"].as_str(), r["author"].as_str(), r["created"].as_str(), r["xmp"].as_bool()), (Some(""), Some(""), Some(""), Some(false)), "{r}");
+        // The old values are gone from the file itself, not just unlinked.
+        assert!(!cleared.windows(11).any(|w| w == b"Sam Example"), "the author's name is still in the bytes");
+    }
+
 }

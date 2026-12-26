@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Are the print and copy settings enforced?', 'Standard PDF readers respect them, but they are rules for well-behaved software rather than encryption; anyone with the opening password can find tools that ignore them. The opening password is what actually protects the content.'],
     ['Is my file or password uploaded?', 'No. Both stay in this tab.'],
   ],
-  related: ['unlock-pdf', 'watermark-pdf', 'compress-pdf'],
+  related: ['pdf-metadata', 'unlock-pdf', 'watermark-pdf', 'compress-pdf'],
 };
 
 // The Guide sections shown below the tool.

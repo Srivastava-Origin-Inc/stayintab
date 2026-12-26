@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Why does it say XFA form, or show “Please wait…”?', 'XFA is an Adobe-only form format. In a dynamic XFA form the real pages are built by Adobe Reader when the file opens, so browsers and other apps, this one included, only see a “Please wait…” page. Fill it in the free Adobe Acrobat Reader on a computer. Canadian immigration (IRCC) forms such as IMM 5710 are like this, and also need Reader to validate the answers and create their barcode page.'],
     ['Is my form uploaded?', 'No. It is filled in this tab, which has no network access.'],
   ],
-  related: ['edit-pdf', 'sign-pdf', 'merge-pdf', 'create-fillable-pdf', 'unlock-pdf'],
+  related: ['flatten-pdf', 'edit-pdf', 'sign-pdf', 'merge-pdf', 'create-fillable-pdf', 'unlock-pdf'],
 };
 
 // The Guide sections shown below the tool.

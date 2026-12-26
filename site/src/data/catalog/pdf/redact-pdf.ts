@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['What about the title, author and hidden data?', 'With the option ticked, document properties such as title and author are removed. Comments and form fields on redacted pages are removed with the page content. Bookmark titles are kept, so check them if they contain names.'],
     ['Is my document uploaded?', 'No. Redaction happens in this tab, which has no network access.'],
   ],
-  related: ['edit-pdf', 'delete-pdf-pages', 'protect-pdf'],
+  related: ['pdf-metadata', 'edit-pdf', 'delete-pdf-pages', 'protect-pdf'],
 };
 
 // The Guide sections shown below the tool.

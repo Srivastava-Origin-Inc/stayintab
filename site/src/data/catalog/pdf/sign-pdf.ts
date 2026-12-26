@@ -20,7 +20,7 @@ export const tool: Tool = {
     ['Can I sign on a phone?', 'Yes. Choose Draw and sign with your finger, then drag the signature into place on the page.'],
     ['Can the signature be removed later?', 'It is added on top of the page like any picture, so PDF editors can move or remove it, as with most electronic signatures. For tamper evidence you need a certificate-based digital signature.'],
   ],
-  related: ['invoice-generator', 'organize-pdf', 'merge-pdf', 'compress-pdf', 'transparent-signature', 'create-fillable-pdf', 'pdf-workspace', 'fill-pdf-form'],
+  related: ['flatten-pdf', 'invoice-generator', 'organize-pdf', 'merge-pdf', 'compress-pdf', 'transparent-signature', 'create-fillable-pdf', 'pdf-workspace', 'fill-pdf-form'],
 };
 
 // The Guide sections shown below the tool.

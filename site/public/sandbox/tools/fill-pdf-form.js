@@ -8,7 +8,7 @@ SIT.mount((app, api) => {
   const pageLabel = h('span', { class: 'mono' });
   const prev = h('button', { type: 'button', 'aria-label': 'Previous page', onclick: () => { if (pageNo > 1) { pageNo--; drawPage(); } } }, '←');
   const next = h('button', { type: 'button', 'aria-label': 'Next page', onclick: () => { if (doc && pageNo < doc.pages) { pageNo++; drawPage(); } } }, '→');
-  const flatten = h('input', { type: 'checkbox', id: 'flatten' });
+  const flatten = h('input', { type: 'checkbox', id: 'flatten', checked: !!(SIT.preset && SIT.preset.flatten) });
   const status = h('div');
   // Everything for filling in; hidden when the file has no form this tool can fill.
   const fillParts = h('div');
