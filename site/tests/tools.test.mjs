@@ -767,7 +767,12 @@ try {
 
   // ---------- Audio and video ----------
   await page.goto(`${BASE}/video-to-gif/`);
-  await frame.getByText(/× 270 px/).waitFor({ timeout: 20000 });
+  await frame.getByText(/× 270 px|Open a video to start/).waitFor({ timeout: 20000 });
+  // WebKit without a video encoder (Linux CI) cannot record the sample clip; Safari on a Mac can.
+  const noSample = /Open a video to start/.test(await frame.locator('#app').innerText());
+  if (noSample && ENGINE !== 'webkit') check('Video to GIF: the sample clip is recorded', false);
+  if (noSample) console.log(`SKIP [${ENGINE}] Video to GIF: this browser build cannot record the sample clip, so the GIF checks are skipped`);
+  else {
   await frame.getByRole('button', { name: 'Make GIF' }).click();
   await frame.getByText('GIF made').waitFor({ timeout: 60000 });
   await frame.locator('#end').fill('0');
@@ -779,6 +784,7 @@ try {
   const gifBytes = await readFile(await gifDl.path());
   const gifFrames = gifBytes.toString('latin1').split('\x21\xf9\x04').length - 1; // graphic control blocks, one per frame
   check('Video to GIF: the sample clip becomes a looping GIF of 30 frames, 480 px wide', gifBytes.toString('latin1', 0, 6) === 'GIF89a' && gifBytes.readUInt16LE(6) === 480 && gifFrames === 30 && gifBytes.includes('NETSCAPE2.0'), `${gifBytes.toString('latin1', 0, 6)} ${gifBytes.readUInt16LE(6)} ${gifFrames}`);
+  }
 
   await page.goto(`${BASE}/mp3-cutter/`);
   await frame.getByText('Keeping 0:04.0 of 0:04.0').waitFor();

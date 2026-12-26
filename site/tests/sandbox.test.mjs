@@ -41,7 +41,9 @@ const tools = {
   'mt103-viewer': 'MT103 reads cleanly',
   'invoice-generator': 'Total due (CAD)',
   'mp3-cutter': 'Keeping 0:04.0 of 0:04.0',
-  'video-to-gif': ' × 270 px',
+  // The sample clip is recorded from a canvas; WebKit builds without a video encoder (Linux CI)
+  // cannot record, and the tool then asks for a video instead. Either way it must load cleanly.
+  'video-to-gif': ENGINE === 'webkit' ? /× 270 px|Open a video to start/ : ' × 270 px',
   'passport-photo': 'Top of the head (not the hair above it) on the upper line',
   'mt103-to-pacs008': 'things to review before sending',
   'cpa-005-file-viewer': 'Every total matches',
