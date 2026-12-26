@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Is it safe to make a signature image online?', 'Here, yes: the photo is processed in your browser and nothing is uploaded or stored. Keep the PNG somewhere private, as you would your signature.'],
     ['Can I sign a PDF with it?', 'Yes. Use Sign PDF: its Upload option does the same background removal and lets you place the signature on the page.'],
   ],
-  related: ['sign-pdf', 'remove-background', 'resize-image', 'compress-image-to-20kb', 'remove-white-background'],
+  related: ['passport-photo', 'sign-pdf', 'remove-background', 'resize-image', 'compress-image-to-20kb', 'remove-white-background'],
 };
 
 // The Guide sections shown below the tool.

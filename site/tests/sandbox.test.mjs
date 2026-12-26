@@ -39,6 +39,7 @@ const tools = {
   'ach-file-viewer': 'Every count and total matches',
   'mt940-to-csv': 'every balance adds up',
   'mt103-viewer': 'MT103 reads cleanly',
+  'passport-photo': 'Top of the head (not the hair above it) on the upper line',
   'mt103-to-pacs008': 'things to review before sending',
   'cpa-005-file-viewer': 'Every total matches',
   'pain-001-validator': 'No problems found',
@@ -180,7 +181,7 @@ const tools = {
 };
 
 // Tools whose frame runs an engine in a background worker (worker: true in the tool's src/data/catalog file).
-const workerTools = new Set(['remove-background', 'image-to-text', 'blur-image', 'pixelate-image', 'blur-face', 'pdf-workspace', 'ocr-pdf', 'create-fillable-pdf']); // the PDF ones read scans (OCR)
+const workerTools = new Set(['remove-background', 'image-to-text', 'blur-image', 'pixelate-image', 'blur-face', 'passport-photo', 'us-passport-photo', 'canada-passport-photo', 'uk-passport-photo', 'schengen-visa-photo', 'passport-size-photo', 'pdf-workspace', 'ocr-pdf', 'create-fillable-pdf']); // the PDF ones read scans (OCR)
 
 // Run inside a tool frame: start a blob: worker that tries to send data out three ways.
 const probeWorker = async () => {

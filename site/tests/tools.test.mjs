@@ -740,6 +740,30 @@ try {
   const zipBytes = await readFile(await zipDl.path());
   check('Compress PDF: Download all as ZIP holds both compressed PDFs', zipDl.suggestedFilename() === 'compressed-pdfs.zip' && zipBytes.includes('first-compressed.pdf') && zipBytes.includes('second-compressed.pdf'), zipDl.suggestedFilename());
 
+  // ---------- Passport photo ----------
+  // Size and print resolution from a JPEG's own headers: JFIF density and the frame (SOF) size.
+  const jpegInfo = (b) => {
+    const r = { dpi: 0, w: 0, h: 0 };
+    for (let i = 2; i + 9 < b.length;) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1], len = (b[i + 2] << 8) | b[i + 3];
+      if (m === 0xe0 && b.toString('latin1', i + 4, i + 9) === 'JFIF\0' && b[i + 11] === 1) r.dpi = (b[i + 12] << 8) | b[i + 13];
+      if (m >= 0xc0 && m <= 0xc2) { r.h = (b[i + 5] << 8) | b[i + 6]; r.w = (b[i + 7] << 8) | b[i + 8]; break; }
+      i += 2 + len;
+    }
+    return r;
+  };
+  const grab = async (name) => { const [d] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name }).click()]); return { name: d.suggestedFilename(), info: jpegInfo(await readFile(await d.path())) }; };
+  await page.goto(`${BASE}/canada-passport-photo/`);
+  await frame.getByText('Top of the head (not the hair above it)').waitFor();
+  const ca = await grab('Download photo');
+  check('Passport photo: the Canadian photo is 50 × 70 mm at 300 dpi (591 × 827 pixels)', ca.info.w === 591 && ca.info.h === 827 && ca.info.dpi === 300, JSON.stringify(ca));
+  const caSheet = await grab('Download 4 × 6 in print sheet');
+  check('Passport photo: the print sheet is 4 × 6 in at 300 dpi, with four Canadian photos', caSheet.info.w === 1200 && caSheet.info.h === 1800 && caSheet.info.dpi === 300 && /4 copies per sheet/.test(await frame.locator('#app').innerText()), JSON.stringify(caSheet));
+  await frame.locator('#country').selectOption('us');
+  const us = await grab('Download photo');
+  check('Passport photo: the US photo is 600 × 600 pixels, six to a 4 × 6 sheet', us.info.w === 600 && us.info.h === 600 && /6 copies per sheet/.test(await frame.locator('#app').innerText()), JSON.stringify(us));
+
   // ---------- Continue in another tool ("Open in") ----------
   await page.goto(`${BASE}/images-to-pdf/`);
   await frame.getByRole('button', { name: /Make PDF/ }).waitFor();

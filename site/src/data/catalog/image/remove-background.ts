@@ -22,7 +22,7 @@ export const tool: Tool = {
     ['Is my image uploaded?', 'No. It is processed in this tab, in a frame blocked from the network.'],
     ['Which format keeps the transparency?', 'PNG. JPG has no transparency, so choosing White or a colour saves a JPG with that background instead.'],
   ],
-  related: ['sign-pdf', 'compress-image', 'resize-image'],
+  related: ['passport-photo', 'sign-pdf', 'compress-image', 'resize-image'],
 };
 
 // The Guide sections shown below the tool.

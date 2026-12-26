@@ -54,6 +54,12 @@ import * as t_rgb_to_hex from './developer/rgb-to-hex.ts';
 import * as t_contrast_checker from './developer/contrast-checker.ts';
 import * as t_image_color_picker from './image/image-color-picker.ts';
 import * as t_remove_background from './image/remove-background.ts';
+import * as t_passport_photo from './image/passport-photo.ts';
+import * as t_us_passport_photo from './image/us-passport-photo.ts';
+import * as t_canada_passport_photo from './image/canada-passport-photo.ts';
+import * as t_uk_passport_photo from './image/uk-passport-photo.ts';
+import * as t_schengen_visa_photo from './image/schengen-visa-photo.ts';
+import * as t_passport_size_photo from './image/passport-size-photo.ts';
 import * as t_transparent_signature from './image/transparent-signature.ts';
 import * as t_remove_white_background from './image/remove-white-background.ts';
 import * as t_add_page_numbers from './pdf/add-page-numbers.ts';
@@ -213,6 +219,12 @@ export const entries = [
   t_contrast_checker,
   t_image_color_picker,
   t_remove_background,
+  t_passport_photo,
+  t_us_passport_photo,
+  t_canada_passport_photo,
+  t_uk_passport_photo,
+  t_schengen_visa_photo,
+  t_passport_size_photo,
   t_transparent_signature,
   t_remove_white_background,
   t_add_page_numbers,

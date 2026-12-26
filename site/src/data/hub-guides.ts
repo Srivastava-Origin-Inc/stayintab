@@ -63,6 +63,7 @@ export const hubGuides: Record<Hub, HubGuide> = {
   image: {
     choose: [
       { need: 'Make photos smaller to send or upload', slug: 'compress-image', why: 'shows each file before and after, with the saving.' },
+      { need: 'Make a passport or visa photo', slug: 'passport-photo', why: 'sizes your head to the rules, whitens the background and lays out a print sheet.' },
       { need: 'Meet an exact size in pixels', slug: 'resize-image', why: 'resizes and crops, with presets for social sites and passport photos.' },
       { need: 'Open a WebP or AVIF somewhere that refuses it', slug: 'convert-image', why: 'converts many files at once to JPG, PNG, WebP or ICO.' },
       { need: 'Cut out a person or product', slug: 'remove-background', why: 'finds the subject and saves a transparent PNG.' },

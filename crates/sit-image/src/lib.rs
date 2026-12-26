@@ -38,6 +38,9 @@ pub struct Ops {
     pub progressive: bool,
     /// ICO: the sizes to include.
     pub ico_sizes: Vec<u32>,
+    /// JPEG: dots per inch recorded in the file, so it prints at its real size (passport photos).
+    /// 0 records none.
+    pub dpi: u16,
 }
 
 impl Default for Ops {
@@ -55,6 +58,7 @@ impl Default for Ops {
             background: "#ffffff".into(),
             progressive: true,
             ico_sizes: vec![16, 32, 48, 256],
+            dpi: 0,
         }
     }
 }
@@ -431,9 +435,26 @@ pub fn transform(img: Rgba, ops: &Ops) -> Result<Rgba, String> {
     resize(&img, w, h)
 }
 
+/// Record a print resolution in a JPEG's JFIF header (APP0), adding the header if it has none.
+pub fn set_jpeg_dpi(mut b: Vec<u8>, dpi: u16) -> Vec<u8> {
+    if dpi == 0 || b.len() < 4 || b[0] != 0xFF || b[1] != 0xD8 {
+        return b;
+    }
+    let d = dpi.to_be_bytes();
+    if b.len() >= 18 && b[2] == 0xFF && b[3] == 0xE0 && &b[6..11] == b"JFIF\0" {
+        b[13] = 1; // dots per inch
+        b[14..16].copy_from_slice(&d);
+        b[16..18].copy_from_slice(&d);
+        return b;
+    }
+    let app0 = [0xFF, 0xE0, 0x00, 0x10, b'J', b'F', b'I', b'F', 0x00, 0x01, 0x01, 0x01, d[0], d[1], d[0], d[1], 0x00, 0x00];
+    b.splice(2..2, app0);
+    b
+}
+
 pub fn encode(img: &Rgba, ops: &Ops) -> Result<Vec<u8>, String> {
     match ops.format.as_str() {
-        "jpeg" | "jpg" => encode_jpeg(img, ops.quality, ops.progressive, hex(&ops.background)),
+        "jpeg" | "jpg" => encode_jpeg(img, ops.quality, ops.progressive, hex(&ops.background)).map(|b| set_jpeg_dpi(b, ops.dpi)),
         "png" => encode_png(img, ops.colors),
         "webp" => encode_webp_lossless(img),
         "ico" => encode_ico(img, &ops.ico_sizes),
@@ -1489,4 +1510,21 @@ mod tests {
         assert!(remove_background(&img, &BgOpts { mode: "magic".into(), ..BgOpts::default() }).is_err());
         assert_eq!(edge_color(&img), [238, 238, 236]);
     }
+
+    #[test]
+    fn jpeg_records_dpi() {
+        let img = Rgba::new(8, 8, vec![200; 8 * 8 * 4]).unwrap();
+        let ops = Ops { dpi: 300, ..Default::default() };
+        let b = encode(&img, &ops).unwrap();
+        let at = (0..b.len() - 5).find(|&i| &b[i..i + 5] == b"JFIF\0").expect("JFIF header");
+        assert_eq!(b[at + 7], 1);
+        assert_eq!(u16::from_be_bytes([b[at + 8], b[at + 9]]), 300);
+        assert_eq!(u16::from_be_bytes([b[at + 10], b[at + 11]]), 300);
+        // No header: one is added after the start marker.
+        let bare = vec![0xFF, 0xD8, 0xFF, 0xDB, 0, 2, 0xFF, 0xD9];
+        let fixed = set_jpeg_dpi(bare, 300);
+        assert_eq!(&fixed[6..11], b"JFIF\0");
+        assert_eq!(u16::from_be_bytes([fixed[14], fixed[15]]), 300);
+    }
+
 }
