@@ -759,6 +759,19 @@ try {
   await frame.locator('#ci').fill('DE98ZZZ09999999998');
   check('SEPA creditor identifier: a mistyped character is caught', /should be \d\d, not 98/.test(await text()), await text());
 
+  // ---------- Payments: ACH file viewer ----------
+  await page.goto(`${BASE}/ach-file-viewer/`);
+  await frame.locator('#in').waitFor();
+  await frame.getByText('Every count and total matches').waitFor();
+  check('ACH file viewer: the sample passes and names its entries', /2 batches, 5 entries, credits 4250\.85, debits 425\.50/.test(await text()) && /checking credit \(deposit\)/.test(await text()) && /INVOICE 2026-118/.test(await text()), await text());
+  const ach = await frame.locator('#in').inputValue();
+  await frame.locator('#in').fill(ach.replace('0000185025', '0000185026'));
+  await frame.getByRole('button', { name: 'Check', exact: true }).click();
+  check('ACH file viewer: an edited amount fails the batch and file credit totals', /✗ Total credits — control says 4250\.85, entries add up to 4250\.86/.test(await text()), await text());
+  await frame.locator('#in').fill(ach.split('\n').map((l) => l.trimEnd()).join('\n'));
+  await frame.getByRole('button', { name: 'Check', exact: true }).click();
+  check('ACH file viewer: records with their trailing spaces cut off are reported by line', /Line 1: the record has 81 characters; ACH records have exactly 94/.test(await text()), await text());
+
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();
 } finally {

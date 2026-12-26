@@ -143,6 +143,7 @@ export const hubGuides: Record<Hub, HubGuide> = {
       { need: 'Put a payment reference on an invoice', slug: 'rf-creditor-reference', why: 'makes an RF reference from your invoice number, or checks one.' },
       { need: 'Check who is collecting a SEPA direct debit', slug: 'sepa-creditor-identifier', why: 'tests the creditor identifier’s country and check digits.' },
       { need: 'Check a card, SIN or IMEI for typing mistakes', slug: 'luhn-check', why: 'tests the last digit and works out the right one.' },
+      { need: 'Check a US payroll or vendor payment file before sending it', slug: 'ach-file-viewer', why: 'reads a NACHA ACH file and recomputes every count, total and entry hash.' },
       { need: 'Read a pacs.008, pacs.009 or camt.053 message', slug: 'iso20022-viewer', why: 'shows it as tables and checks totals and balances.' },
       { need: 'Structure a Canadian address', slug: 'ca-address-iso20022', why: 'splits it into ISO 20022 fields with the XML ready to paste.' },
     ],

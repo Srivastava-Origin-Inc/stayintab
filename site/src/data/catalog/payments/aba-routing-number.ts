@@ -24,7 +24,7 @@ export const tool: Tool = {
     ['Why does my bank have more than one routing number?', 'Banks often have one per state or per bank they merged with, and many use a different number for wire transfers than for direct deposits and other ACH payments. Use the one your bank gives for the kind of payment.'],
     ['Will it check a Canadian routing number?', 'No: Canadian routing numbers are built differently and have no check digit. Use the Canadian routing number checker.'],
   ],
-  related: ['canadian-routing-number', 'luhn-check', 'iban-validator'],
+  related: ['canadian-routing-number', 'ach-file-viewer', 'luhn-check', 'iban-validator'],
 };
 
 // The Guide sections shown below the tool.

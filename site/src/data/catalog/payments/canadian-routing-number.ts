@@ -24,7 +24,7 @@ export const tool: Tool = {
     ['What do I give for an international wire to Canada?', 'Usually the bank’s SWIFT code (BIC), your account number, and the routing number, often written as //CC followed by the nine-digit electronic form, such as //CC000312345. Ask your bank for its exact wire instructions.'],
     ['Can it tell me if the branch exists?', 'No. Canadian routing numbers have no check digit, and the tool has no branch directory, so it checks the format only. Your bank can confirm a transit number.'],
   ],
-  related: ['aba-routing-number', 'bic-validator', 'ca-address-iso20022'],
+  related: ['aba-routing-number', 'bic-validator', 'ca-address-iso20022', 'ach-file-viewer'],
 };
 
 // The Guide sections shown below the tool.
