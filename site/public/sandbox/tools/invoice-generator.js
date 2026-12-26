@@ -29,10 +29,11 @@ SIT.mount((app, api) => {
   const fromTax = field('fromtax', 'Your tax or business number', '');
   const to = field('to', 'Bill to: name and address', '', 4);
   const number = field('number', 'Invoice number', '');
-  const date = h('input', { type: 'date', id: 'date', 'aria-label': 'Invoice date' });
-  const due = h('input', { type: 'date', id: 'due', 'aria-label': 'Due date' });
+  const date = h('input', { type: 'date', id: 'date', 'aria-label': 'Invoice date', style: 'width:100%;min-width:0' });
+  const due = h('input', { type: 'date', id: 'due', 'aria-label': 'Due date', style: 'width:100%;min-width:0' });
   const currency = h('select', { id: 'currency', 'aria-label': 'Currency' }, CURRENCIES.map((c) => h('option', { value: c }, c)));
   const taxLabel = field('taxlabel', 'Tax name (such as HST, GST, VAT or Sales tax)', '');
+  taxLabel.style.width = '110px';
   const taxRate = h('input', { type: 'number', id: 'taxrate', min: '0', max: '100', step: '0.001', 'aria-label': 'Tax rate in percent', style: 'width:90px' });
   const discount = h('input', { type: 'number', id: 'discount', min: '0', step: '0.01', 'aria-label': 'Discount amount', style: 'width:110px' });
   const notes = field('notes', 'Notes and payment details', '', 3);
@@ -222,7 +223,7 @@ SIT.mount((app, api) => {
   app.append(
     h('p', { class: 'sample' }, SIT.sampleHint('A made-up sample invoice is filled in. Replace it with your own details.')),
     two(lab('From (your business)', from), lab('Bill to', to)),
-    two(lab('Your tax or business number (optional)', fromTax), h('div', { style: 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px' }, lab('Invoice no.', number), lab('Date', date), lab('Due', due))),
+    two(lab('Your tax or business number (optional)', fromTax), h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px' }, lab('Invoice no.', number), lab('Date', date), lab('Due', due))),
     h('div', { class: 'scroll' }, h('table', { style: 'width:100%' },
       h('thead', {}, h('tr', {}, ['Description', 'Qty', 'Unit price', 'Amount', ''].map((x, i) => h('th', { style: i && i < 4 ? 'text-align:right' : '' }, x)))), itemsBody)),
     h('div', { class: 'bar' }, h('button', { type: 'button', onclick: () => { addRow(); update(); itemsBody.lastElementChild.querySelector('input').focus(); } }, '+ Add line')),
