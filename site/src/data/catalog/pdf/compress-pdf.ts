@@ -14,10 +14,10 @@ export const tool: Tool = {
   frameHeight: 640, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Make a PDF small enough to email, upload to a portal with a size limit, or store. Most of a large PDF’s size is usually its pictures: scanned pages, photos, screenshots. This tool recompresses those pictures as JPEG and scales down very large ones, while leaving the text, fonts and vector drawings exactly as they were, so text stays sharp and selectable. Pick Smallest file, Balanced or Best quality and see the size before and after; each picture is replaced only when the new version is clearly smaller. The PDF is compressed inside your browser and never uploaded, which matters for the documents people most often need to shrink: tax returns, bank statements, signed contracts and ID scans.',
   steps: [
-    'Click Open a PDF. A sample with large photos is loaded so you can try it first.',
+    'Click Open PDFs and choose one PDF, or several to compress them all at once. A sample with large photos is loaded so you can try it first.',
     'Choose a level: Smallest file, Balanced or Best quality.',
     'Check the size after compression, and compare the original and compressed pages side by side, zoomed in.',
-    'Click Download compressed PDF.',
+    'Click Download compressed PDF, or, for several, download each one or all of them as a ZIP.',
   ],
   table: {
     caption: 'Which level to choose',
@@ -29,6 +29,7 @@ export const tool: Tool = {
     ],
   },
   faq: [
+    ['Can I compress several PDFs at once?', 'Yes. Choose or drop several PDFs together: each is compressed with the same level or target size, listed with its size before and after, and you can download them one by one or all together as a ZIP.'],
     ['Is my PDF uploaded?', 'No. It is read, compressed and written by WebAssembly inside this tab, which is blocked from making network requests.'],
     ['Why did my PDF hardly shrink?', 'Text, fonts and vector drawings are already compact, so a PDF made mostly of text has little to gain. The biggest savings come from scanned documents and PDFs with photos.'],
     ['Will the text still be selectable?', 'Yes. Only pictures are recompressed. Text, links and form layout are kept as they were.'],

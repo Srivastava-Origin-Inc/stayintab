@@ -2,6 +2,10 @@ SIT.mount((app, api) => {
   const { h, msg } = SIT;
   let doc = null; // {name, bytes, sample}
   let out = null;
+  // Several PDFs at once: [{name, bytes, out, report, fits, error}], compressed with the same
+  // settings, listed with their sizes and saved one by one or together as a ZIP.
+  let batch = null;
+  let skipped = null; // the note naming files left out of the batch
   const LEVELS = [
     ['strong', 'Smallest file', { max_px: 1500, quality: 55 }, 'Pictures up to 1500 px, quality 55. Good for email and upload limits; photos look softer when zoomed.'],
     ['balanced', 'Balanced', { max_px: 2000, quality: 70 }, 'Pictures up to 2000 px, quality 70. Looks the same on screen and prints well for most documents.'],
@@ -22,7 +26,14 @@ SIT.mount((app, api) => {
   const head = h('div');
   const status = h('div');
   const result = h('div');
-  const dl = h('button', { type: 'button', class: 'primary', disabled: true, onclick: () => { if (out) SIT.save(out, outName(), 'application/pdf'); } }, 'Download compressed PDF');
+  const dl = h('button', { type: 'button', class: 'primary', disabled: true, onclick: () => {
+    if (batch) {
+      const done = batch.filter((b) => b.out);
+      const names = done.map((b) => SIT.fileName(b.name.replace(/\.pdf$/i, ''), 'document') + '-compressed.pdf');
+      const p = SIT.pack(done.map((b, i) => ({ name: names[i], bytes: b.out })));
+      try { SIT.save(api.zip_files(p.blob, p.lens, p.names), zipName, 'application/zip'); } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
+    } else if (out) SIT.save(out, outName(), 'application/pdf');
+  } }, 'Download compressed PDF');
   const outName = () => SIT.fileName(doc.name.replace(/\.pdf$/i, ''), 'document') + '-compressed.pdf';
 
   const sync = () => {
@@ -35,13 +46,14 @@ SIT.mount((app, api) => {
   const fmtKb = (kb) => (kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`);
 
   // Returns [bytes, report, step] for the best ladder step under `limit`, or the smallest step.
-  const fitTarget = async (limit, mine) => {
+  const fitTarget = async (limit, mine, bytes = doc.bytes, label = '') => {
     const tried = {};
     const at = async (i) => {
       if (!tried[i]) {
-        result.replaceChildren(msg('note', `Trying setting ${i + 1} of ${LADDER.length}… large PDFs take a few seconds each.`));
+        if (!batch) result.replaceChildren(msg('note', `Trying setting ${i + 1} of ${LADDER.length}… large PDFs take a few seconds each.`));
+        else status.replaceChildren(msg('note', `${label}: trying setting ${i + 1} of ${LADDER.length}…`));
         await SIT.tick(); await SIT.tick();
-        const b = api.compress(doc.bytes, JSON.stringify(LADDER[i]));
+        const b = api.compress(bytes, JSON.stringify(LADDER[i]));
         tried[i] = [b, SIT.parse(api.compress_report()), i];
       }
       return tried[i];
@@ -198,7 +210,57 @@ SIT.mount((app, api) => {
   };
 
   let runId = 0;
+  const zipName = 'compressed-pdfs.zip';
+  const runBatch = async (mine) => {
+    out = null; dl.disabled = true;
+    viewer?.destroy(); viewer = null; compare.replaceChildren();
+    const rows = batch.map((b) => {
+      const after = h('td', { class: 'num' }, '…'), pct = h('td', { class: 'num' }), act = h('td');
+      return { b, tr: h('tr', {}, h('td', {}, b.name), h('td', { class: 'num' }, SIT.size(b.bytes.length)), after, pct, act), after, pct, act };
+    });
+    const summary = h('div');
+    result.replaceChildren(summary, h('div', { class: 'scroll' }, h('table', {},
+      h('thead', {}, h('tr', {}, ['File', 'Before', 'After', 'Smaller', ''].map((t) => h('th', {}, t)))),
+      h('tbody', {}, rows.map((r) => r.tr)))));
+    for (const [i, r] of rows.entries()) {
+      status.replaceChildren(msg('note', `Compressing ${i + 1} of ${rows.length}: ${r.b.name}…`));
+      await SIT.tick(); await SIT.tick();
+      if (mine !== runId) return;
+      try {
+        if (limitKb() > 0) {
+          const f = await fitTarget(limitKb() * 1000, mine, r.b.bytes, r.b.name);
+          if (!f) return;
+          [r.b.out, r.b.report, r.b.fits] = [f[0], f[1], f.fits];
+        } else {
+          r.b.out = api.compress(r.b.bytes, JSON.stringify(LEVELS.find((l) => l[0] === level)[2]));
+          r.b.report = SIT.parse(api.compress_report());
+          r.b.fits = true;
+        }
+        if (mine !== runId) return;
+        const p = Math.round((1 - r.b.out.length / r.b.bytes.length) * 100);
+        r.after.textContent = SIT.size(r.b.out.length) + (r.b.fits ? '' : ' (over the target)');
+        r.pct.textContent = p > 0 ? `−${p}%` : '0%';
+        const name = SIT.fileName(r.b.name.replace(/\.pdf$/i, ''), 'document') + '-compressed.pdf';
+        r.act.replaceChildren(h('button', { type: 'button', onclick: () => SIT.save(r.b.out, name, 'application/pdf') }, 'Download'));
+      } catch (e) {
+        r.b.error = SIT.err(e);
+        r.after.textContent = '—';
+        r.act.replaceChildren(h('span', { class: 'fail' }, r.b.error));
+      }
+    }
+    status.replaceChildren(...(skipped ? [skipped] : []));
+    const done = batch.filter((b) => b.out);
+    const before = done.reduce((n, b) => n + b.bytes.length, 0), after = done.reduce((n, b) => n + b.out.length, 0);
+    const over = done.filter((b) => !b.fits).length;
+    summary.replaceChildren(h('div', { class: 'stats' },
+      h('div', {}, h('b', {}, SIT.size(before)), h('span', {}, `before, ${done.length} PDFs`)),
+      h('div', {}, h('b', {}, SIT.size(after)), h('span', {}, 'after')),
+      h('div', {}, h('b', { style: after < before ? 'color:var(--ok)' : '' }, before ? `−${Math.max(0, Math.round((1 - after / before) * 100))}%` : '0%'), h('span', {}, 'smaller'))),
+      over ? msg('bad', `${over} of them cannot get under ${fmtKb(limitKb())} by compressing pictures; their smallest version is listed.`) : '');
+    dl.disabled = done.length === 0;
+  };
   const run = async () => {
+    if (batch) { const mine = ++runId; return runBatch(mine); }
     if (!doc) return;
     const mine = ++runId;
     out = null; dl.disabled = true;
@@ -246,6 +308,8 @@ SIT.mount((app, api) => {
     try { info = SIT.parse(api.info(f.bytes)); } catch (e) { info = { ok: false, error: SIT.err(e) }; }
     if (!info.ok) { status.replaceChildren(msg('bad', info.error)); return; }
     status.replaceChildren();
+    batch = null;
+    dl.textContent = 'Download compressed PDF';
     doc = { name: f.name, bytes: f.bytes, sample };
     head.replaceChildren(h('dl', { class: 'kv' },
       h('dt', {}, 'File'), h('dd', {}, f.name, sample ? h('span', { class: 'tag', style: 'background:var(--ok-bg);color:var(--ok)' }, 'sample') : null),
@@ -254,8 +318,24 @@ SIT.mount((app, api) => {
     run();
   };
 
+  // One PDF: the full view with the side-by-side comparison. Several: a list, and a ZIP.
+  const openMany = (files) => {
+    if (files.length === 1) { load(files[0], false); return; }
+    const bad = [];
+    const ok = files.filter((f) => { try { if (SIT.parse(api.info(f.bytes)).ok) return true; } catch { /* listed below */ } bad.push(f.name); return false; });
+    skipped = bad.length ? msg('bad', `Not readable as PDFs, left out: ${bad.join(', ')}`) : null;
+    status.replaceChildren(...(skipped ? [skipped] : []));
+    if (ok.length === 1) { load(ok[0], false); return; }
+    if (!ok.length) return;
+    doc = null;
+    batch = ok.map((f) => ({ name: f.name, bytes: f.bytes }));
+    head.replaceChildren(h('dl', { class: 'kv' }, h('dt', {}, 'Files'), h('dd', {}, `${batch.length} PDFs, ${SIT.size(batch.reduce((n, b) => n + b.bytes.length, 0))} in all`)));
+    dl.textContent = 'Download all as ZIP';
+    run();
+  };
+
   app.append(
-    h('div', { class: 'bar' }, SIT.fileButton('Open a PDF', 'application/pdf,.pdf', (f) => load(f, false), true), h('span', { class: 'sample' }, SIT.sampleHint('A 2-page sample with large photos is loaded to try.'))),
+    h('div', { class: 'bar' }, SIT.filesButton('Open PDFs', 'application/pdf,.pdf', openMany), h('span', { class: 'sample' }, 'one, or several at once · ', SIT.sampleHint('A 2-page sample with large photos is loaded to try.'))),
     head,
     h('div', { class: 'bar' }, targetSel, targetRow),
     levelRow,

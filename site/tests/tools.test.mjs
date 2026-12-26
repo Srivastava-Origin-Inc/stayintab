@@ -727,6 +727,18 @@ try {
   await frame.getByRole('button', { name: 'Fit width' }).click();
   const wFit = await widthAt();
   check('Compress PDF: zoom changes the page size', Math.abs(w400 / w200 - 2) < 0.05 && Math.abs(w200 / wFit - 2) < 0.05, `${wFit} ${w200} ${w400}`);
+  // Several at once: a list with sizes, a ZIP of the results, and unreadable files named.
+  const letterBytes = await readFile(letter);
+  await frame.locator('input[type=file]').setInputFiles([
+    { name: 'first.pdf', mimeType: 'application/pdf', buffer: letterBytes },
+    { name: 'second.pdf', mimeType: 'application/pdf', buffer: letterBytes },
+    { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') }]);
+  await frame.getByText('before, 2 PDFs').waitFor({ timeout: 60000 });
+  const batchText = await frame.locator('#app').innerText();
+  check('Compress PDF: several PDFs are compressed together and listed, unreadable ones named', /first\.pdf/.test(batchText) && /second\.pdf/.test(batchText) && /left out: broken\.pdf/.test(batchText) && (await frame.getByRole('button', { name: 'Download', exact: true }).count()) === 2, batchText);
+  const [zipDl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Download all as ZIP' }).click()]);
+  const zipBytes = await readFile(await zipDl.path());
+  check('Compress PDF: Download all as ZIP holds both compressed PDFs', zipDl.suggestedFilename() === 'compressed-pdfs.zip' && zipBytes.includes('first-compressed.pdf') && zipBytes.includes('second-compressed.pdf'), zipDl.suggestedFilename());
 
   // ---------- Continue in another tool ("Open in") ----------
   await page.goto(`${BASE}/images-to-pdf/`);
@@ -740,7 +752,7 @@ try {
   const left = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('stayintab-work', 1); r.onsuccess = () => { const g = r.result.transaction('items').objectStore('items').get('handoff'); g.onsuccess = () => ok(g.result === undefined); }; r.onerror = () => ok(false); }));
   check('Open in: the handed-over file is deleted from browser storage once taken', left);
   await page.goto(`${BASE}/compress-pdf/`);
-  await frame.getByText('Open a PDF').first().waitFor();
+  await frame.getByText('sample-photos.pdf').first().waitFor();
   check('Open in: opening the tool again without a handover shows its usual sample', !/images\.pdf/.test(await frame.locator('#app').innerText()));
 
   // ---------- Payments: routing numbers and references ----------
