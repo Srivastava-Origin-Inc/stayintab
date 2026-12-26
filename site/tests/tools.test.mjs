@@ -789,6 +789,25 @@ try {
   await frame.getByRole('button', { name: 'View' }).click();
   check('MT103 viewer: BEN without 71F, and characters outside the SWIFT set, are reported', /BEN needs at least one 71F/.test(await text()) && /not allow: & É/.test(await text()), await text());
 
+  // ---------- Payments: ISO 20022 focused pages ----------
+  await page.goto(`${BASE}/pain-001-validator/`);
+  await frame.getByText('No problems found').waitFor();
+  check('pain.001 validator: the sample passes with 2 transactions in 1 payment', /2 transactions in 1 payment/.test(await text()), await text());
+  const pain = await frame.locator('#in').inputValue();
+  await frame.locator('#in').fill(pain.replace('NL93DEMO0123456789', 'NL93DEMO0123456798').replace('<CtrlSum>1500.75</CtrlSum><InitgPty>', '<CtrlSum>1500.70</CtrlSum><InitgPty>'));
+  await frame.getByRole('button', { name: 'View' }).click();
+  check('pain.001 validator: a mistyped IBAN and a wrong header control sum are caught', /IBAN NL93DEMO0123456798 fails/.test(await text()) && /✗ Header control sum equals sum of amounts/.test(await text()), await text());
+
+  await page.goto(`${BASE}/pain-002-viewer/`);
+  await frame.getByText('partly accepted').first().waitFor();
+  check('pain.002 viewer: the rejected transfer shows AC04 explained, and status counts match', /AC04: account is closed: Account closed in 2025/.test(await text()) && /✓ Count of RJCT transactions matches the summary/.test(await text()), await text());
+
+  await page.goto(`${BASE}/camt-053-to-csv/`);
+  await frame.getByText('Opening balance + booked entries = closing balance').waitFor();
+  check('camt.053 to CSV: starts on the statement sample with the CSV export ready', await frame.getByRole('button', { name: 'Export CSV' }).isVisible() && /Entries \(3: 2 credits, 1 debits\)/.test(await text()), await text());
+  await frame.getByRole('button', { name: 'camt.054 sample' }).click();
+  check('camt.053 to CSV: a camt.054 notification reads as entries without balances', /Notification N-2026-1228-07/.test(await text()) && !/Balances/.test(await text()) && !/cannot be reconciled/.test(await text()), await text());
+
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();
 } finally {

@@ -149,6 +149,9 @@ import * as t_rf_creditor_reference from './payments/rf-creditor-reference.ts';
 import * as t_sepa_creditor_identifier from './payments/sepa-creditor-identifier.ts';
 import * as t_luhn_check from './payments/luhn-check.ts';
 import * as t_iso20022_viewer from './payments/iso20022-viewer.ts';
+import * as t_pain_001_validator from './payments/pain-001-validator.ts';
+import * as t_camt_053_to_csv from './payments/camt-053-to-csv.ts';
+import * as t_pain_002_viewer from './payments/pain-002-viewer.ts';
 import * as t_ca_address_iso20022 from './payments/ca-address-iso20022.ts';
 import * as t_ach_file_viewer from './payments/ach-file-viewer.ts';
 import * as t_mt940_to_csv from './payments/mt940-to-csv.ts';
@@ -303,6 +306,9 @@ export const entries = [
   t_sepa_creditor_identifier,
   t_luhn_check,
   t_iso20022_viewer,
+  t_pain_001_validator,
+  t_camt_053_to_csv,
+  t_pain_002_viewer,
   t_ca_address_iso20022,
   t_ach_file_viewer,
   t_mt940_to_csv,

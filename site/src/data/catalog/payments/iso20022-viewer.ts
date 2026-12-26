@@ -7,23 +7,23 @@ export const tool: Tool = {
   glyph: 'pacs',
   hub: 'payments',
   name: 'ISO 20022 viewer',
-  h1: 'ISO 20022 message viewer: pacs.008, pacs.009, camt.053',
-  title: 'ISO 20022 Viewer: pacs.008, camt.053 (offline)',
-  description: 'Read pacs.008, pacs.009 and camt.053 messages as tables, with totals and balance checks. Runs offline in your browser.',
-  blurb: 'Read pacs.008 and camt.053 as tables, with checks.',
+  h1: 'ISO 20022 message viewer: pacs.008, pain.001, camt.053 and more',
+  title: 'ISO 20022 Viewer: pacs.008, pain.001, camt.053 (offline)',
+  description: 'Read pacs.008, pain.001, camt.053, pain.002 and other ISO 20022 messages as tables, with totals, IBAN and balance checks. Runs offline in your browser.',
+  blurb: 'Read pacs, pain and camt messages as tables.',
   frameHeight: 760,
-  intro: 'Paste an ISO 20022 payment or statement message to read it as tables instead of nested XML. For pacs.008 and pacs.009 credit transfers you get each transaction’s references, amount, parties and agents, and checks that the header count and total match. For camt.053 statements you get balances and entries, and a check that opening balance plus booked entries equals the closing balance. Any other message shows as a tree. Messages often contain customer names and accounts, so this tool runs entirely offline.',
+  intro: 'Paste an ISO 20022 payment or statement message to read it as tables instead of nested XML. For pacs.008 and pacs.009 credit transfers you get each transaction’s references, amount, parties and agents, and checks that the header count and total match. For pain.001 payment files it checks counts and control sums per payment block, IBAN check digits, BICs, dates and amounts. For camt.053 statements, camt.052 reports and camt.054 notifications you get balances and entries, and a check that opening balance plus booked entries equals the closing balance. pain.002 and pacs.002 status reports show each transaction’s status with its reason code explained. Any other message shows as a tree. Messages often contain customer names and accounts, so this tool runs entirely offline.',
   steps: [
-    'Paste a message (with or without a business application header) or open a file.',
+    'Paste a message (with or without a business application header) or open a file. Samples of the common messages are one click away.',
     'Read the summary, the checks and the transaction or entry table.',
     'Open the tree to see every element.',
   ],
   faq: [
-    ['Which versions are supported?', 'The viewer reads by element name, so it works across the common versions of pacs.008, pacs.009 and camt.053.'],
+    ['Which messages and versions are supported?', 'pacs.008, pacs.009, pacs.002, pain.001, pain.002, camt.052, camt.053 and camt.054 are summarised. The viewer reads by element name, so it works across their common versions. Anything else shows as a tree.'],
     ['Does it validate against the XSD?', 'Not yet. It checks that the XML is well formed and runs the arithmetic and reference checks shown.'],
     ['Is it safe for production messages?', 'The page cannot make network requests, so the message never leaves your browser. Follow your employer’s data rules all the same.'],
   ],
-  related: ['ca-address-iso20022', 'mt940-to-csv', 'mt103-viewer', 'ach-file-viewer', 'xml-formatter', 'iban-validator', 'bic-validator', 'rf-creditor-reference', 'sepa-creditor-identifier'],
+  related: ['pain-001-validator', 'camt-053-to-csv', 'pain-002-viewer', 'ca-address-iso20022', 'mt940-to-csv', 'mt103-viewer', 'ach-file-viewer', 'xml-formatter', 'iban-validator', 'bic-validator', 'rf-creditor-reference', 'sepa-creditor-identifier'],
 };
 
 // The Guide sections shown below the tool.
@@ -37,6 +37,9 @@ export const help: Section[] = [
   {
     h: 'The messages this viewer summarises',
     list: [
+      'pain.001: a customer’s payment file to its bank, in payment blocks per account and execution date. The pain.001 validator page starts with a sample.',
+      'pain.002 and pacs.002: status reports, saying which payments were accepted or rejected and why.',
+      'camt.052 and camt.054: intraday reports and debit or credit notifications, read like statements.',
       'pacs.008: a credit transfer between financial institutions on behalf of customers. Each transaction has a debtor, a creditor, their accounts and their banks (agents).',
       'pacs.009: a credit transfer between financial institutions for their own account, where the parties are banks rather than customers.',
       'camt.053: an end-of-day account statement from a bank to its customer, with balances and the entries booked to the account.',

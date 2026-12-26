@@ -158,6 +158,7 @@ fn account(n: Option<&Node>) -> Option<String> {
 fn agent(n: Option<&Node>) -> Option<String> {
     let n = n?;
     n.text_at("FinInstnId/BICFI")
+        .or_else(|| n.text_at("FinInstnId/BIC"))
         .or_else(|| n.text_at("FinInstnId/ClrSysMmbId/MmbId"))
         .or_else(|| n.text_at("FinInstnId/Nm"))
 }
@@ -278,11 +279,11 @@ fn signed(n: &Node, path_amt: &str) -> Option<i128> {
     }
 }
 
-fn statement(body: &Node) -> Value {
+fn statement(body: &Node, container: &str, kind: &str) -> Value {
     let gh = body.child("GrpHdr");
     let mut warnings: Vec<String> = Vec::new();
     let stmts: Vec<Value> = body
-        .all("Stmt")
+        .all(container)
         .map(|s| {
             let bals: Vec<Value> = s
                 .all("Bal")
@@ -337,6 +338,8 @@ fn statement(body: &Node) -> Value {
                         }));
                     }
                 }
+                // Notifications (camt.054) carry no balances, and intraday reports (camt.052) often lack them.
+                (None, _, _) | (_, None, _) if container != "Stmt" => {}
                 (None, _, _) | (_, None, _) => warnings.push("statement lacks an opening (OPBD/PRCD) or closing (CLBD) booked balance, so it cannot be reconciled".into()),
                 _ => warnings.push("an entry amount is missing or invalid, so the balance check was skipped".into()),
             }
@@ -363,10 +366,346 @@ fn statement(body: &Node) -> Value {
         .collect();
     json!({
         "ok": true,
-        "kind": "camt.053",
+        "kind": kind,
+        "container": container,
         "header": { "message_id": gh.and_then(|g| g.text_at("MsgId")), "created": gh.and_then(|g| g.text_at("CreDtTm")) },
         "statements": stmts,
         "warnings": warnings,
+    })
+}
+
+/// Decimal places a currency allows. Most have two; these are the common exceptions.
+fn ccy_decimals(ccy: &str) -> usize {
+    match ccy {
+        "JPY" | "KRW" | "CLP" | "ISK" | "VND" | "XOF" | "XAF" | "PYG" | "UGX" | "RWF" | "KMF" | "GNF" | "DJF" | "VUV" | "XPF" | "BIF" => 0,
+        "BHD" | "KWD" | "OMR" | "JOD" | "TND" | "IQD" | "LYD" => 3,
+        _ => 2,
+    }
+}
+
+/// IBAN shape and mod-97 check digits (ISO 13616). Country lengths are left to the IBAN validator.
+pub fn iban_ok(s: &str) -> bool {
+    let s: String = s.chars().filter(|c| !c.is_whitespace()).collect::<String>().to_ascii_uppercase();
+    let b = s.as_bytes();
+    if !(15..=34).contains(&b.len()) || !b[..2].iter().all(u8::is_ascii_uppercase) || !b[2..4].iter().all(u8::is_ascii_digit) || !b.iter().all(u8::is_ascii_alphanumeric) {
+        return false;
+    }
+    let mut rem: u32 = 0;
+    for c in s[4..].chars().chain(s[..4].chars()) {
+        let v = c.to_digit(36).unwrap();
+        rem = if v >= 10 { (rem * 100 + v) % 97 } else { (rem * 10 + v) % 97 };
+    }
+    rem == 1
+}
+
+fn bic_ok(s: &str) -> bool {
+    let b = s.as_bytes();
+    (b.len() == 8 || b.len() == 11) && b[..6].iter().all(u8::is_ascii_uppercase) && b[6..].iter().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+}
+
+fn check(name: &str, pass: bool, detail: String) -> Value {
+    json!({ "name": name, "pass": pass, "detail": detail })
+}
+
+/// Account checks shared by debtor and creditor accounts.
+fn account_problems(n: Option<&Node>, who: &str, problems: &mut Vec<String>) {
+    if let Some(i) = n.and_then(|a| a.text_at("Id/IBAN")) {
+        if !iban_ok(&i) {
+            problems.push(format!("{who} IBAN {i} fails its check digits or format"));
+        }
+    }
+}
+
+fn agent_problems(n: Option<&Node>, who: &str, problems: &mut Vec<String>) {
+    if let Some(b) = n.and_then(|a| a.text_at("FinInstnId/BICFI").or_else(|| a.text_at("FinInstnId/BIC"))) {
+        if !bic_ok(&b) {
+            problems.push(format!("{who} BIC {b} is not 8 or 11 characters in BIC format"));
+        }
+    }
+}
+
+/// pain.001: a customer's credit transfer initiation, sent to its bank. One or more payment
+/// information blocks (PmtInf), each with a debtor account, an execution date and transactions.
+fn initiation(body: &Node) -> Value {
+    let gh = body.child("GrpHdr");
+    let mut warnings: Vec<String> = Vec::new();
+    let mut problems: Vec<String> = Vec::new();
+    let mut flat: Vec<Value> = Vec::new();
+    let mut total: Option<i128> = Some(0);
+    let mut count = 0usize;
+    let mut seen: Vec<String> = Vec::new();
+    let payments: Vec<Value> = body
+        .all("PmtInf")
+        .enumerate()
+        .map(|(pi, p)| {
+            let pid = p.text_at("PmtInfId").unwrap_or_else(|| format!("#{}", pi + 1));
+            let exec = p.text_at("ReqdExctnDt/Dt").or_else(|| p.text_at("ReqdExctnDt/DtTm")).or_else(|| p.text_at("ReqdExctnDt"));
+            match &exec {
+                None => problems.push(format!("payment {pid}: no requested execution date (ReqdExctnDt)")),
+                Some(d) if d.len() < 10 || !d.as_bytes()[..10].iter().enumerate().all(|(i, c)| if i == 4 || i == 7 { *c == b'-' } else { c.is_ascii_digit() }) => {
+                    problems.push(format!("payment {pid}: execution date {d} is not in YYYY-MM-DD form"));
+                }
+                _ => {}
+            }
+            let debtor = p.text_at("Dbtr/Nm");
+            if debtor.is_none() {
+                problems.push(format!("payment {pid}: the debtor has no name"));
+            }
+            account_problems(p.child("DbtrAcct"), &format!("payment {pid}: debtor"), &mut problems);
+            agent_problems(p.child("DbtrAgt"), &format!("payment {pid}: debtor agent"), &mut problems);
+            let mut sub: Option<i128> = Some(0);
+            let txs: Vec<Value> = p
+                .all("CdtTrfTxInf")
+                .enumerate()
+                .map(|(ti, t)| {
+                    count += 1;
+                    let who = format!("payment {pid}, transaction {}", ti + 1);
+                    let amt = t.at("Amt/InstdAmt").or_else(|| t.at("Amt/EqvtAmt/Amt"));
+                    let ccy = amt.and_then(|a| a.attr("Ccy")).unwrap_or("").to_string();
+                    match amt.and_then(|a| amount(&a.text)) {
+                        Some(0) => problems.push(format!("{who}: the amount is zero")),
+                        Some(v) => {
+                            sub = sub.map(|x| x + v);
+                            total = total.map(|x| x + v);
+                            let places = amt.unwrap().text.trim().split_once('.').map_or(0, |(_, f)| f.len());
+                            if !ccy.is_empty() && places > ccy_decimals(&ccy) {
+                                problems.push(format!("{who}: amount {} has {places} decimal places; {ccy} allows {}", amt.unwrap().text.trim(), ccy_decimals(&ccy)));
+                            }
+                        }
+                        None => {
+                            sub = None;
+                            total = None;
+                            problems.push(format!("{who}: amount missing or not a valid amount"));
+                        }
+                    }
+                    if amt.is_some() && ccy.is_empty() {
+                        problems.push(format!("{who}: the amount has no currency (Ccy)"));
+                    }
+                    let e2e = t.text_at("PmtId/EndToEndId");
+                    match &e2e {
+                        None => problems.push(format!("{who}: no EndToEndId (use NOTPROVIDED if there is none)")),
+                        Some(e) if e.chars().count() > 35 => problems.push(format!("{who}: EndToEndId is longer than 35 characters")),
+                        Some(e) if e != "NOTPROVIDED" && seen.contains(e) => warnings.push(format!("{who}: EndToEndId {e} is used more than once")),
+                        Some(e) => seen.push(e.clone()),
+                    }
+                    if t.text_at("Cdtr/Nm").is_none() {
+                        problems.push(format!("{who}: the creditor has no name"));
+                    }
+                    if t.child("CdtrAcct").is_none() {
+                        problems.push(format!("{who}: no creditor account (CdtrAcct)"));
+                    }
+                    account_problems(t.child("CdtrAcct"), &format!("{who}: creditor"), &mut problems);
+                    agent_problems(t.child("CdtrAgt"), &format!("{who}: creditor agent"), &mut problems);
+                    let cred = party(t.child("Cdtr"), &mut warnings, &format!("{who} creditor"));
+                    let row = json!({
+                        "payment": pid,
+                        "end_to_end_id": e2e,
+                        "instruction_id": t.text_at("PmtId/InstrId"),
+                        "amount": amt_json(amt),
+                        "execution_date": exec,
+                        "debtor": debtor,
+                        "debtor_account": account(p.child("DbtrAcct")),
+                        "creditor": cred,
+                        "creditor_account": account(t.child("CdtrAcct")),
+                        "creditor_agent": agent(t.child("CdtrAgt")),
+                        "charges": t.text_at("ChrgBr").or_else(|| p.text_at("ChrgBr")),
+                        "remittance": t.text_at("RmtInf/Ustrd").or_else(|| t.text_at("RmtInf/Strd/CdtrRefInf/Ref")),
+                    });
+                    flat.push(row.clone());
+                    row
+                })
+                .collect();
+            if txs.is_empty() {
+                problems.push(format!("payment {pid}: no transactions (CdtTrfTxInf)"));
+            }
+            let mut checks = vec![];
+            if let Some(n) = p.text_at("NbOfTxs") {
+                checks.push(check("Transactions match the payment's count", n.parse::<usize>().ok() == Some(txs.len()), format!("NbOfTxs says {n}, payment has {}", txs.len())));
+            }
+            if let (Some(c), Some(sum)) = (p.text_at("CtrlSum"), sub) {
+                checks.push(check("Amounts match the payment's control sum", amount(&c) == Some(sum), format!("CtrlSum says {c}, amounts add up to {}", fmt_amount(sum))));
+            }
+            json!({
+                "id": pid,
+                "method": p.text_at("PmtMtd"),
+                "execution_date": exec,
+                "debtor": debtor,
+                "debtor_account": account(p.child("DbtrAcct")),
+                "debtor_agent": agent(p.child("DbtrAgt")),
+                "service_level": p.text_at("PmtTpInf/SvcLvl/Cd"),
+                "batch_booking": p.text_at("BtchBookg"),
+                "transactions": txs,
+                "checks": checks,
+            })
+        })
+        .collect();
+    let mut checks = vec![];
+    match gh.and_then(|g| g.text_at("NbOfTxs")) {
+        Some(n) => checks.push(check("Number of transactions matches header", n.parse::<usize>().ok() == Some(count), format!("header says {n}, message has {count}"))),
+        None => problems.push("the group header has no NbOfTxs".into()),
+    }
+    if let (Some(c), Some(sum)) = (gh.and_then(|g| g.text_at("CtrlSum")), total) {
+        checks.push(check("Header control sum equals sum of amounts", amount(&c) == Some(sum), format!("header {c}, sum {}", fmt_amount(sum))));
+    }
+    match gh.and_then(|g| g.text_at("MsgId")) {
+        None => problems.push("the group header has no MsgId".into()),
+        Some(m) if m.chars().count() > 35 => problems.push("MsgId is longer than 35 characters".into()),
+        _ => {}
+    }
+    if payments.is_empty() {
+        problems.push("the message has no payment information block (PmtInf)".into());
+    }
+    let all_pass = checks.iter().chain(payments.iter().flat_map(|p| p["checks"].as_array().unwrap().iter())).all(|c| c["pass"] == true);
+    json!({
+        "ok": true,
+        "kind": "pain.001",
+        "valid": problems.is_empty() && all_pass,
+        "header": {
+            "message_id": gh.and_then(|g| g.text_at("MsgId")),
+            "created": gh.and_then(|g| g.text_at("CreDtTm")),
+            "transactions": gh.and_then(|g| g.text_at("NbOfTxs")),
+            "control_sum": gh.and_then(|g| g.text_at("CtrlSum")),
+            "initiating_party": gh.and_then(|g| g.text_at("InitgPty/Nm")),
+        },
+        "payments": payments,
+        "transactions": flat,
+        "checks": checks,
+        "problems": problems,
+        "warnings": warnings,
+    })
+}
+
+pub fn status_meaning(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "RCVD" => "received",
+        "ACTC" => "accepted after technical checks (syntax and format)",
+        "ACCP" => "accepted after customer profile checks",
+        "ACFC" => "accepted, funds checked",
+        "ACWC" => "accepted with changes",
+        "ACWP" => "accepted, not yet posted",
+        "ACSP" => "accepted, settlement in process",
+        "ACSC" => "accepted, settlement completed on the debtor side",
+        "ACCC" => "accepted, settlement completed: credited to the creditor",
+        "PART" => "partly accepted: some transactions were rejected",
+        "PDNG" => "pending: further checks under way",
+        "RJCT" => "rejected",
+        "BLCK" => "blocked",
+        "CANC" => "cancelled",
+        _ => return None,
+    })
+}
+
+pub fn reason_meaning(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "AC01" => "account number is wrong",
+        "AC03" => "creditor account number is not valid",
+        "AC04" => "account is closed",
+        "AC06" => "account is blocked",
+        "AC13" => "debtor account type is not allowed",
+        "AG01" => "this kind of transaction is not allowed on the account",
+        "AG02" => "operation or bank code is not valid",
+        "AM02" => "amount is above the allowed maximum",
+        "AM04" => "insufficient funds",
+        "AM05" => "duplicate payment",
+        "AM09" => "amount is not the one agreed",
+        "BE04" => "creditor address is missing or wrong",
+        "BE05" => "the initiating party is not recognised",
+        "CH03" => "requested execution date is too far in the future or the past",
+        "CUST" => "cancelled at the customer's request",
+        "DT01" => "a date is not valid",
+        "DUPL" => "duplicate payment",
+        "FF01" => "file or message format is not valid",
+        "FOCR" => "returned after a cancellation request",
+        "MD07" => "the account holder has died",
+        "MS02" => "reason not given by the customer",
+        "MS03" => "reason not given by the bank",
+        "NARR" => "see the additional information",
+        "RC01" => "BIC is not valid",
+        "RR01" => "debtor account or identification missing for regulatory reasons",
+        "RR02" => "debtor name or address missing for regulatory reasons",
+        "RR03" => "creditor name or address missing for regulatory reasons",
+        "RR04" => "regulatory reason",
+        "TECH" => "technical problem",
+        _ => return None,
+    })
+}
+
+fn reasons(n: &Node) -> Vec<Value> {
+    n.all("StsRsnInf")
+        .map(|r| {
+            let code = r.text_at("Rsn/Cd").or_else(|| r.text_at("Rsn/Prtry"));
+            let info: Vec<String> = r.all("AddtlInf").map(|a| a.text.trim().to_string()).filter(|s| !s.is_empty()).collect();
+            json!({ "code": code, "meaning": code.as_deref().and_then(reason_meaning), "info": info.join(" ") })
+        })
+        .collect()
+}
+
+/// pain.002 (bank to customer) and pacs.002 (bank to bank): the status of an earlier message.
+fn status_report(body: &Node, kind: &str) -> Value {
+    let gh = body.child("GrpHdr");
+    let og = body.child("OrgnlGrpInfAndSts").or_else(|| body.child("OrgnlGrpInf"));
+    let mut rows: Vec<Value> = vec![];
+    let tx = |t: &Node, payment: Option<String>| {
+        let st = t.text_at("TxSts");
+        json!({
+            "payment": payment,
+            "end_to_end_id": t.text_at("OrgnlEndToEndId"),
+            "instruction_id": t.text_at("OrgnlInstrId"),
+            "tx_id": t.text_at("OrgnlTxId"),
+            "uetr": t.text_at("OrgnlUETR"),
+            "status": st,
+            "status_meaning": st.as_deref().and_then(status_meaning),
+            "reasons": reasons(t),
+            "amount": amt_json(t.at("OrgnlTxRef/Amt/InstdAmt").or_else(|| t.at("OrgnlTxRef/IntrBkSttlmAmt"))),
+            "creditor": t.text_at("OrgnlTxRef/Cdtr/Nm").or_else(|| t.text_at("OrgnlTxRef/Cdtr/Pty/Nm")),
+        })
+    };
+    let mut payments = vec![];
+    for p in body.all("OrgnlPmtInfAndSts") {
+        let pid = p.text_at("OrgnlPmtInfId");
+        let st = p.text_at("PmtInfSts");
+        payments.push(json!({ "id": pid, "status": st, "status_meaning": st.as_deref().and_then(status_meaning), "reasons": reasons(p) }));
+        for t in p.all("TxInfAndSts") {
+            rows.push(tx(t, pid.clone()));
+        }
+    }
+    for t in body.all("TxInfAndSts") {
+        rows.push(tx(t, None));
+    }
+    let mut by_status: Vec<(String, usize)> = vec![];
+    for r in &rows {
+        let s = r["status"].as_str().unwrap_or("(none)").to_string();
+        match by_status.iter_mut().find(|(k, _)| *k == s) {
+            Some((_, n)) => *n += 1,
+            None => by_status.push((s, 1)),
+        }
+    }
+    let mut checks = vec![];
+    if let Some(g) = og {
+        for d in g.all("NbOfTxsPerSts") {
+            if let (Some(n), Some(s)) = (d.text_at("DtldNbOfTxs"), d.text_at("DtldSts")) {
+                let have = by_status.iter().find(|(k, _)| *k == s).map_or(0, |(_, n)| *n);
+                checks.push(check(&format!("Count of {s} transactions matches the summary"), n.parse::<usize>().ok() == Some(have), format!("summary says {n}, report lists {have}")));
+            }
+        }
+    }
+    let gs = og.and_then(|g| g.text_at("GrpSts"));
+    json!({
+        "ok": true,
+        "kind": kind,
+        "header": { "message_id": gh.and_then(|g| g.text_at("MsgId")), "created": gh.and_then(|g| g.text_at("CreDtTm")) },
+        "original": {
+            "message_id": og.and_then(|g| g.text_at("OrgnlMsgId")),
+            "message_type": og.and_then(|g| g.text_at("OrgnlMsgNmId")),
+            "group_status": gs,
+            "group_status_meaning": gs.as_deref().and_then(status_meaning),
+            "reasons": og.map(reasons).unwrap_or_default(),
+        },
+        "payments": payments,
+        "transactions": rows,
+        "by_status": by_status.iter().map(|(k, n)| json!({ "status": k, "count": n, "meaning": status_meaning(k) })).collect::<Vec<_>>(),
+        "checks": checks,
+        "warnings": [],
     })
 }
 
@@ -389,7 +728,12 @@ pub fn view_str(input: &str) -> Value {
     let mut out = match (id.get(..8), body) {
         (Some("pacs.008"), Some(b)) => credit_transfer(b, "pacs.008"),
         (Some("pacs.009"), Some(b)) => credit_transfer(b, "pacs.009"),
-        (Some("camt.053"), Some(b)) => statement(b),
+        (Some("camt.053"), Some(b)) => statement(b, "Stmt", "camt.053"),
+        (Some("camt.054"), Some(b)) => statement(b, "Ntfctn", "camt.054"),
+        (Some("camt.052"), Some(b)) => statement(b, "Rpt", "camt.052"),
+        (Some("pain.001"), Some(b)) => initiation(b),
+        (Some("pain.002"), Some(b)) => status_report(b, "pain.002"),
+        (Some("pacs.002"), Some(b)) => status_report(b, "pacs.002"),
         _ => json!({ "ok": true, "kind": "other", "warnings": ["message type not summarised yet; showing the tree only"] }),
     };
     out["message_definition"] = Value::String(id);
@@ -482,7 +826,7 @@ mod tests {
 
     #[test]
     fn unknown_message_still_shows_tree() {
-        let r = view_str("<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pain.001.001.09\"><X/></Document>");
+        let r = view_str("<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:admi.002.001.01\"><X/></Document>");
         assert_eq!(r["kind"], "other");
         assert_eq!(r["tree"]["n"], "Document");
     }
@@ -491,4 +835,88 @@ mod tests {
     fn broken_xml() {
         assert_eq!(view_str("<Document><a></b></Document>")["ok"], false);
     }
+
+    // IBANs built for these tests: invented bank codes (TEST, DEMO) with correct check digits.
+    pub const PAIN001: &str = r#"<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"><CstmrCdtTrfInitn>
+ <GrpHdr><MsgId>PAY-20261228-01</MsgId><CreDtTm>2026-12-28T09:00:00</CreDtTm><NbOfTxs>2</NbOfTxs><CtrlSum>1500.75</CtrlSum><InitgPty><Nm>Example Debtor Ltd</Nm></InitgPty></GrpHdr>
+ <PmtInf><PmtInfId>BATCH-1</PmtInfId><PmtMtd>TRF</PmtMtd><NbOfTxs>2</NbOfTxs><CtrlSum>1500.75</CtrlSum>
+  <ReqdExctnDt><Dt>2026-12-30</Dt></ReqdExctnDt>
+  <Dbtr><Nm>Example Debtor Ltd</Nm></Dbtr><DbtrAcct><Id><IBAN>GB34TEST20201555555555</IBAN></Id></DbtrAcct>
+  <DbtrAgt><FinInstnId><BICFI>TESTGB2LXXX</BICFI></FinInstnId></DbtrAgt>
+  <CdtTrfTxInf><PmtId><EndToEndId>INV-42</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">1250.00</InstdAmt></Amt>
+   <CdtrAgt><FinInstnId><BICFI>DEMONL2AXXX</BICFI></FinInstnId></CdtrAgt><Cdtr><Nm>Example Creditor BV</Nm><PstlAdr><TwnNm>Utrecht</TwnNm><Ctry>NL</Ctry></PstlAdr></Cdtr>
+   <CdtrAcct><Id><IBAN>NL93DEMO0123456789</IBAN></Id></CdtrAcct><RmtInf><Ustrd>Invoice 42</Ustrd></RmtInf></CdtTrfTxInf>
+  <CdtTrfTxInf><PmtId><EndToEndId>INV-43</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">250.75</InstdAmt></Amt>
+   <Cdtr><Nm>Sample Supplies BV</Nm></Cdtr><CdtrAcct><Id><IBAN>NL05TEST0417164300</IBAN></Id></CdtrAcct></CdtTrfTxInf>
+ </PmtInf></CstmrCdtTrfInitn></Document>"#;
+
+    #[test]
+    fn pain001_valid() {
+        let r = view_str(PAIN001);
+        assert_eq!(r["kind"], "pain.001", "{r}");
+        assert_eq!(r["valid"], true, "{r}");
+        assert_eq!(r["transactions"].as_array().unwrap().len(), 2);
+        assert_eq!(r["payments"][0]["execution_date"], "2026-12-30");
+    }
+
+    #[test]
+    fn pain001_problems() {
+        let r = view_str(&PAIN001.replace("NL93DEMO0123456789", "NL93DEMO0123456788").replace(">250.75<", ">250.755<").replace("<CtrlSum>1500.75</CtrlSum><InitgPty>", "<CtrlSum>1500.00</CtrlSum><InitgPty>"));
+        let p = r["problems"].to_string();
+        assert!(p.contains("IBAN NL93DEMO0123456788 fails"), "{p}");
+        assert!(p.contains("3 decimal places; EUR allows 2"), "{p}");
+        assert!(r["checks"].as_array().unwrap().iter().any(|c| c["pass"] == false && c["name"].as_str().unwrap().contains("control sum")));
+        assert_eq!(r["valid"], false);
+        let r = view_str(&PAIN001.replace("INV-43", "INV-42"));
+        assert!(r["warnings"].to_string().contains("used more than once"));
+    }
+
+    #[test]
+    fn iban_check() {
+        assert!(iban_ok("GB34 TEST 2020 1555 5555 55"));
+        assert!(!iban_ok("GB33TEST20201555555555"));
+    }
+
+    pub const PAIN002: &str = r#"<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.002.001.10"><CstmrPmtStsRpt>
+ <GrpHdr><MsgId>STS-1</MsgId><CreDtTm>2026-12-28T10:00:00</CreDtTm></GrpHdr>
+ <OrgnlGrpInfAndSts><OrgnlMsgId>PAY-20261228-01</OrgnlMsgId><OrgnlMsgNmId>pain.001.001.09</OrgnlMsgNmId><GrpSts>PART</GrpSts>
+  <NbOfTxsPerSts><DtldNbOfTxs>1</DtldNbOfTxs><DtldSts>ACCP</DtldSts></NbOfTxsPerSts>
+  <NbOfTxsPerSts><DtldNbOfTxs>1</DtldNbOfTxs><DtldSts>RJCT</DtldSts></NbOfTxsPerSts></OrgnlGrpInfAndSts>
+ <OrgnlPmtInfAndSts><OrgnlPmtInfId>BATCH-1</OrgnlPmtInfId>
+  <TxInfAndSts><OrgnlEndToEndId>INV-42</OrgnlEndToEndId><TxSts>ACCP</TxSts></TxInfAndSts>
+  <TxInfAndSts><OrgnlEndToEndId>INV-43</OrgnlEndToEndId><TxSts>RJCT</TxSts><StsRsnInf><Rsn><Cd>AC04</Cd></Rsn><AddtlInf>Account closed in 2025</AddtlInf></StsRsnInf>
+   <OrgnlTxRef><Amt><InstdAmt Ccy="EUR">250.75</InstdAmt></Amt><Cdtr><Nm>Sample Supplies BV</Nm></Cdtr></OrgnlTxRef></TxInfAndSts>
+ </OrgnlPmtInfAndSts></CstmrPmtStsRpt></Document>"#;
+
+    #[test]
+    fn pain002_status() {
+        let r = view_str(PAIN002);
+        assert_eq!(r["kind"], "pain.002");
+        assert_eq!(r["original"]["group_status_meaning"], "partly accepted: some transactions were rejected");
+        assert_eq!(r["transactions"][1]["reasons"][0]["meaning"], "account is closed");
+        assert_eq!(r["transactions"][1]["payment"], "BATCH-1");
+        assert!(r["checks"].as_array().unwrap().iter().all(|c| c["pass"] == true), "{}", r["checks"]);
+        let r = view_str(&PAIN002.replace("<DtldNbOfTxs>1</DtldNbOfTxs><DtldSts>RJCT", "<DtldNbOfTxs>2</DtldNbOfTxs><DtldSts>RJCT"));
+        assert!(r["checks"].as_array().unwrap().iter().any(|c| c["pass"] == false));
+    }
+
+    #[test]
+    fn pacs002_status() {
+        let x = r#"<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10"><FIToFIPmtStsRpt><GrpHdr><MsgId>S2</MsgId></GrpHdr>
+          <TxInfAndSts><OrgnlEndToEndId>E1</OrgnlEndToEndId><OrgnlUETR>8a562c67-ca16-48ba-b074-65581be6f001</OrgnlUETR><TxSts>ACSC</TxSts></TxInfAndSts></FIToFIPmtStsRpt></Document>"#;
+        let r = view_str(x);
+        assert_eq!(r["kind"], "pacs.002");
+        assert_eq!(r["transactions"][0]["status_meaning"], "accepted, settlement completed on the debtor side");
+    }
+
+    #[test]
+    fn camt054_entries_without_balances() {
+        let x = CAMT053.replace("camt.053", "camt.054").replace("BkToCstmrStmt", "BkToCstmrDbtCdtNtfctn").replace("<Stmt>", "<Ntfctn>").replace("</Stmt>", "</Ntfctn>");
+        let x = x.split("<Bal>").next().unwrap().to_string() + "<Ntry>" + x.split_once("<Ntry>").unwrap().1;
+        let r = view_str(&x);
+        assert_eq!(r["kind"], "camt.054", "{r}");
+        assert_eq!(r["statements"][0]["entries"].as_array().unwrap().len(), 3);
+        assert_eq!(r["warnings"].as_array().unwrap().len(), 0, "{}", r["warnings"]);
+    }
+
 }

@@ -146,6 +146,7 @@ export const hubGuides: Record<Hub, HubGuide> = {
       { need: 'Check a US payroll or vendor payment file before sending it', slug: 'ach-file-viewer', why: 'reads a NACHA ACH file and recomputes every count, total and entry hash.' },
       { need: 'Turn an MT940 bank statement into a spreadsheet', slug: 'mt940-to-csv', why: 'exports the entries as CSV and checks that the balances add up.' },
       { need: 'Read a SWIFT MT103 payment', slug: 'mt103-viewer', why: 'names every field and checks the rules banks reject payments for.' },
+      { need: 'Check a pain.001 payment file before uploading it', slug: 'pain-001-validator', why: 'checks counts, control sums, IBANs, BICs and dates per payment block.' },
       { need: 'Read a pacs.008, pacs.009 or camt.053 message', slug: 'iso20022-viewer', why: 'shows it as tables and checks totals and balances.' },
       { need: 'Structure a Canadian address', slug: 'ca-address-iso20022', why: 'splits it into ISO 20022 fields with the XML ready to paste.' },
     ],

@@ -25,7 +25,7 @@ export const tool: Tool = {
     ['Can it read the structured codes some banks put in field 86?', 'It keeps field 86 as one line of text in the Information column, so bank-specific subfields such as ?20 or /EREF/ stay intact for you to split in a spreadsheet.'],
     ['What about camt.053, the XML statement?', 'Use the ISO 20022 viewer, which reads camt.053 statements and exports their entries as CSV too.'],
   ],
-  related: ['iso20022-viewer', 'mt103-viewer', 'csv-json', 'ach-file-viewer'],
+  related: ['camt-053-to-csv', 'iso20022-viewer', 'mt103-viewer', 'csv-json', 'ach-file-viewer'],
 };
 
 // The Guide sections shown below the tool.

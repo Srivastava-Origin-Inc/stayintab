@@ -23,7 +23,7 @@ export const tool: Tool = {
     ['Are generated IBANs real accounts?', 'They are random account numbers with correct check digits, made for testing. Do not send money to them.'],
     ['Does Canada use IBANs?', 'No. Canadian accounts use a transit number, institution number and account number. A Canadian transit-number checker is planned.'],
   ],
-  related: ['bic-validator', 'luhn-check', 'iso20022-viewer', 'rf-creditor-reference', 'sepa-creditor-identifier', 'aba-routing-number'],
+  related: ['pain-001-validator', 'bic-validator', 'luhn-check', 'iso20022-viewer', 'rf-creditor-reference', 'sepa-creditor-identifier', 'aba-routing-number'],
 };
 
 // The Guide sections shown below the tool.
