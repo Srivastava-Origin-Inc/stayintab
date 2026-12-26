@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['What is the Pomodoro technique?', 'A way of working in focused blocks, usually 25 minutes of work followed by a 5-minute break, with a longer break after four blocks. Press 25 min, then 5 min.'],
     ['Does the timer need an internet connection?', 'Only to load the page. After that it runs entirely in your browser and sends nothing anywhere.'],
   ],
-  related: ['stopwatch', 'countdown-timer', 'time-zone-converter', 'typing-test'],
+  related: ['mp3-cutter', 'stopwatch', 'countdown-timer', 'time-zone-converter', 'typing-test'],
 };
 
 // The Guide sections shown below the tool.

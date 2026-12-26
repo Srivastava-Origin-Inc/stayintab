@@ -29,6 +29,7 @@ import * as t_compress_image from './image/compress-image.ts';
 import * as t_resize_image from './image/resize-image.ts';
 import * as t_convert_image from './image/convert-image.ts';
 import * as t_word_counter from './everyday/word-counter.ts';
+import * as t_mp3_cutter from './everyday/mp3-cutter.ts';
 import * as t_jpg_to_pdf from './pdf/jpg-to-pdf.ts';
 import * as t_png_to_pdf from './pdf/png-to-pdf.ts';
 import * as t_pdf_to_png from './pdf/pdf-to-png.ts';
@@ -60,6 +61,8 @@ import * as t_canada_passport_photo from './image/canada-passport-photo.ts';
 import * as t_uk_passport_photo from './image/uk-passport-photo.ts';
 import * as t_schengen_visa_photo from './image/schengen-visa-photo.ts';
 import * as t_passport_size_photo from './image/passport-size-photo.ts';
+import * as t_video_to_gif from './image/video-to-gif.ts';
+import * as t_mp4_to_gif from './image/mp4-to-gif.ts';
 import * as t_transparent_signature from './image/transparent-signature.ts';
 import * as t_remove_white_background from './image/remove-white-background.ts';
 import * as t_add_page_numbers from './pdf/add-page-numbers.ts';
@@ -194,6 +197,7 @@ export const entries = [
   t_resize_image,
   t_convert_image,
   t_word_counter,
+  t_mp3_cutter,
   t_jpg_to_pdf,
   t_png_to_pdf,
   t_pdf_to_png,
@@ -225,6 +229,8 @@ export const entries = [
   t_uk_passport_photo,
   t_schengen_visa_photo,
   t_passport_size_photo,
+  t_video_to_gif,
+  t_mp4_to_gif,
   t_transparent_signature,
   t_remove_white_background,
   t_add_page_numbers,

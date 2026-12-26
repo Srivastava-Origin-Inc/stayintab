@@ -35,7 +35,7 @@ export const tool: Tool = {
     ['Which sizes should a favicon ICO have?', '16, 32 and 48 pixels cover browser tabs and Windows; 256 adds a sharp version for high-resolution screens. Those four are ticked by default.'],
     ['Does converting keep the photo’s location?', 'No. The new file is written from the pixels, so location, camera and other metadata are not carried over.'],
   ],
-  related: ['compress-image', 'resize-image', 'images-to-pdf', 'avif-to-jpg', 'svg-to-jpg', 'svg-to-png'],
+  related: ['mp4-to-gif', 'compress-image', 'resize-image', 'images-to-pdf', 'avif-to-jpg', 'svg-to-jpg', 'svg-to-png'],
 };
 
 // The Guide sections shown below the tool.

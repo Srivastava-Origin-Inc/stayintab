@@ -764,6 +764,37 @@ try {
   const us = await grab('Download photo');
   check('Passport photo: the US photo is 600 × 600 pixels, six to a 4 × 6 sheet', us.info.w === 600 && us.info.h === 600 && /6 copies per sheet/.test(await frame.locator('#app').innerText()), JSON.stringify(us));
 
+  // ---------- Audio and video ----------
+  await page.goto(`${BASE}/video-to-gif/`);
+  await frame.getByText(/× 270 px/).waitFor({ timeout: 20000 });
+  await frame.getByRole('button', { name: 'Make GIF' }).click();
+  await frame.getByText('GIF made').waitFor({ timeout: 60000 });
+  const [gifDl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Download GIF' }).click()]);
+  const gifBytes = await readFile(await gifDl.path());
+  const gifFrames = gifBytes.toString('latin1').split('\x21\xf9\x04').length - 1; // graphic control blocks, one per frame
+  check('Video to GIF: the sample clip becomes a looping GIF of 30 frames, 480 px wide', gifBytes.toString('latin1', 0, 6) === 'GIF89a' && gifBytes.readUInt16LE(6) === 480 && gifFrames === 30 && gifBytes.includes('NETSCAPE2.0'), `${gifBytes.toString('latin1', 0, 6)} ${gifBytes.readUInt16LE(6)} ${gifFrames}`);
+
+  await page.goto(`${BASE}/mp3-cutter/`);
+  await frame.getByText('Keeping 0:04.0 of 0:04.0').waitFor();
+  await frame.locator('#start').fill('0:01');
+  await frame.locator('#start').dispatchEvent('change');
+  await frame.locator('#end').fill('0:03');
+  await frame.locator('#end').dispatchEvent('change');
+  const [wavDl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Cut and download' }).click()]);
+  const wavBytes = await readFile(await wavDl.path());
+  check('MP3 cutter: two seconds of the sample tune save as a 2-second WAV', wavBytes.toString('latin1', 0, 4) === 'RIFF' && Math.abs(wavBytes.readUInt32LE(40) / wavBytes.readUInt32LE(28) - 2) < 0.01, `${wavBytes.readUInt32LE(40)} bytes of sound at ${wavBytes.readUInt32LE(28)} bytes a second`);
+  // An MP3 of 200 silent MPEG-1 Layer III frames (128 kbit/s, 44.1 kHz): cut frames 50 to 100.
+  const mp3Frame = (pad) => { const f = Buffer.alloc(417 + (pad ? 1 : 0)); f.set([0xff, 0xfb, 0x90 | (pad ? 2 : 0), 0x00]); return f; };
+  const mp3Frames = Array.from({ length: 200 }, (_, i) => mp3Frame(i % 3 === 1));
+  await frame.locator('input[type=file]').setInputFiles({ name: 'silence.mp3', mimeType: 'audio/mpeg', buffer: Buffer.concat(mp3Frames) });
+  await frame.getByText('Cut without re-encoding').waitFor();
+  const fd = 1152 / 44100, t = (s) => `0:${s.toFixed(3)}`;
+  await frame.locator('#start').fill(t(50 * fd)); await frame.locator('#start').dispatchEvent('change');
+  await frame.locator('#end').fill(t(100 * fd)); await frame.locator('#end').dispatchEvent('change');
+  const [mp3Dl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Cut and download' }).click()]);
+  const mp3Out = await readFile(await mp3Dl.path());
+  check('MP3 cutter: an MP3 is cut between its frames, byte for byte, without re-encoding', mp3Dl.suggestedFilename() === 'silence-cut.mp3' && mp3Out.equals(Buffer.concat(mp3Frames.slice(50, 100))), `${mp3Dl.suggestedFilename()} ${mp3Out.length} bytes`);
+
   // ---------- Continue in another tool ("Open in") ----------
   await page.goto(`${BASE}/images-to-pdf/`);
   await frame.getByRole('button', { name: /Make PDF/ }).waitFor();

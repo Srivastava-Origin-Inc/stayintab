@@ -10,7 +10,7 @@
 # The site's address is named beside 'self': in a sandboxed frame (opaque origin) Safari does not
 # match 'self' to it, and refused every script and stylesheet.
 /sandbox/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://stayintab.com 'wasm-unsafe-eval'; style-src 'self' https://stayintab.com 'unsafe-inline'; img-src 'self' https://stayintab.com data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src blob:; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://stayintab.com 'wasm-unsafe-eval'; style-src 'self' https://stayintab.com 'unsafe-inline'; img-src 'self' https://stayintab.com data: blob:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src blob:; frame-ancestors 'self'
   X-Robots-Tag: noindex
 
 # The tool frame pages only. no-transform stops Cloudflare adding its analytics beacon (or

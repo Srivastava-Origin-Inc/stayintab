@@ -24,6 +24,7 @@ export interface Tool {
   worker?: boolean;       // the frame may start a blob: worker (heavy engines); none may otherwise
   print?: boolean;        // the frame may open the print dialog (sandbox allow-modals): Save as PDF
   inlineStyles?: boolean; // the frame allows inline styles (Mermaid's diagrams carry their own)
+  media?: boolean;        // the frame may play audio or video from blob: URLs it made itself (local files)
   variantOf?: string;     // a focused page for one use of another tool: kept out of menus
 }
 

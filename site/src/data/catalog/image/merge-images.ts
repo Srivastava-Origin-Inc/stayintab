@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Will my photos be cropped?', 'Only in a grid with “Fill each cell”, which trims edges so every cell is full. Choose “Whole picture in each cell” to keep everything.'],
     ['Are my pictures uploaded?', 'No. They are merged in this tab.'],
   ],
-  related: ['photo-collage', 'resize-image', 'images-to-pdf', 'add-text-to-image'],
+  related: ['video-to-gif', 'photo-collage', 'resize-image', 'images-to-pdf', 'add-text-to-image'],
 };
 
 // The Guide sections shown below the tool.

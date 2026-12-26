@@ -19,6 +19,8 @@ const csp = [
   // Mermaid diagrams (Markdown tools) carry their own <style>; every other frame refuses inline styles.
   tool.inlineStyles ? `style-src 'self' ${ORIGIN} 'unsafe-inline'` : `style-src 'self' ${ORIGIN}`,
   `img-src 'self' ${ORIGIN} data: blob:`,
+  // Audio and video tools play the file you opened, from a blob: URL made in this frame. Nothing else.
+  ...(tool.media ? ['media-src blob:'] : []),
   "connect-src 'none'",
   "form-action 'none'",
   "base-uri 'none'",

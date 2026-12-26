@@ -40,7 +40,7 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
   // Files the tool made are saved from here, not from inside the sandboxed frame (see
   // SIT.save in shell.js). Only from our own frame, only these types, with a cleaned name.
   const TYPES = new Set(['application/pdf', 'application/zip', 'application/json', 'application/xml', 'image/png', 'image/jpeg',
-    'image/webp', 'image/x-icon', 'image/svg+xml', 'text/plain', 'text/csv', 'text/markdown', 'text/yaml', 'text/xml', 'text/html']);
+    'image/webp', 'image/x-icon', 'image/svg+xml', 'image/gif', 'audio/mpeg', 'audio/wav', 'text/plain', 'text/csv', 'text/markdown', 'text/yaml', 'text/xml', 'text/html']);
   // Where files go. By default the browser saves them (usually to Downloads). Browsers that can ask
   // for a place (Chrome and Edge: showSaveFilePicker) also offer that, once or every time. The save
   // dialog needs a recent click: the click in the tool frame counts here too, but a tool that works
