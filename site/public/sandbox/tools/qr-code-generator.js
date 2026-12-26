@@ -1,7 +1,8 @@
 SIT.mount((app, api) => {
   const { h, msg } = SIT;
-  const KINDS = [['url', 'Link'], ['text', 'Text'], ['wifi', 'Wi-Fi'], ['contact', 'Contact'], ['email', 'Email'], ['phone', 'Phone'], ['sms', 'SMS']];
-  let kind = 'url';
+  const KINDS = [['url', 'Link'], ['text', 'Text'], ['wifi', 'Wi-Fi'], ['contact', 'Contact'], ['whatsapp', 'WhatsApp'], ['email', 'Email'], ['phone', 'Phone'], ['sms', 'SMS']];
+  // A focused page (Wi-Fi QR code, vCard QR code…) starts on its kind.
+  let kind = KINDS.some(([k]) => k === (SIT.preset && SIT.preset.kind)) ? SIT.preset.kind : 'url';
   let last = null;
 
   const field = (id, label, value, attrs) => {
@@ -31,6 +32,13 @@ SIT.mount((app, api) => {
     email: h('div', { class: 'fields' }, add('to', 'To', 'hello@example.com'), add('subject', 'Subject', 'Booking request'), add('body', 'Message', 'Hi, I would like to book a table for two.', { area: true })),
     phone: h('div', { class: 'fields' }, add('tel', 'Phone number', '+1 555 0100', { inputmode: 'tel' })),
     sms: h('div', { class: 'fields' }, add('smsto', 'Phone number', '+1 555 0100', { inputmode: 'tel' }), add('smsbody', 'Message', 'JOIN', { area: true })),
+    whatsapp: h('div', { class: 'fields' }, add('wanum', 'WhatsApp number, with country code', '+1 555 0100', { inputmode: 'tel' }), add('watext', 'Message filled in for them (optional)', 'Hi! I would like to book a table.', { area: true })),
+  };
+  // WhatsApp's click-to-chat link: https://wa.me/<number in international form, digits only>.
+  // A national trunk zero written as (0), as in +44 (0)20…, is not part of the international number.
+  const waLink = (num, text) => {
+    const digits = String(num).replace(/\(0\)/g, '').replace(/\D/g, '').replace(/^00/, '');
+    return `https://wa.me/${digits}${text.trim() ? '?text=' + encodeURIComponent(text.trim()) : ''}`;
   };
 
   const input = () => {
@@ -43,6 +51,7 @@ SIT.mount((app, api) => {
       case 'email': return { kind, to: v('to'), subject: v('subject'), body: v('body') };
       case 'phone': return { kind, phone: v('tel') };
       case 'sms': return { kind, phone: v('smsto'), body: v('smsbody') };
+      case 'whatsapp': return { kind: 'url', text: waLink(v('wanum'), v('watext')) };
     }
   };
 
@@ -96,6 +105,7 @@ SIT.mount((app, api) => {
       dlPng.disabled = dlSvg.disabled = cp.disabled = true;
       return;
     }
+    if (kind === 'whatsapp' && !/^\s*(\+|00)/.test(F.wanum.value)) r.warnings = [...(r.warnings || []), 'Start the number with + and the country code (such as +1 or +44). Without it, WhatsApp cannot tell which country the number is in.'];
     last = r;
     img.hidden = false;
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.svg);

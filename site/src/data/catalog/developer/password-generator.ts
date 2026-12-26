@@ -34,7 +34,7 @@ export const tool: Tool = {
     ['Password or passphrase?', 'A passphrase of six random words has about 78 bits and is far easier to type and remember. Use random characters where you never type the password yourself, such as in a password manager.'],
     ['Does the strength check send my password anywhere?', 'No. It runs in WebAssembly inside a sandbox that cannot make network requests. It also does not check breach lists, which would need the network.'],
   ],
-  related: ['hash-generator', 'uuid-generator', 'base64'],
+  related: ['wifi-qr-code', 'hash-generator', 'uuid-generator', 'base64'],
 };
 
 // The Guide sections shown below the tool.

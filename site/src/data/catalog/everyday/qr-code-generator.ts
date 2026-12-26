@@ -36,7 +36,7 @@ export const tool: Tool = {
     ['Is my Wi-Fi password sent anywhere?', 'No. The code is made by WebAssembly inside the page, which is blocked from making network requests. The password is only inside the image you download.'],
     ['What size should I print it?', 'At least 2 cm (0.8 in) wide for a code read from arm’s length, and about one tenth of the scanning distance for posters. Keep the white margin around it.'],
   ],
-  related: ['word-counter', 'url-encoder', 'password-generator', 'barcode-generator', 'qr-scanner'],
+  related: ['wifi-qr-code', 'vcard-qr-code', 'whatsapp-qr-code', 'word-counter', 'url-encoder', 'password-generator', 'barcode-generator', 'qr-scanner'],
 };
 
 // The Guide sections shown below the tool.
