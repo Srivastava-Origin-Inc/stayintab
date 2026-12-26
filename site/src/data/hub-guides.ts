@@ -87,6 +87,8 @@ export const hubGuides: Record<Hub, HubGuide> = {
   },
   everyday: {
     choose: [
+      { need: 'Bill a client', slug: 'invoice-generator', why: 'makes a PDF invoice with tax and payment details, without an account.' },
+      { need: 'Trim a song, voice memo or podcast clip', slug: 'mp3-cutter', why: 'cuts MP3s without re-encoding, so nothing is lost.' },
       { need: 'Share Wi-Fi, a link or a contact card', slug: 'qr-code-generator', why: 'makes a code that never expires and is not tracked.' },
       { need: 'See where a QR code leads first', slug: 'qr-scanner', why: 'reads it from a photo or screenshot and names the website.' },
       { need: 'Label a product', slug: 'barcode-generator', why: 'makes EAN, UPC, Code 128 and Code 39 with the check digit worked out.' },

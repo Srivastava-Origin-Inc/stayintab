@@ -1,0 +1,249 @@
+SIT.mount((app, api) => {
+  const { h, msg } = SIT;
+  const P = SIT.preset || {};
+  // Symbols the standard PDF fonts can show; other currencies are written with their ISO code.
+  const SYMBOL = { USD: '$', CAD: '$', AUD: '$', NZD: '$', EUR: '€', GBP: '£', JPY: '¥' };
+  const CURRENCIES = ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'NZD', 'INR', 'JPY', 'CHF', 'SGD', 'ZAR', 'AED', 'MXN'];
+
+  const today = new Date();
+  // The local calendar date (toISOString alone gives tomorrow's date in the evening west of UTC).
+  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const plus = (d, days) => { const x = new Date(d); x.setDate(x.getDate() + days); return x; };
+  // A made-up sample invoice: invented business, client and work.
+  const SAMPLE = {
+    from: 'Example Studio\n100 Sample Street\nToronto, ON M5V 0A1\nhello@example.com',
+    fromTax: 'HST 123456789 RT0001',
+    to: 'Sample Client Ltd.\nAttn: Accounts Payable\n200 Demo Avenue\nVancouver, BC V6B 1A1',
+    number: 'INV-0001', date: iso(today), due: iso(plus(today, 30)),
+    currency: P.currency || 'CAD', taxLabel: P.taxLabel || 'HST', taxRate: P.taxRate ?? 13, discount: 0,
+    items: [['Website design, home and about pages', '1', '1800.00'], ['Copywriting (hours)', '6.5', '85.00'], ['Stock photo licence', '3', '29.00']],
+    notes: 'Payment by bank transfer within 30 days.\nPlease quote the invoice number with your payment.\nThank you for your business.',
+    paper: 'letter',
+  };
+
+  const field = (id, label, value, rows) => rows
+    ? h('textarea', { id, 'aria-label': label, rows: String(rows), style: 'width:100%;min-height:0' }, value)
+    : h('input', { type: 'text', id, 'aria-label': label, value, style: 'width:100%' });
+  const lab = (text, el) => h('label', { style: 'display:block;font-size:13px;color:var(--muted)' }, text, el);
+  const from = field('from', 'Your business: name and address', '', 4);
+  const fromTax = field('fromtax', 'Your tax or business number', '');
+  const to = field('to', 'Bill to: name and address', '', 4);
+  const number = field('number', 'Invoice number', '');
+  const date = h('input', { type: 'date', id: 'date', 'aria-label': 'Invoice date' });
+  const due = h('input', { type: 'date', id: 'due', 'aria-label': 'Due date' });
+  const currency = h('select', { id: 'currency', 'aria-label': 'Currency' }, CURRENCIES.map((c) => h('option', { value: c }, c)));
+  const taxLabel = field('taxlabel', 'Tax name (such as HST, GST, VAT or Sales tax)', '');
+  const taxRate = h('input', { type: 'number', id: 'taxrate', min: '0', max: '100', step: '0.001', 'aria-label': 'Tax rate in percent', style: 'width:90px' });
+  const discount = h('input', { type: 'number', id: 'discount', min: '0', step: '0.01', 'aria-label': 'Discount amount', style: 'width:110px' });
+  const notes = field('notes', 'Notes and payment details', '', 3);
+  const paper = h('select', { id: 'paper', 'aria-label': 'Paper size' }, [['letter', 'Letter (US, Canada)'], ['a4', 'A4']].map(([v, l]) => h('option', { value: v }, l)));
+  const keep = h('input', { type: 'checkbox', id: 'keep' });
+  const keepNote = h('span', { class: 'sample' });
+  const itemsBody = h('tbody');
+  const totalsOut = h('div');
+  const status = h('div');
+  const dl = h('button', { type: 'button', class: 'primary', onclick: () => download() }, 'Download PDF invoice');
+
+  // ---- Money in cents, never floating point ----
+  const cents = (v) => { const n = Number(String(v).replace(/[, ]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
+  const qtyOf = (v) => { const n = Number(String(v).replace(/[, ]/g, '')); return Number.isFinite(n) ? n : NaN; };
+  const money = (c) => {
+    const code = currency.value, digits = code === 'JPY' ? 0 : 2;
+    const s = (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    const sym = SYMBOL[code];
+    return (c < 0 ? '−' : '') + (sym ? sym + s : `${code} ${s}`);
+  };
+  const totals = () => {
+    const rows = [...itemsBody.children].map((tr) => {
+      const [d, q, p] = [...tr.querySelectorAll('input')].map((i) => i.value);
+      const qty = qtyOf(q), price = cents(p);
+      return { desc: d.trim(), qty: q.trim(), price, amount: Number.isFinite(qty) && Number.isFinite(price) ? Math.round(qty * price) : NaN };
+    }).filter((r) => r.desc || r.qty || Number.isFinite(r.price) && r.price);
+    const subtotal = rows.reduce((a, r) => a + (Number.isFinite(r.amount) ? r.amount : 0), 0);
+    const disc = Math.min(subtotal, Math.max(0, cents(discount.value) || 0));
+    const rate = Math.max(0, Number(taxRate.value) || 0);
+    const tax = Math.round(((subtotal - disc) * rate) / 100);
+    return { rows, subtotal, disc, rate, tax, total: subtotal - disc + tax, bad: rows.some((r) => !Number.isFinite(r.amount)) };
+  };
+
+  const addRow = (d = '', q = '1', p = '') => {
+    const cell = (v, label, w, num) => h('td', {}, h('input', { type: 'text', value: v, 'aria-label': label, inputmode: num ? 'decimal' : 'text', style: `width:${w};${num ? 'text-align:right' : ''}` }));
+    const amt = h('td', { class: 'num' });
+    const tr = h('tr', {}, cell(d, 'Description', '100%'), cell(q, 'Quantity', '60px', true), cell(p, 'Unit price', '90px', true), amt,
+      h('td', {}, h('button', { type: 'button', 'aria-label': 'Remove line', onclick: () => { tr.remove(); update(); } }, '✕')));
+    tr.addEventListener('input', update);
+    itemsBody.append(tr);
+  };
+
+  const update = () => {
+    const t = totals();
+    [...itemsBody.children].forEach((tr) => {
+      const [, q, p] = [...tr.querySelectorAll('input')].map((i) => i.value);
+      const a = Math.round(qtyOf(q) * cents(p));
+      tr.children[3].textContent = Number.isFinite(a) && (q || p) ? money(a) : '';
+    });
+    const line = (k, v, strong) => h('div', { style: `display:flex;justify-content:space-between;gap:20px;${strong ? 'font-weight:700;font-size:17px' : ''}` }, h('span', {}, k), h('span', { class: 'mono' }, v));
+    totalsOut.replaceChildren(
+      line('Subtotal', money(t.subtotal)),
+      ...(t.disc ? [line('Discount', money(-t.disc))] : []),
+      ...(t.rate ? [line(`${taxLabel.value.trim() || 'Tax'} (${t.rate}%)`, money(t.tax))] : []),
+      line(`Total due (${currency.value})`, money(t.total), true));
+    const lost = api.unsupported_chars([from.value, fromTax.value, to.value, number.value, notes.value, taxLabel.value, ...t.rows.map((r) => r.desc)].join('\n'));
+    status.replaceChildren(...[
+      t.bad ? msg('bad', 'A quantity or price is not a number. Use digits, with a full stop for decimals.') : null,
+      lost ? msg('note', `These characters cannot be shown in the PDF’s standard fonts and will print as “?”: ${lost}. Latin letters, accents and € £ ¥ work.`) : null,
+    ].filter(Boolean));
+    save();
+  };
+
+  // ---- The PDF: laid out in points, drawn with the standard fonts every PDF reader has ----
+  const build = () => {
+    const t = totals();
+    const [W, H] = paper.value === 'a4' ? [595.28, 841.89] : [612, 792];
+    const M = 50, R = W - M;
+    const pages = [[]];
+    let page = 0;
+    const item = (o) => pages[page].push({ page: page + 1, ...o });
+    const text = (x, y, s, o = {}) => { if (String(s).trim()) item({ kind: 'text', x: x / W, y: y / H, w: 0.5, h: 0.03, text: String(s), size: o.size || 10, bold: !!o.bold, color: o.color || '#222222', align: o.align || '' }); };
+    const rule = (y, color = '#cccccc') => item({ kind: 'line', points: [[M / W, y / H], [R / W, y / H]], stroke: 0.6, color });
+    const box = (x, y, w, hh, color) => item({ kind: 'box', x: x / W, y: y / H, w: w / W, h: hh / H, color });
+    // Wrap text to a width in points, measured with a font that has Helvetica's widths.
+    const ctx = h('canvas').getContext('2d');
+    const wrap = (s, width, size, bold) => {
+      ctx.font = `${bold ? '700 ' : ''}${size}px Helvetica, Arial, sans-serif`;
+      const out = [];
+      for (const para of String(s).split('\n')) {
+        let cur = '';
+        for (const word of para.split(' ')) {
+          const next = cur ? cur + ' ' + word : word;
+          if (ctx.measureText(next).width > width && cur) { out.push(cur); cur = word; } else cur = next;
+        }
+        out.push(cur);
+      }
+      return out;
+    };
+    const lines = (x, y, s, o = {}) => { wrap(s, o.width || 230, o.size || 10, o.bold).forEach((l, i) => text(x, y + i * (o.size || 10) * 1.3, l, o)); return y + wrap(s, o.width || 230, o.size || 10, o.bold).length * (o.size || 10) * 1.3; };
+
+    text(M, M, 'INVOICE', { size: 24, bold: true, color: '#1f3a8a' });
+    let ry = M + 2;
+    for (const [k, v] of [['Invoice no.', number.value], ['Date', date.value], ['Due', due.value]]) {
+      if (!v) continue;
+      text(R - 110, ry, k, { color: '#666666' }); text(R, ry, v, { align: 'right', bold: k === 'Invoice no.' }); ry += 14;
+    }
+    const [fromName, ...fromRest] = from.value.split('\n');
+    let fy = M + 60;
+    text(M, fy, 'From', { size: 9, color: '#666666' });
+    fy = lines(M, fy + 14, fromName || '', { bold: true, size: 11 });
+    fy = lines(M, fy, fromRest.join('\n'));
+    if (fromTax.value.trim()) fy = lines(M, fy, fromTax.value);
+    const [toName, ...toRest] = to.value.split('\n');
+    let ty = M + 60;
+    text(W / 2 + 10, ty, 'Bill to', { size: 9, color: '#666666' });
+    ty = lines(W / 2 + 10, ty + 14, toName || '', { bold: true, size: 11 });
+    ty = lines(W / 2 + 10, ty, toRest.join('\n'));
+    let y = Math.max(fy, ty) + 28;
+
+    const cols = { qty: R - 190, price: R - 95, amount: R };
+    const header = () => {
+      box(M, y - 4, R - M, 20, '#eef1f7');
+      text(M + 6, y, 'Description', { bold: true, size: 9 });
+      text(cols.qty, y, 'Qty', { bold: true, size: 9, align: 'right' });
+      text(cols.price, y, 'Unit price', { bold: true, size: 9, align: 'right' });
+      text(cols.amount - 6, y, 'Amount', { bold: true, size: 9, align: 'right' });
+      y += 24;
+    };
+    header();
+    for (const r of t.rows) {
+      const desc = wrap(r.desc, cols.qty - 40 - M, 10);
+      if (y + desc.length * 13 > H - 120) { pages.push([]); page++; y = M; header(); }
+      desc.forEach((l, i) => text(M + 6, y + i * 13, l));
+      text(cols.qty, y, r.qty, { align: 'right' });
+      if (Number.isFinite(r.price)) text(cols.price, y, money(r.price), { align: 'right' });
+      if (Number.isFinite(r.amount)) text(cols.amount - 6, y, money(r.amount), { align: 'right' });
+      y += desc.length * 13 + 6;
+      rule(y - 3, '#e3e6ec');
+    }
+    if (y > H - 200) { pages.push([]); page++; y = M; }
+    y += 8;
+    const tot = (k, v, strong) => { text(cols.price - 60, y, k, { bold: strong, size: strong ? 12 : 10, align: 'right' }); text(cols.amount - 6, y, v, { bold: strong, size: strong ? 12 : 10, align: 'right' }); y += strong ? 20 : 15; };
+    tot('Subtotal', money(t.subtotal));
+    if (t.disc) tot('Discount', money(-t.disc));
+    if (t.rate) tot(`${taxLabel.value.trim() || 'Tax'} (${t.rate}%)`, money(t.tax));
+    rule(y - 2, '#999999');
+    y += 4;
+    tot(`Total due (${currency.value})`, money(t.total), true);
+    if (notes.value.trim()) { y += 18; text(M, y, 'Notes', { size: 9, color: '#666666' }); lines(M, y + 14, notes.value, { width: R - M }); }
+    if (pages.length > 1) pages.forEach((p, i) => { page = i; text(R, H - 36, `Page ${i + 1} of ${pages.length}`, { size: 8, color: '#888888', align: 'right' }); });
+    const blank = api.blank_pdf(W, H, pages.length);
+    const pdf = api.edit(blank, JSON.stringify(pages.flat()));
+    return api.set_info(pdf, JSON.stringify({ title: `Invoice ${number.value}`.trim(), author: (fromName || '').trim(), subject: 'Invoice' }));
+  };
+
+  const download = () => {
+    try {
+      const bytes = build();
+      const name = SIT.fileName(`invoice-${number.value || 'draft'}`, 'invoice') + '.pdf';
+      SIT.save(bytes, name, 'application/pdf');
+      status.replaceChildren(msg('ok', `Saved ${name} (${SIT.size(bytes.length)}).`));
+      // Ready for the next one: bump a trailing number, such as INV-0001 to INV-0002.
+      if (keep.checked) { const m = number.value.match(/^(.*?)(\d+)$/); if (m) { pending = `${m[1]}${String(+m[2] + 1).padStart(m[2].length, '0')}`; save(); } }
+    } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
+  };
+
+  // ---- Remember your own details in this browser, if you ask ----
+  let pending = null; // the next invoice number, saved for next time
+  let saveTimer;
+  const save = () => {
+    clearTimeout(saveTimer);
+    if (!keep.checked) return;
+    saveTimer = setTimeout(() => {
+      SIT.store('put', 'profile', { from: from.value, fromTax: fromTax.value, currency: currency.value, taxLabel: taxLabel.value, taxRate: taxRate.value, notes: notes.value, paper: paper.value, next: pending || number.value })
+        .then(() => { keepNote.textContent = 'Your details, currency, tax and notes are kept in this browser for next time. Clients and line items are not.'; })
+        .catch((e) => { keepNote.textContent = SIT.err(e); });
+    }, 400);
+  };
+  keep.addEventListener('change', () => {
+    if (keep.checked) save();
+    else SIT.store('clear').then(() => { keepNote.textContent = 'Nothing is kept in this browser.'; }).catch(() => {});
+  });
+
+  const fill = (d) => {
+    from.value = d.from; fromTax.value = d.fromTax; to.value = d.to; number.value = d.number; date.value = d.date; due.value = d.due;
+    currency.value = d.currency; taxLabel.value = d.taxLabel; taxRate.value = String(d.taxRate); discount.value = d.discount ? String(d.discount) : '';
+    notes.value = d.notes; paper.value = d.paper;
+    itemsBody.replaceChildren(); d.items.forEach((r) => addRow(...r));
+    update();
+  };
+  [from, fromTax, to, number, date, due, taxLabel, taxRate, discount, notes].forEach((el) => el.addEventListener('input', update));
+  [currency, paper].forEach((el) => el.addEventListener('change', update));
+  app.addEventListener('input', () => SIT.ownData(), { once: true });
+
+  const two = (a, b) => h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:8px 0' }, a, b);
+  app.append(
+    h('p', { class: 'sample' }, SIT.sampleHint('A made-up sample invoice is filled in. Replace it with your own details.')),
+    two(lab('From (your business)', from), lab('Bill to', to)),
+    two(lab('Your tax or business number (optional)', fromTax), h('div', { style: 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px' }, lab('Invoice no.', number), lab('Date', date), lab('Due', due))),
+    h('div', { class: 'scroll' }, h('table', { style: 'width:100%' },
+      h('thead', {}, h('tr', {}, ['Description', 'Qty', 'Unit price', 'Amount', ''].map((x, i) => h('th', { style: i && i < 4 ? 'text-align:right' : '' }, x)))), itemsBody)),
+    h('div', { class: 'bar' }, h('button', { type: 'button', onclick: () => { addRow(); update(); itemsBody.lastElementChild.querySelector('input').focus(); } }, '+ Add line')),
+    h('div', { class: 'bar' }, h('span', { class: 'opt' }, 'Currency'), currency, h('span', { class: 'opt' }, 'Tax'), taxLabel, taxRate, h('span', { class: 'opt' }, '%'), h('span', { class: 'opt' }, 'Discount'), discount),
+    h('div', { style: 'max-width:360px;margin-left:auto;margin-top:6px' }, totalsOut),
+    lab('Notes and payment details', notes),
+    h('div', { class: 'bar' }, paper, dl),
+    h('div', { class: 'bar' }, h('label', { class: 'opt' }, keep, ' Remember my business details in this browser'), keepNote),
+    status,
+    h('p', { class: 'sample' }, 'The invoice is made in this tab and never uploaded. Check the tax that applies to you: rates and rules depend on where you and your client are.'));
+
+  fill(SAMPLE);
+  // Saved details from an earlier visit replace the sample's business details.
+  SIT.storeReady(1500).then((ok) => ok && SIT.store('get', 'profile')).then((p) => {
+    if (!p) return;
+    keep.checked = true;
+    from.value = p.from; fromTax.value = p.fromTax; currency.value = p.currency; taxLabel.value = p.taxLabel; taxRate.value = p.taxRate; notes.value = p.notes; paper.value = p.paper;
+    if (p.next) number.value = p.next;
+    to.value = ''; itemsBody.replaceChildren(); addRow();
+    SIT.ownData();
+    keepNote.textContent = 'Your saved details are filled in.';
+    update();
+  }).catch(() => {});
+});

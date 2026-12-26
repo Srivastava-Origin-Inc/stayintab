@@ -100,6 +100,8 @@ pub struct EditItem {
     pub underline: bool,
     /// Text: each line's width in points, as measured where it was typed (for the underline).
     pub widths: Vec<f64>,
+    /// Text: "right" puts the end of each line at x instead of its start (amounts in a column).
+    pub align: String,
 }
 
 /// The standard font for a family and style: its PDF name, the resource name used for it, and
@@ -202,6 +204,12 @@ pub fn edit_pdf(bytes: &[u8], items: &[EditItem]) -> Result<(Vec<u8>, bool), Str
                             continue;
                         }
                         let base = top - size * (baseline + LINE * i as f64);
+                        let width = || match it.font.as_str() {
+                            "courier" => enc.len() as f64 * 0.6 * size,
+                            "times" => text_width(&enc, it.bold, size) * 0.9,
+                            _ => text_width(&enc, it.bold, size),
+                        };
+                        let x = if it.align == "right" { x - width() } else { x };
                         s += &format!("BT /{} {} Tf {} {} {} rg {} {} Td {} Tj ET\n", font, f(size), f(r), f(g), f(b), f(x), f(base), pdf_string(&enc));
                         if it.underline {
                             // As measured where it was typed; otherwise from the font's widths
@@ -1472,6 +1480,20 @@ mod tests {
         // The underline: a filled bar 40 pt long, under the Times line only.
         assert_eq!(all.matches(" 40 ").count(), 1, "one underline of the measured width");
         assert!(all.contains("/SitETJ 14 Tf") && all.contains("/SitECI 14 Tf") && all.contains("/SitEI 14 Tf"));
+    }
+
+    #[test]
+    fn right_aligned_text_ends_at_x() {
+        let pdf = blank_pdf_bytes(612.0, 792.0, 1).unwrap();
+        let t = |align: &str, text: &str| EditItem { page: 1, kind: "text".into(), x: 0.5, y: 0.5, text: text.into(), size: 10.0, align: align.into(), ..Default::default() };
+        let (out, _) = edit_pdf(&pdf, &[t("", "1250.00"), t("right", "1250.00"), t("right", "9.00")]).unwrap();
+        let content = all_text(&out);
+        let xs: Vec<f64> = content.lines().filter(|l| l.contains(" Td ")).map(|l| { let p: Vec<&str> = l.split(' ').collect(); let i = p.iter().position(|w| *w == "Td").unwrap(); p[i - 2].parse().unwrap() }).collect();
+        assert_eq!(xs.len(), 3, "{content}");
+        assert!((xs[0] - 306.0).abs() < 0.01, "{xs:?}");
+        let w_long = text_width(b"1250.00", false, 10.0);
+        let w_short = text_width(b"9.00", false, 10.0);
+        assert!((xs[1] + w_long - 306.0).abs() < 0.01 && (xs[2] + w_short - 306.0).abs() < 0.01, "{xs:?}");
     }
 
     #[test]

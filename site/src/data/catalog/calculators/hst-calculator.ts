@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['What are the HST rates in Canada?', '13% in Ontario, 14% in Nova Scotia (since April 1, 2025), and 15% in New Brunswick, Newfoundland and Labrador and Prince Edward Island. Other provinces charge 5% GST and, in some, a separate provincial sales tax.'],
     ['Do I need to charge HST?', 'Businesses with more than $30,000 of taxable sales over four calendar quarters must register for GST/HST; smaller ones may register voluntarily. Registrants charge it on taxable sales and can claim input tax credits.'],
   ],
-  related: ['sales-tax-calculator', 'ontario-income-tax-calculator', 'discount-calculator'],
+  related: ['invoice-generator', 'sales-tax-calculator', 'ontario-income-tax-calculator', 'discount-calculator'],
 };
 
 // The Guide sections shown below the tool.

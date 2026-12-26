@@ -39,6 +39,7 @@ const tools = {
   'ach-file-viewer': 'Every count and total matches',
   'mt940-to-csv': 'every balance adds up',
   'mt103-viewer': 'MT103 reads cleanly',
+  'invoice-generator': 'Total due (CAD)',
   'mp3-cutter': 'Keeping 0:04.0 of 0:04.0',
   'video-to-gif': ' × 270 px',
   'passport-photo': 'Top of the head (not the hair above it) on the upper line',

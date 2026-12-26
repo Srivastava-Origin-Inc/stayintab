@@ -8,6 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
+import { inflateSync } from 'node:zlib';
 
 const ENGINE = process.env.SIT_BROWSER || 'chromium';
 const PORT = 4333;
@@ -794,6 +795,25 @@ try {
   const [mp3Dl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Cut and download' }).click()]);
   const mp3Out = await readFile(await mp3Dl.path());
   check('MP3 cutter: an MP3 is cut between its frames, byte for byte, without re-encoding', mp3Dl.suggestedFilename() === 'silence-cut.mp3' && mp3Out.equals(Buffer.concat(mp3Frames.slice(50, 100))), `${mp3Dl.suggestedFilename()} ${mp3Out.length} bytes`);
+
+  // ---------- Invoice generator ----------
+  await page.goto(`${BASE}/invoice-generator/`);
+  await frame.getByText('Total due (CAD)').waitFor();
+  // 1800 + 6.5 × 85 + 3 × 29 = 2439.50; HST 13% = 317.135, rounded once to 317.14; total 2756.64.
+  check('Invoice generator: line totals, tax rounded once, and the total, in exact cents', /\$2,439\.50/.test(await frame.locator('#app').innerText()) && /\$317\.14/.test(await frame.locator('#app').innerText()) && /\$2,756\.64/.test(await frame.locator('#app').innerText()), await frame.locator('#app').innerText());
+  const [invDl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Download PDF invoice' }).click()]);
+  // The page text, with compressed streams inflated.
+  const pdfText = (buf) => {
+    const raw = buf.toString('latin1');
+    let out = raw;
+    for (const m of raw.matchAll(/stream\r?\n/g)) {
+      const start = m.index + m[0].length, end = raw.indexOf('endstream', start);
+      try { out += inflateSync(buf.subarray(start, end)).toString('latin1'); } catch { /* not compressed */ }
+    }
+    return out;
+  };
+  const invPdf = pdfText(await readFile(await invDl.path()));
+  check('Invoice generator: the PDF is named after the invoice and carries the total', invDl.suggestedFilename() === 'invoice-INV-0001.pdf' && invPdf.startsWith('%PDF') && invPdf.includes('(Total due \\(CAD\\))') && invPdf.includes('($2,756.64)'), invDl.suggestedFilename());
 
   // ---------- Continue in another tool ("Open in") ----------
   await page.goto(`${BASE}/images-to-pdf/`);

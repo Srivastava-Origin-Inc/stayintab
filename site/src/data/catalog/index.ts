@@ -30,6 +30,7 @@ import * as t_resize_image from './image/resize-image.ts';
 import * as t_convert_image from './image/convert-image.ts';
 import * as t_word_counter from './everyday/word-counter.ts';
 import * as t_mp3_cutter from './everyday/mp3-cutter.ts';
+import * as t_invoice_generator from './everyday/invoice-generator.ts';
 import * as t_jpg_to_pdf from './pdf/jpg-to-pdf.ts';
 import * as t_png_to_pdf from './pdf/png-to-pdf.ts';
 import * as t_pdf_to_png from './pdf/pdf-to-png.ts';
@@ -198,6 +199,7 @@ export const entries = [
   t_convert_image,
   t_word_counter,
   t_mp3_cutter,
+  t_invoice_generator,
   t_jpg_to_pdf,
   t_png_to_pdf,
   t_pdf_to_png,

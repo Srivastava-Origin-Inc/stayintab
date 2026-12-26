@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['Is GST charged on top of PST?', 'No. Since 2013 every province charges its provincial tax on the price before GST, so the taxes are simply added: in Quebec, 5% GST and 9.975% QST on the same price make 14.975%.'],
     ['Does every item get taxed?', 'No. Basic groceries, prescription drugs and some other items are zero-rated or exempt, and provinces with their own PST exempt other things, such as children’s clothing in some provinces. Check what you sell.'],
   ],
-  related: ['hst-calculator', 'discount-calculator', 'percentage-calculator'],
+  related: ['invoice-generator', 'hst-calculator', 'discount-calculator', 'percentage-calculator'],
 };
 
 // The Guide sections shown below the tool.
