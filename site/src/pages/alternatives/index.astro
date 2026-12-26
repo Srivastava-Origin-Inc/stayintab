@@ -1,0 +1,19 @@
+---
+// Index of the comparison pages.
+import Base from '../../layouts/Base.astro';
+import { alternatives, CHECKED } from '../../data/alternatives';
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://stayintab.com/' },
+  { '@type': 'ListItem', position: 2, name: 'Compare', item: 'https://stayintab.com/alternatives/' } ] }];
+---
+<Base title="Private alternatives to popular online tools" description="How StayInTab compares with Smallpdf, iLovePDF, TinyPNG and remove.bg: the same everyday jobs, done in your browser so files are never uploaded." jsonld={jsonld}>
+  <p class="crumbs"><a href="/">Home</a></p>
+  <h1>Private alternatives to popular online tools</h1>
+  <div class="prose">
+    <p class="lede">Most online file tools upload what you give them and process it on their servers. StayInTab does the same everyday jobs in your browser, so the file never leaves your device. These pages compare it fairly with the services people know, including where they are the better choice.</p>
+    <ul>
+      {alternatives.map((a) => <li><a href={`/alternatives/${a.slug}/`}>{a.h1.replace('A private', 'Private')}</a>. {a.description}</li>)}
+    </ul>
+    <p class="sample">Compared in {CHECKED}. Product names are trademarks of their owners; StayInTab is not affiliated with them.</p>
+  </div>
+</Base>

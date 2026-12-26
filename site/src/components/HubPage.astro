@@ -4,12 +4,14 @@ import Base from '../layouts/Base.astro';
 import Tile from './Tile.astro';
 import { mainTools, tools, hubs, bySlug, type Hub } from '../data/tools';
 import { hubGuides } from '../data/hub-guides';
+import { alternatives } from '../data/alternatives';
 interface Props { hub: Hub }
 const key = Astro.props.hub;
 const hub = hubs[key];
 const list = mainTools().filter((t) => t.hub === key);
 const pairs = tools.filter((t) => t.hub === key && t.variantOf);
 const guide = hubGuides[key];
+const compared = alternatives.filter((a) => a.hub === key);
 for (const c of guide.choose) if (!bySlug[c.slug]) throw new Error(`hub-guides.ts, ${key}: no tool called ${c.slug}`);
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
   { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://stayintab.com/' },
@@ -38,4 +40,10 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', i
       </>
     ))}
   </section>
+  {compared.length > 0 && (
+    <section class="pairs">
+      <h2>Compared with services you may know</h2>
+      <ul>{compared.map((a) => <li><a href={`/alternatives/${a.slug}/`}>{a.product} alternative</a></li>)}</ul>
+    </section>
+  )}
 </Base>

@@ -61,6 +61,15 @@ try {
   const counts = await home.evaluate(() => [...document.querySelectorAll('.cards.group')].map((g) => [...g.children].filter((c) => c.offsetParent).length));
   check('home page: at most four tools a group, none empty', counts.length === 6 && counts.every((n) => n >= 1 && n <= 4), JSON.stringify(counts));
   check('home page: no sideways scrolling', (await home.evaluate(overflow)) <= 1);
+  const others = ['/about/', '/privacy/', '/alternatives/', ...readdirSync(new URL('../dist/alternatives/', import.meta.url)).filter((d) => !d.includes('.')).map((d) => `/alternatives/${d}/`)];
+  const wideOther = [];
+  for (const path of others) {
+    await home.goto(`${BASE}${path}`);
+    await waitForFonts(home);
+    const o = await home.evaluate(overflow);
+    if (o > 1) wideOther.push(`${path} +${o}px`);
+  }
+  check(`about, privacy and ${others.length - 3} comparison pages: no sideways scrolling`, wideOther.length === 0, wideOther.join('\n   '));
   await browser.close();
 } finally {
   server.kill();

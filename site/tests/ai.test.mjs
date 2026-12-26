@@ -295,6 +295,24 @@ check('self-contained: nothing is loaded from another host', () => {
   walk('');
   assert.deepEqual(bad, [], 'external loads');
 });
+// Comparison pages name other companies' products: each claim about them links to its source,
+// each page says where the other product is the better choice, and every tool it lists exists.
+check('every comparison page cites its sources, is fair, and links only to real tools', () => {
+  const dirs = readdirSync(new URL('alternatives/', dist)).filter((d) => !d.includes('.'));
+  assert.ok(dirs.length >= 4, `${dirs.length} comparison pages`);
+  const src = readFileSync(new URL('../src/data/alternatives.ts', import.meta.url), 'utf8');
+  for (const m of src.matchAll(/source: '([^']*)'/g)) assert.match(m[1], /^https:\/\//, 'sources are https links');
+  const index = read('alternatives/index.html');
+  for (const d of dirs) {
+    const html = read(`alternatives/${d}/index.html`);
+    assert.ok(index.includes(`href="/alternatives/${d}/"`), `${d} is listed on the index`);
+    assert.match(html, /is the better choice<\/h2>/, `${d} says when the other product is better`);
+    assert.match(html, /not affiliated/, `${d} carries the trademark note`);
+    for (const [, slug] of html.matchAll(/class="card" href="\/([a-z0-9-]+)\/"/g)) assert.ok(slugs.includes(slug), `${d} links to ${slug}, which is not a tool`);
+    assert.ok((html.match(/class="card"/g) || []).length >= 5, `${d} lists the tools that do the same jobs`);
+  }
+});
+
 check('sandbox pages are not in the sitemap', () => {
   assert.ok(!read('sitemap-0.xml').includes('/sandbox/'));
   assert.ok(existsSync(new URL('sitemap-index.xml', dist)));

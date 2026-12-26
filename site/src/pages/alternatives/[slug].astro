@@ -1,0 +1,64 @@
+---
+// A fair comparison with a well-known online tool (src/data/alternatives.ts).
+import Base from '../../layouts/Base.astro';
+import Tile from '../../components/Tile.astro';
+import { bySlug, hubs } from '../../data/tools';
+import { alternatives, CHECKED, type Alternative } from '../../data/alternatives';
+
+export function getStaticPaths() {
+  return alternatives.map((a) => ({ params: { slug: a.slug }, props: { alt: a } }));
+}
+const { alt } = Astro.props as { alt: Alternative };
+const url = `https://stayintab.com/alternatives/${alt.slug}/`;
+const tools = alt.tools.map((s) => bySlug[s] ?? (() => { throw new Error(`alternatives.ts, ${alt.slug}: no tool called ${s}`); })());
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: alt.faq.map(([q, a]) => ({
+    '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://stayintab.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Compare', item: 'https://stayintab.com/alternatives/' },
+    { '@type': 'ListItem', position: 3, name: `${alt.product} alternative`, item: url } ] },
+];
+---
+<Base title={alt.title} description={alt.description} jsonld={jsonld}>
+  <p class="crumbs"><a href="/">Home</a> › <a href="/alternatives/">Compare</a></p>
+  <h1>{alt.h1}</h1>
+  <div class="prose">
+    {alt.intro.map((p, i) => <p class={i === 0 ? 'lede' : ''}>{p}</p>)}
+  </div>
+  <div class="group-head"><h2>Tools that do the same jobs</h2><a href={hubs[alt.hub].path}>See all {hubs[alt.hub].name}</a></div>
+  <div class="cards">
+    {tools.map((t) => (
+      <a class="card" href={`/${t.slug}/`}><Tile tool={t} size="lg" /><div><strong>{t.name}</strong><span class="b">{t.blurb}</span></div></a>
+    ))}
+  </div>
+  <h2>{alt.product} and StayInTab side by side</h2>
+  <div class="scroll">
+    <table class="cmp">
+      <thead><tr><th></th><th>{alt.product}</th><th>StayInTab</th></tr></thead>
+      <tbody>{alt.rows.map(([k, a, b]) => <tr><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <div class="prose">
+    {alt.facts.length > 0 && <>
+      <h2>What {alt.product} says about your files</h2>
+      <ul>{alt.facts.map((f) => <li>{f.text} <a href={f.source} rel="nofollow noopener">Source</a>.</li>)}</ul>
+    </>}
+    <h2>When {alt.product} is the better choice</h2>
+    <p>StayInTab does not do everything. {alt.product} also offers:</p>
+    <ul>{alt.missing.map((m) => <li>{m}</li>)}</ul>
+    <p>Choose {alt.product} when:</p>
+    <ul>{alt.chooseThem.map((c) => <li>{c}</li>)}</ul>
+    <h2>Questions</h2>
+    {alt.faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}
+    <p class="sample">Compared in {CHECKED} from {alt.product}’s own published information. {alt.product} is a trademark of its owner, used here only to name the product; StayInTab is not affiliated with it. Something out of date? <a href="https://github.com/Srivastava-Origin-Inc/stayintab/issues">Tell us</a>.</p>
+  </div>
+</Base>
+<style>
+  table.cmp{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+  table.cmp th,table.cmp td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.cmp thead th{font-size:14px}
+  table.cmp tbody th{font-weight:600;width:34%}
+  table.cmp td:last-child{color:var(--ink)}
+  h2{margin-top:36px}
+</style>
