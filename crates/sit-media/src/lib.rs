@@ -163,8 +163,15 @@ pub fn parse(b: &[u8]) -> Result<Mp3, String> {
             _ => at += 1,
         }
     }
+    // Random bytes in other files (video, WAV, ZIP) can look like a pair of frame headers. A real
+    // MP3 starts with its frames, right after any tags, and frames fill nearly all of it.
+    let not_mp3 = "This does not look like an MP3 file: no MPEG audio frames were found.";
     if frames.len() < 2 {
-        return Err("This does not look like an MP3 file: no MPEG audio frames were found.".into());
+        return Err(not_mp3.into());
+    }
+    let covered: usize = frames.iter().map(|(_, h)| h.len).sum();
+    if frames[0].0 - id3v2 > 4096 || covered * 10 < (end - id3v2) * 9 {
+        return Err(not_mp3.into());
     }
     // The first frame may be a Xing/Info or VBRI header: metadata, no audio.
     let (o, hd) = frames[0];
@@ -326,6 +333,14 @@ mod tests {
         b.extend(mp3(30, false));
         assert_eq!(info_str(&b)["frames"], 30);
         assert_eq!(info_str(b"RIFF....WAVEfmt ")["ok"], false);
+        // Two chained frame headers buried in other data do not make an MP3.
+        let mut fake = vec![7u8; 50_000];
+        let two: Vec<u8> = [frame(false), frame(false)].concat();
+        fake.splice(20_000..20_000, two.iter().copied());
+        assert_eq!(info_str(&fake)["ok"], false);
+        let mut late = vec![7u8; 10_000];
+        late.extend(mp3(30, false));
+        assert_eq!(info_str(&late)["ok"], false, "frames must start near the beginning");
         assert!(cut_bytes(&mp3(30, false), 5.0, 5.001, false).is_err());
     }
 

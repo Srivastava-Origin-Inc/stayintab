@@ -115,7 +115,8 @@ check('every group page has a guide to choosing a tool, with links', () => {
 });
 
 check('the About page names every tool that may start a background worker', () => {
-  const about = read('about/index.html');
+  // In the page's own text: every page's menu lists every tool, which would make this pass anyway.
+  const about = read('about/index.html').split('<div class="prose">')[1].split('</div>')[0];
   const missing = [];
   for (const { entry } of toolEntries) {
     if (!/worker: true/.test(entry)) continue;

@@ -48,11 +48,12 @@ SIT.mount((app, api) => {
   // ---- Money in cents, never floating point ----
   const cents = (v) => { const n = Number(String(v).replace(/[, ]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
   const qtyOf = (v) => { const n = Number(String(v).replace(/[, ]/g, '')); return Number.isFinite(n) ? n : NaN; };
-  const money = (c) => {
+  // On screen a true minus sign; in the PDF a hyphen, which its standard fonts can show.
+  const money = (c, ascii) => {
     const code = currency.value, digits = code === 'JPY' ? 0 : 2;
     const s = (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
     const sym = SYMBOL[code];
-    return (c < 0 ? '−' : '') + (sym ? sym + s : `${code} ${s}`);
+    return (c < 0 ? (ascii ? '-' : '−') : '') + (sym ? sym + s : `${code} ${s}`);
   };
   const totals = () => {
     const rows = [...itemsBody.children].map((tr) => {
@@ -99,6 +100,7 @@ SIT.mount((app, api) => {
 
   // ---- The PDF: laid out in points, drawn with the standard fonts every PDF reader has ----
   const build = () => {
+    const pmoney = (c) => money(c, true);
     const t = totals();
     const [W, H] = paper.value === 'a4' ? [595.28, 841.89] : [612, 792];
     const M = 50, R = W - M;
@@ -159,21 +161,31 @@ SIT.mount((app, api) => {
       if (y + desc.length * 13 > H - 120) { pages.push([]); page++; y = M; header(); }
       desc.forEach((l, i) => text(M + 6, y + i * 13, l));
       text(cols.qty, y, r.qty, { align: 'right' });
-      if (Number.isFinite(r.price)) text(cols.price, y, money(r.price), { align: 'right' });
-      if (Number.isFinite(r.amount)) text(cols.amount - 6, y, money(r.amount), { align: 'right' });
+      if (Number.isFinite(r.price)) text(cols.price, y, pmoney(r.price), { align: 'right' });
+      if (Number.isFinite(r.amount)) text(cols.amount - 6, y, pmoney(r.amount), { align: 'right' });
       y += desc.length * 13 + 6;
       rule(y - 3, '#e3e6ec');
     }
     if (y > H - 200) { pages.push([]); page++; y = M; }
     y += 8;
     const tot = (k, v, strong) => { text(cols.price - 60, y, k, { bold: strong, size: strong ? 12 : 10, align: 'right' }); text(cols.amount - 6, y, v, { bold: strong, size: strong ? 12 : 10, align: 'right' }); y += strong ? 20 : 15; };
-    tot('Subtotal', money(t.subtotal));
-    if (t.disc) tot('Discount', money(-t.disc));
-    if (t.rate) tot(`${taxLabel.value.trim() || 'Tax'} (${t.rate}%)`, money(t.tax));
+    tot('Subtotal', pmoney(t.subtotal));
+    if (t.disc) tot('Discount', pmoney(-t.disc));
+    if (t.rate) tot(`${taxLabel.value.trim() || 'Tax'} (${t.rate}%)`, pmoney(t.tax));
     rule(y - 2, '#999999');
     y += 4;
-    tot(`Total due (${currency.value})`, money(t.total), true);
-    if (notes.value.trim()) { y += 18; text(M, y, 'Notes', { size: 9, color: '#666666' }); lines(M, y + 14, notes.value, { width: R - M }); }
+    tot(`Total due (${currency.value})`, pmoney(t.total), true);
+    if (notes.value.trim()) {
+      y += 18;
+      if (y + 40 > H - 60) { pages.push([]); page++; y = M; }
+      text(M, y, 'Notes', { size: 9, color: '#666666' });
+      y += 14;
+      // Line by line, onto a new page when this one is full, so no payment detail is cut off.
+      for (const l of wrap(notes.value, R - M, 10)) {
+        if (y + 13 > H - 50) { pages.push([]); page++; y = M; }
+        text(M, y, l); y += 13;
+      }
+    }
     if (pages.length > 1) pages.forEach((p, i) => { page = i; text(R, H - 36, `Page ${i + 1} of ${pages.length}`, { size: 8, color: '#888888', align: 'right' }); });
     const blank = api.blank_pdf(W, H, pages.length);
     const pdf = api.edit(blank, JSON.stringify(pages.flat()));
@@ -186,8 +198,11 @@ SIT.mount((app, api) => {
       const name = SIT.fileName(`invoice-${number.value || 'draft'}`, 'invoice') + '.pdf';
       SIT.save(bytes, name, 'application/pdf');
       status.replaceChildren(msg('ok', `Saved ${name} (${SIT.size(bytes.length)}).`));
-      // Ready for the next one: bump a trailing number, such as INV-0001 to INV-0002.
-      if (keep.checked) { const m = number.value.match(/^(.*?)(\d+)$/); if (m) { pending = `${m[1]}${String(+m[2] + 1).padStart(m[2].length, '0')}`; save(); } }
+      // Ready for the next one: bump a trailing number, such as INV-0001 to INV-0002. Worked out
+      // whether or not Remember is ticked yet, so ticking it later saves the right next number.
+      const m = number.value.match(/^(.*?)(\d+)$/);
+      pending = m ? `${m[1]}${String(+m[2] + 1).padStart(m[2].length, '0')}` : null;
+      save();
     } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
   };
 
@@ -216,6 +231,8 @@ SIT.mount((app, api) => {
     update();
   };
   [from, fromTax, to, number, date, due, taxLabel, taxRate, discount, notes].forEach((el) => el.addEventListener('input', update));
+  // A number typed by hand replaces the one worked out after the last download.
+  number.addEventListener('input', () => { pending = null; save(); });
   [currency, paper].forEach((el) => el.addEventListener('change', update));
   app.addEventListener('input', () => SIT.ownData(), { once: true });
 

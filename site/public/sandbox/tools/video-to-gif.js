@@ -13,6 +13,7 @@ SIT.mount((app, api) => {
   const fpsSel = h('select', { id: 'fps', 'aria-label': 'Frames per second' }, [5, 8, 10, 12, 15].map((v) => h('option', { value: String(v), selected: v === 10 }, `${v} frames a second`)));
   const colorSel = h('select', { id: 'colors', 'aria-label': 'Colours' }, [[256, 'Best colours'], [128, 'Fewer colours (smaller)'], [64, 'Fewest colours (smallest)']].map(([v, l]) => h('option', { value: String(v) }, l)));
   const info = h('p', { class: 'sample' });
+  const limitNote = h('div'); // the frame-limit warning, apart from build progress and results
   const status = h('div');
   const result = h('div');
   const make = h('button', { type: 'button', class: 'primary', disabled: true, onclick: () => build() }, 'Make GIF');
@@ -31,7 +32,7 @@ SIT.mount((app, api) => {
     const { w, h: hh } = size();
     info.textContent = `${span().toFixed(1)} s of ${(video.duration || 0).toFixed(1)} s · ${n} frames · ${w} × ${hh} px`;
     make.disabled = n < 1 || n > MAX_FRAMES;
-    status.replaceChildren(...(n > MAX_FRAMES ? [msg('note', `That is ${n} frames; a GIF here can have up to ${MAX_FRAMES}. Choose a shorter part, or fewer frames a second.`)] : []));
+    limitNote.replaceChildren(...(n > MAX_FRAMES ? [msg('note', `That is ${n} frames; a GIF here can have up to ${MAX_FRAMES}. Choose a shorter part, or fewer frames a second.`)] : []));
   };
 
   const seek = (t) => new Promise((ok, bad) => {
@@ -47,6 +48,7 @@ SIT.mount((app, api) => {
     const mine = ++running;
     make.disabled = true; video.pause();
     const fps = +fpsSel.value, start = Math.max(0, +startIn.value), n = Math.ceil(span() * fps);
+    if (n < 1 || n > MAX_FRAMES) { sync(); return; }
     const { w, h: hh } = size();
     const c = h('canvas', { width: String(w), height: String(hh) });
     const g = c.getContext('2d', { willReadFrequently: true });
@@ -55,7 +57,7 @@ SIT.mount((app, api) => {
     try {
       maker = new api.GifMaker(w, hh, Math.round(100 / fps), +colorSel.value);
       for (let i = 0; i < n; i++) {
-        if (mine !== running) return;
+        if (mine !== running) { status.replaceChildren(); return; }
         status.replaceChildren(msg('note', `Frame ${i + 1} of ${n}…`));
         await seek(Math.min(start + i / fps, video.duration - 0.001));
         g.drawImage(video, 0, 0, w, hh);
@@ -73,11 +75,12 @@ SIT.mount((app, api) => {
       status.replaceChildren(msg('bad', SIT.err(e)));
     } finally {
       if (maker) maker.free();
-      make.disabled = false;
+      sync(); // the button follows the current selection, not just "the build ended"
     }
   };
 
   const open = (f, sample) => {
+    running++; // a GIF still being made from the previous video stops at its next frame
     if (src) URL.revokeObjectURL(src.url);
     if (!sample) SIT.ownData();
     src = { name: f.name || 'video', url: URL.createObjectURL(new Blob([f.bytes], { type: f.type || 'video/mp4' })), sample };
@@ -110,7 +113,7 @@ SIT.mount((app, api) => {
     video,
     h('div', { class: 'bar' }, h('span', { class: 'opt' }, 'From'), startIn, setStart, h('span', { class: 'opt' }, 'to'), endIn, setEnd, h('span', { class: 'opt' }, 'seconds')),
     h('div', { class: 'bar' }, widthSel, fpsSel, colorSel),
-    info,
+    info, limitNote,
     h('div', { class: 'bar' }, make),
     status, result,
     h('p', { class: 'sample' }, 'The video is played and turned into a GIF inside this tab; it is not uploaded. GIFs have at most 256 colours a frame, so smooth gradients can look banded: that is the format, not a fault.'));

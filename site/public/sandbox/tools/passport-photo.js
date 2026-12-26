@@ -85,6 +85,7 @@ SIT.mount((app, api) => {
   // ---- Finding the face (a model that runs in this tab) ----
   const findFace = async () => {
     if (!src || src.sample) return;
+    const forSrc = src; // a different photo opened meanwhile makes this result stale
     faceBtn.disabled = true;
     status.replaceChildren(msg('note', 'Finding your face (the face finder loads once, about 3 MB)…'));
     await SIT.settle();
@@ -96,6 +97,7 @@ SIT.mount((app, api) => {
       const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src.img.bitmap, 0, 0, c.width, c.height);
       rgba = new Uint8Array(g.getImageData(0, 0, c.width, c.height).data.buffer);
       const r = SIT.parse(await eng.calls.detect(rgba, c.width, c.height, JSON.stringify({ threshold: 0.7, tiles: false })));
+      if (src !== forSrc) return;
       if (!r.ok) throw new Error(r.error);
       if (!r.faces.length) {
         face = null;
@@ -112,23 +114,27 @@ SIT.mount((app, api) => {
           ? 'More than one face found: the largest is used. A passport photo should show only you.'
           : 'Face found and placed. Check the lines and adjust if needed: the top of the head is estimated.'));
       }
-      render();
-    } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
+    } catch (e) { if (src === forSrc) status.replaceChildren(msg('bad', SIT.err(e))); }
     faceBtn.disabled = false;
+    render(); // also after a failure, so the preview always shows the photo that will be saved
   };
 
   // ---- Background (the AI cut-out, run once per photo) ----
   const applyBg = async () => {
     if (!src || bgSel.value === 'keep') { render(); return; }
     if (cut && cut.bg === bgSel.value) { render(); return; }
+    const forSrc = src; // results for a photo that has since been replaced are dropped
     try {
       if (!alpha) {
         status.replaceChildren(msg('note', 'Separating you from the background (the AI model loads once, about 6.5 MB)…'));
         await SIT.settle();
         const { calls } = await SIT.workerEngine('sit-bgai', 'sitAi', ['warm_up', 'detect', 'compose']);
         await calls.warm_up();
-        const det = await calls.detect(src.img.rgba, src.img.w, src.img.h);
-        alpha = await calls.compose(src.img.rgba, src.img.w, src.img.h, det, JSON.stringify({ refine: true, fill: true, level: 0.5 }));
+        const det = await calls.detect(forSrc.img.rgba, forSrc.img.w, forSrc.img.h);
+        if (src !== forSrc) return;
+        const a = await calls.compose(forSrc.img.rgba, forSrc.img.w, forSrc.img.h, det, JSON.stringify({ refine: true, fill: true, level: 0.5 }));
+        if (src !== forSrc) return;
+        alpha = a;
       }
       const fill = bgSel.value === 'grey' ? [230, 230, 230] : [255, 255, 255];
       const out = new Uint8ClampedArray(src.img.rgba);
@@ -137,9 +143,10 @@ SIT.mount((app, api) => {
         out[j] = out[j] * a + fill[0] * (1 - a); out[j + 1] = out[j + 1] * a + fill[1] * (1 - a); out[j + 2] = out[j + 2] * a + fill[2] * (1 - a); out[j + 3] = 255;
       }
       const bitmap = await createImageBitmap(new ImageData(out, src.img.w, src.img.h));
+      if (src !== forSrc) return;
       cut = { bg: bgSel.value, bitmap };
       status.replaceChildren(msg('ok', 'Background replaced, in this tab. Check the edges around the hair.'));
-    } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
+    } catch (e) { if (src === forSrc) status.replaceChildren(msg('bad', SIT.err(e))); }
     render();
   };
 

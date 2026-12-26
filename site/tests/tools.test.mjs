@@ -770,6 +770,11 @@ try {
   await frame.getByText(/× 270 px/).waitFor({ timeout: 20000 });
   await frame.getByRole('button', { name: 'Make GIF' }).click();
   await frame.getByText('GIF made').waitFor({ timeout: 60000 });
+  await frame.locator('#end').fill('0');
+  await frame.locator('#end').dispatchEvent('input');
+  check('Video to GIF: after a GIF is made, an empty selection still keeps Make GIF off', await frame.getByRole('button', { name: 'Make GIF' }).isDisabled());
+  await frame.locator('#end').fill('3');
+  await frame.locator('#end').dispatchEvent('input');
   const [gifDl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Download GIF' }).click()]);
   const gifBytes = await readFile(await gifDl.path());
   const gifFrames = gifBytes.toString('latin1').split('\x21\xf9\x04').length - 1; // graphic control blocks, one per frame
@@ -818,6 +823,11 @@ try {
     return out;
   };
   const invPdf = pdfText(await readFile(await invDl.path()));
+  await frame.locator('#discount').fill('100');
+  const [discDl] = await Promise.all([page.waitForEvent('download'), frame.getByRole('button', { name: 'Download PDF invoice' }).click()]);
+  const discPdf = pdfText(await readFile(await discDl.path()));
+  check('Invoice generator: a discount prints as a negative amount the PDF fonts can show', discPdf.includes('(-$100.00)') && !discPdf.includes('?$'), (discPdf.match(/\([^)]*100\.00\)/g) || []).join(' '));
+  await frame.locator('#discount').fill('');
   check('Invoice generator: the PDF is named after the invoice and carries the total', invDl.suggestedFilename() === 'invoice-INV-0001.pdf' && invPdf.startsWith('%PDF') && invPdf.includes('(Total due \\(CAD\\))') && invPdf.includes('($2,756.64)'), invDl.suggestedFilename());
 
   // ---------- Continue in another tool ("Open in") ----------
