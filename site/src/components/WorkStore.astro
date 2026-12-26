@@ -32,4 +32,34 @@
     });
   };
   (window as unknown as { sitWorkStore: typeof store }).sitWorkStore = store;
+
+  // A file on its way from one tool to another ("Open in"): one item, under a key no tool's own
+  // storage can reach (tools' keys start with their path). The next tool takes it and it is
+  // deleted at once; one never taken is deleted after 15 minutes, the next time a tool page opens.
+  const HANDOFF = 'handoff';
+  const MAX_AGE = 15 * 60 * 1000;
+  type Handoff = { name: string; type: string; bytes: ArrayBuffer; at: number };
+  const tx = async <T,>(mode: IDBTransactionMode, fn: (st: IDBObjectStore) => IDBRequest | void): Promise<T | undefined> => {
+    const d = await db();
+    return new Promise((ok, bad) => {
+      const t = d.transaction('items', mode);
+      const req = fn(t.objectStore('items'));
+      t.oncomplete = () => ok(req ? (req.result as T) : undefined);
+      t.onerror = () => bad(t.error);
+      t.onabort = () => bad(t.error || new Error('Not enough space in this browser.'));
+    });
+  };
+  const handoff = {
+    put: (h: Omit<Handoff, 'at'>) => tx<void>('readwrite', (st) => { st.put({ ...h, at: Date.now() }, HANDOFF); }),
+    take: async (): Promise<Handoff | null> => {
+      const h = await tx<Handoff>('readonly', (st) => st.get(HANDOFF)).catch(() => undefined);
+      if (h) await tx<void>('readwrite', (st) => { st.delete(HANDOFF); }).catch(() => {});
+      return h && Date.now() - h.at < MAX_AGE ? h : null;
+    },
+    sweep: async () => {
+      const h = await tx<Handoff>('readonly', (st) => st.get(HANDOFF)).catch(() => undefined);
+      if (h && Date.now() - h.at >= MAX_AGE) await tx<void>('readwrite', (st) => { st.delete(HANDOFF); }).catch(() => {});
+    },
+  };
+  (window as unknown as { sitHandoff: typeof handoff }).sitHandoff = handoff;
 </script>

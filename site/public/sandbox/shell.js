@@ -65,6 +65,12 @@
     if (port || e.source !== parent || !e.data || e.data.sitPort !== 1 || !e.ports[0]) return;
     port = e.ports[0];
     port.onmessage = (ev) => {
+      const o = ev.data && ev.data.sitOpen;
+      if (o && typeof o.name === 'string' && typeof o.type === 'string' && o.bytes instanceof ArrayBuffer) {
+        pendingOpen = { name: o.name, type: o.type, bytes: new Uint8Array(o.bytes) };
+        deliverOpen();
+        return;
+      }
       const r = ev.data && ev.data.sitStoreReply;
       const p = r && storeWait.get(r.id);
       if (!p) return;
@@ -113,8 +119,41 @@
   // A safe download name from user-supplied text: letters, digits, dot, dash, underscore.
   SIT.fileName = (s, fallback) => (String(s || '').replace(/[^\w.-]+/g, '_').replace(/^[._]+/, '').slice(0, 80) || fallback);
 
+  // A file handed over from another tool ("Open in" under the tool that made it): the page sends
+  // it over the private channel, and it goes to this tool's own file button as if chosen there.
+  // A button for several files is preferred, then the first one that takes the file's type.
+  // It is given once the tool has settled (no change on screen for a moment), the point at which a
+  // person would open their own file, so a sample still loading cannot replace it.
+  let pendingOpen = null;
+  let settling = null;
+  const settled = () => settling || (settling = new Promise((ok) => {
+    const app = document.getElementById('app');
+    let quiet = 0;
+    const done = () => { mo.disconnect(); clearTimeout(quiet); clearTimeout(cap); ok(); };
+    const mo = new MutationObserver(() => { clearTimeout(quiet); quiet = setTimeout(done, 400); });
+    if (app) mo.observe(app, { childList: true, subtree: true, characterData: true });
+    quiet = setTimeout(done, 400);
+    const cap = setTimeout(done, 8000);
+  }));
+  const openers = [];
+  const takes = (accept, f) => accept.split(',').map((a) => a.trim().toLowerCase()).some((a) =>
+    a === f.type || (a.endsWith('/*') && f.type.startsWith(a.slice(0, -1))) || (a.startsWith('.') && f.name.toLowerCase().endsWith(a)));
+  const deliverOpen = async () => {
+    if (!pendingOpen) return;
+    await settled();
+    if (!pendingOpen) return;
+    const f = pendingOpen;
+    const o = openers.filter((x) => takes(x.accept, f)).sort((a, b) => b.many - a.many)[0];
+    if (!o) return; // no button yet (the tool is still starting) or none for this type
+    pendingOpen = null;
+    SIT.ownData();
+    o.fn(f);
+  };
+  const addOpener = (accept, many, fn) => { openers.push({ accept, many, fn }); setTimeout(deliverOpen, 0); };
+
   // Returns a button that opens a local file and calls onFile({name, text, bytes}).
   SIT.fileButton = (label, accept, onFile, asBytes) => {
+    addOpener(accept, 0, (f) => onFile(asBytes ? { name: f.name, bytes: f.bytes } : { name: f.name, text: new TextDecoder().decode(f.bytes) }));
     const input = SIT.h('input', { type: 'file', accept, hidden: true });
     input.addEventListener('change', async () => {
       const f = input.files && input.files[0];
@@ -133,6 +172,7 @@
   // Several local files: a button plus drag-and-drop onto the tool. onFiles gets
   // [{name, type, size, bytes}] in the order chosen.
   SIT.filesButton = (label, accept, onFiles) => {
+    addOpener(accept, 1, (f) => onFiles([{ name: f.name, type: f.type, size: f.bytes.length, bytes: f.bytes }]));
     const input = SIT.h('input', { type: 'file', accept, multiple: true, hidden: true });
     const read = async (list) => {
       const out = [];

@@ -5,6 +5,17 @@ interface Props { slug: string; name: string; height: number; print?: boolean }
 const { slug, name, height, print = false } = Astro.props;
 import WorkStore from './WorkStore.astro';
 import { BUILD } from '../data/build';
+import { bySlug } from '../data/tools';
+// Where a file this tool made can go next ("Open in", under the tool). Each of these tools takes
+// the file into its own file button (shell.js). Not this tool itself.
+const NEXT: Record<string, string[]> = {
+  pdf: ['compress-pdf', 'merge-pdf', 'sign-pdf', 'organize-pdf', 'split-pdf', 'add-page-numbers', 'watermark-pdf', 'protect-pdf', 'redact-pdf', 'pdf-to-jpg'],
+  image: ['compress-image', 'resize-image', 'convert-image', 'images-to-pdf', 'remove-background', 'add-text-to-image'],
+};
+const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list.filter((s) => s !== slug).map((s) => {
+  if (!bySlug[s]) throw new Error(`ToolFrame NEXT: no tool called ${s}`);
+  return [s, bySlug[s].name];
+})]));
 ---
 <!-- The header badge says nothing leaves the tab; here, just where the tool runs. -->
 <div class="frame-note">
@@ -20,7 +31,7 @@ import { BUILD } from '../data/build';
   loading="eager"
   style={`height:${height}px`}
   data-tool-frame></iframe>
-<p class="saved" role="status" aria-live="polite" hidden></p>
+<p class="saved" role="status" aria-live="polite" hidden data-next={JSON.stringify(next)}></p>
 <WorkStore />
 <p class="report"><Fragment set:html="<!--email_off-->" />Something wrong or confusing? <a href={`mailto:hello@stayintab.com?subject=${encodeURIComponent(`StayInTab: ${name}`)}`}>Tell us</a>.<Fragment set:html="<!--/email_off-->" /></p>
 <script>
@@ -82,6 +93,23 @@ import { BUILD } from '../data/build';
       box.addEventListener('change', () => localStorage.setItem(ASK, box.checked ? '1' : '0'));
       kids.push(' · ', folder, ' · ', el('label', {}, box, ' Always ask where to save'));
     }
+    // Continue in another tool with this file, without downloading and opening it again.
+    const kind = type === 'application/pdf' ? 'pdf' : /^image\/(png|jpeg|webp)$/.test(type) ? 'image' : '';
+    const targets: [string, string][] = kind ? (JSON.parse(note.dataset.next || '{}')[kind] || []) : [];
+    if (targets.length) {
+      const links = targets.map(([s, label]) => {
+        const a = el('a', { href: `/${s}/#open` }, label);
+        a.addEventListener('click', async (e) => {
+          e.preventDefault();
+          try {
+            await (window as unknown as { sitHandoff: { put: (h: object) => Promise<void> } }).sitHandoff.put({ name, type, bytes: await blob.arrayBuffer() });
+            location.href = `/${s}/#open`;
+          } catch { a.replaceWith(`${label} (this browser’s storage is not available)`); }
+        });
+        return a;
+      });
+      kids.push(el('br'), 'Open in: ', ...links.flatMap((a, i) => (i ? [' · ', a] : [a])));
+    }
     note.replaceChildren(...kids);
     note.hidden = false;
   };
@@ -117,8 +145,22 @@ import { BUILD } from '../data/build';
   });
   // Files come over a private channel, one per frame load, not as window messages: other scripts on
   // this page (Cloudflare's, and any added later) could listen to those. See SIT.save in shell.js.
+  // A file handed over from the tool before ("Open in"): sent over every channel offered to the
+  // frame, since it keeps only the first one that reaches it.
+  const channels: MessagePort[] = [];
+  let incoming: { name: string; type: string; bytes: ArrayBuffer } | null = null;
+  const sendIncoming = (p: MessagePort) => { if (incoming) p.postMessage({ sitOpen: { name: incoming.name, type: incoming.type, bytes: incoming.bytes.slice(0) } }); };
+  // After a turn, so WorkStore's script (which defines sitHandoff) has run whatever the order.
+  setTimeout(() => {
+    const hand = (window as unknown as { sitHandoff?: { take: () => Promise<typeof incoming>; sweep: () => Promise<void> } }).sitHandoff;
+    if (location.hash === '#open' && hand) {
+      history.replaceState(null, '', location.pathname + location.search);
+      hand.take().then((h) => { if (h) { incoming = h; channels.forEach(sendIncoming); } });
+    } else hand?.sweep();
+  }, 0);
   const connect = (f: HTMLIFrameElement) => {
     const ch = new MessageChannel();
+    channels.push(ch.port1);
     ch.port1.onmessage = (e) => {
       if (e.data?.sitDownload && typeof e.data.sitDownload === 'object') save(f, e.data.sitDownload);
       const m = e.data?.sitStore;
@@ -130,6 +172,7 @@ import { BUILD } from '../data/build';
       }
     };
     f.contentWindow?.postMessage({ sitPort: 1 }, '*', [ch.port2]);
+    sendIncoming(ch.port1);
   };
   // On load, and now in case a frame finished loading before this script ran. A frame keeps the
   // first channel it gets, so a second one to the same frame is simply unused.

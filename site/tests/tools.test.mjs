@@ -728,6 +728,21 @@ try {
   const wFit = await widthAt();
   check('Compress PDF: zoom changes the page size', Math.abs(w400 / w200 - 2) < 0.05 && Math.abs(w200 / wFit - 2) < 0.05, `${wFit} ${w200} ${w400}`);
 
+  // ---------- Continue in another tool ("Open in") ----------
+  await page.goto(`${BASE}/images-to-pdf/`);
+  await frame.getByRole('button', { name: /Make PDF/ }).waitFor();
+  await frame.getByRole('button', { name: /Make PDF/ }).click();
+  await page.locator('p.saved a', { hasText: 'Compress PDF' }).waitFor();
+  await page.locator('p.saved a', { hasText: 'Compress PDF' }).click();
+  await page.waitForURL(/\/compress-pdf\/$/);
+  await frame.getByText('images.pdf').waitFor({ timeout: 15000 }).catch(() => {});
+  check('Open in: a PDF made by Images to PDF opens straight in Compress PDF', /images\.pdf/.test(await frame.locator('#app').innerText()) && !page.url().includes('#'), await frame.locator('#app').innerText());
+  const left = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('stayintab-work', 1); r.onsuccess = () => { const g = r.result.transaction('items').objectStore('items').get('handoff'); g.onsuccess = () => ok(g.result === undefined); }; r.onerror = () => ok(false); }));
+  check('Open in: the handed-over file is deleted from browser storage once taken', left);
+  await page.goto(`${BASE}/compress-pdf/`);
+  await frame.getByText('Open a PDF').first().waitFor();
+  check('Open in: opening the tool again without a handover shows its usual sample', !/images\.pdf/.test(await frame.locator('#app').innerText()));
+
   // ---------- Payments: routing numbers and references ----------
   const text = () => frame.locator('#app').innerText();
   await page.goto(`${BASE}/canadian-routing-number/`);
