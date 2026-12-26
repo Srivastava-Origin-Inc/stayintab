@@ -15,11 +15,12 @@ export const tool: Tool = {
     'Download the six-copy sheet and print it at actual size, or the single photo for an online form.',
   ],
   faq: [
+    ['Is this the photo for an Indian passport?', 'Indian passports use 35 × 45 mm too, with their own rules: a plain white background, the face filling 80–85% of the photo, and a 630 × 810 pixel file for online applications. Use the India passport photo page, which is set up for exactly that.'],
     ['Is 35 × 45 mm the same as 3.5 × 4.5 cm?', 'Yes. Some forms write it in centimetres, some in millimetres.'],
     ['The form asks for a photo under 50 KB. How?', 'Download the photo, then use Compress image to 50 KB or 20 KB, which keeps the size and makes the file small enough.'],
     ['Can I add my signature?', 'Many forms ask for a signature image too. Transparent signature turns a photo of your signature on paper into a clean image.'],
   ],
-  related: ['passport-photo', 'compress-image-to-20kb', 'transparent-signature'],
+  related: ['india-passport-photo', 'passport-photo', 'compress-image-to-20kb', 'transparent-signature'],
 };
 
 // The Guide sections shown below the tool.

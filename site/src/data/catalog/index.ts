@@ -60,6 +60,7 @@ import * as t_passport_photo from './image/passport-photo.ts';
 import * as t_us_passport_photo from './image/us-passport-photo.ts';
 import * as t_canada_passport_photo from './image/canada-passport-photo.ts';
 import * as t_uk_passport_photo from './image/uk-passport-photo.ts';
+import * as t_india_passport_photo from './image/india-passport-photo.ts';
 import * as t_schengen_visa_photo from './image/schengen-visa-photo.ts';
 import * as t_passport_size_photo from './image/passport-size-photo.ts';
 import * as t_video_to_gif from './image/video-to-gif.ts';
@@ -234,6 +235,7 @@ export const entries = [
   t_us_passport_photo,
   t_canada_passport_photo,
   t_uk_passport_photo,
+  t_india_passport_photo,
   t_schengen_visa_photo,
   t_passport_size_photo,
   t_video_to_gif,

@@ -763,6 +763,12 @@ try {
   check('Passport photo: the print sheet is 4 × 6 in at 300 dpi, with four Canadian photos', caSheet.info.w === 1200 && caSheet.info.h === 1800 && caSheet.info.dpi === 300 && /4 copies per sheet/.test(await frame.locator('#app').innerText()), JSON.stringify(caSheet));
   await frame.locator('#country').selectOption('us');
   const us = await grab('Download photo');
+  await frame.locator('#country').selectOption('india');
+  const india = await grab('Download photo');
+  check('Passport photo: the Indian photo is 630 × 810 pixels, recorded to print at 35 × 45 mm (457 dpi)', india.info.w === 630 && india.info.h === 810 && india.info.dpi === 457, JSON.stringify(india));
+  const indiaSheet = await grab('Download 4 × 6 in print sheet');
+  check('Passport photo: the Indian print sheet stays 4 × 6 in at 300 dpi, six copies', indiaSheet.info.w === 1200 && indiaSheet.info.h === 1800 && indiaSheet.info.dpi === 300 && /6 copies per sheet/.test(await frame.locator('#app').innerText()), JSON.stringify(indiaSheet));
+  await frame.locator('#country').selectOption('us');
   check('Passport photo: the US photo is 600 × 600 pixels, six to a 4 × 6 sheet', us.info.w === 600 && us.info.h === 600 && /6 copies per sheet/.test(await frame.locator('#app').innerText()), JSON.stringify(us));
 
   // ---------- Audio and video ----------

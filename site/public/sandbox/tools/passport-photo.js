@@ -7,6 +7,9 @@ SIT.mount((app, api) => {
     us: { name: 'US passport or visa (2 × 2 in)', w: 50.8, h: 50.8, head: [25.4, 34.9], bg: 'white', note: 'White or off-white background. The State Department’s digital image rules ask for a square photo of at least 600 × 600 pixels, which this is.' },
     canada: { name: 'Canada passport (50 × 70 mm)', w: 50, h: 70, head: [31, 36], bg: 'white', note: 'Plain white or light background. Paper applications need two identical prints, with the photographer’s name, address and the date on the back of one.' },
     uk: { name: 'UK passport (35 × 45 mm)', w: 35, h: 45, head: [29, 34], bg: 'grey', note: 'Plain cream or light grey background. For an online application, upload the digital photo. Printed photos for paper forms must not be cut from a larger print.' },
+    // Indian missions' notices for Passport Seva 2.0 (ICAO photos, from September 2025): 630 × 810
+    // pixels, white background, face 80–85% of the photo, which on 45 mm is 36–38 mm.
+    india: { name: 'India passport (35 × 45 mm, 630 × 810 px)', w: 35, h: 45, head: [36, 38], bg: 'white', px: [630, 810], note: 'Plain white background, face 80–85% of the photo, head and top of the shoulders. Online applications (Passport Seva and Indian missions) take a 630 × 810 pixel photo: this file is that size, and prints at 35 × 45 mm.' },
     schengen: { name: 'Schengen visa (35 × 45 mm)', w: 35, h: 45, head: [32, 36], bg: 'grey', note: 'Light, plain background. Consulates differ in small details; check the one you apply to.' },
     generic: { name: 'Passport size (35 × 45 mm)', w: 35, h: 45, head: [32, 36], bg: 'white', note: 'The common 35 × 45 mm size used for many passports, visas and forms. Check the exact rules of the form you are filling in.' },
   };
@@ -38,7 +41,8 @@ SIT.mount((app, api) => {
     const s = spec();
     const head = (s.head[0] + s.head[1]) / 2;
     const top = (s.h - head) * 0.35;
-    return { s, head, top, W: px(s.w), H: px(s.h) };
+    // Most documents are printed at 300 dpi; a document with its own pixel size (India) uses that.
+    return { s, head, top, W: s.px ? s.px[0] : px(s.w), H: s.px ? s.px[1] : px(s.h) };
   };
 
   // Draw the photo at output size `W × H` pixels onto context g, at k output pixels per mm.
@@ -73,13 +77,14 @@ SIT.mount((app, api) => {
     g.strokeStyle = 'rgba(16,140,80,.6)'; g.beginPath(); g.ellipse(W / 2, (top + head / 2) * k, head * k * 0.36, (head * k) / 2, 0, 0, 7); g.stroke();
     guideNote.textContent = `Top of the head (not the hair above it) on the upper line, chin inside the green band: a head ${s.head[0]}–${s.head[1]} mm from chin to crown. Drag the photo to move it; use Zoom to size it.`;
     // Enough pixels? Each output pixel should come from at least two-thirds of a source pixel.
-    const fullScale = scale * (px(s.w) / W);
-    status.replaceChildren(...(fullScale > 1.5 ? [msg('note', 'The photo is enlarged a lot to fit, so it may print soft. A photo taken closer, or at a higher resolution, will look sharper.')] : []));
+    const fullScale = scale * (layout().W / W);
+    if (!src.sample) status.replaceChildren(...(fullScale > 1.5 ? [msg('note', 'The photo is enlarged a lot to fit, so it may print soft. A photo taken closer, or at a higher resolution, will look sharper.')] : []));
   };
 
   const sync = () => {
     const s = spec();
-    rules.textContent = `${s.name}: printed ${s.w} × ${s.h} mm (${px(s.w)} × ${px(s.h)} pixels at 300 dpi), head ${s.head[0]}–${s.head[1]} mm. ${s.note}`;
+    const { W, H } = layout();
+    rules.textContent = `${s.name}: printed ${s.w} × ${s.h} mm (the photo file is ${W} × ${H} pixels), head ${s.head[0]}–${s.head[1]} mm from chin to crown. ${s.note}`;
   };
 
   // ---- Finding the face (a model that runs in this tab) ----
@@ -158,13 +163,15 @@ SIT.mount((app, api) => {
     paintPhoto(c.getContext('2d'), W, H);
     return c;
   };
-  const jpeg = (c) => {
+  const jpeg = (c, dpi) => {
     const g = c.getContext('2d', { willReadFrequently: true });
     const rgba = new Uint8Array(g.getImageData(0, 0, c.width, c.height).data.buffer);
-    return api.process(rgba, c.width, c.height, JSON.stringify({ format: 'jpeg', quality: 95, progressive: false, dpi: DPI }));
+    return api.process(rgba, c.width, c.height, JSON.stringify({ format: 'jpeg', quality: 95, progressive: false, dpi }));
   };
+  // The resolution that makes the photo file print at the document's size in millimetres.
+  const photoDpi = () => { const { s, W } = layout(); return Math.round(W / (s.w / 25.4)); };
   const savePhoto = () => {
-    try { const c = photoCanvas(); SIT.save(jpeg(c), `${baseName()}.jpg`, 'image/jpeg'); } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
+    try { const c = photoCanvas(); SIT.save(jpeg(c, photoDpi()), `${baseName()}.jpg`, 'image/jpeg'); } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
   };
   // As many copies as fit on a 4 × 6 in print (portrait), up to 3 mm apart (closer when that fits
   // one more, as 2 × 2 in photos do: six exactly fill the sheet), with light cut lines.
@@ -177,7 +184,7 @@ SIT.mount((app, api) => {
   };
   const saveSheet = () => {
     try {
-      const { s, W, H } = layout();
+      const { s } = layout();
       const { SW, SH, gx, gy, cols, rows } = sheetLayout();
       const c = h('canvas', { width: String(px(SW)), height: String(px(SH)) });
       const g = c.getContext('2d');
@@ -187,10 +194,12 @@ SIT.mount((app, api) => {
       g.strokeStyle = '#bbb'; g.lineWidth = 1;
       for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
         const x = px(x0 + q * (s.w + gx)), y = px(y0 + r * (s.h + gy));
-        g.drawImage(one, x, y, W, H);
-        g.strokeRect(x - 0.5, y - 0.5, W + 1, H + 1);
+        // Each copy at its printed size on the 300 dpi sheet, whatever the photo file's pixels.
+        const w = px(s.w), hh = px(s.h);
+        g.drawImage(one, x, y, w, hh);
+        g.strokeRect(x - 0.5, y - 0.5, w + 1, hh + 1);
       }
-      SIT.save(jpeg(c), `${baseName()}-4x6-sheet.jpg`, 'image/jpeg');
+      SIT.save(jpeg(c, DPI), `${baseName()}-4x6-sheet.jpg`, 'image/jpeg');
     } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
   };
 
@@ -243,7 +252,7 @@ SIT.mount((app, api) => {
         guideNote,
         h('div', { class: 'bar' }, dlPhoto),
         h('div', { class: 'bar' }, dlSheet), sheetNote,
-        h('p', { class: 'sample' }, 'The photo file is exactly the printed size at 300 dpi. Print the sheet on 4 × 6 in (10 × 15 cm) photo paper at 100%, not “fit to page”, then cut along the lines.'))),
+        h('p', { class: 'sample' }, 'The photo file records its printed size, so it prints at the right size. Print the sheet on 4 × 6 in (10 × 15 cm) photo paper at 100%, not “fit to page”, then cut along the lines.'))),
     h('p', { class: 'sample' }, 'Your photo never leaves this tab: the face finder and the background remover run here. Rules change; check the official page for your document before you apply.'));
 
   // An illustrated sample (a drawn head, not a person), with its head position known.
