@@ -1069,6 +1069,45 @@ try {
   await frame.getByRole('button', { name: 'Check', exact: true }).click();
   check('CPA 005 viewer: an edited amount fails the trailer, and day 366 of 2026 is refused', /✗ Total value of credits — trailer says 4250\.85, payments add up to 4251\.85/.test(await text()) && /Record 2: segment 1: due date "026366" is not a valid 0YYDDD date/.test(await text()), await text());
 
+  // ---------- Time zone converter: the place picker and the site search ----------
+  await page.goto(`${BASE}/`);
+  await page.locator('#q').fill('timezone');
+  check('Site search: "timezone" (no space) finds the Time zone converter first', (await page.locator('.results a').first().textContent()).includes('Time zone converter'), await page.locator('.results').innerText());
+  await page.goto(`${BASE}/time-zone-converter/`);
+  await frame.getByText('Times shown for').waitFor();
+  const tzAdd = frame.getByRole('combobox', { name: 'Add a city or time zone' });
+  const tzOpts = async (q) => {
+    await tzAdd.click();
+    await tzAdd.fill(q);
+    return frame.locator('[role=listbox]:visible [role=option]').evaluateAll((l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
+  };
+  await tzAdd.click();
+  const tzPopular = await frame.locator('[role=listbox]:visible [role=option]').count();
+  check('Time zones: the empty box lists popular places to choose from', tzPopular >= 10, String(tzPopular));
+  const tzQ = {};
+  for (const q of ['bangalore', 'ist', 'newyork', 'sao paulo', 'germany', 'california', 'pst', '+5:30', 'america/toronto', 'kiev']) tzQ[q] = (await tzOpts(q))[0] || '';
+  check('Time zones: cities by old names, without spaces or accents, countries and states are found', /^Bengaluru India/.test(tzQ.bangalore) && /^New York United States/.test(tzQ.newyork) && /^São Paulo Brazil/.test(tzQ['sao paulo']) && /^Germany Country/.test(tzQ.germany) && /^California United States/.test(tzQ.california) && /^Toronto Canada/.test(tzQ['america/toronto']) && /^Kyiv Ukraine/.test(tzQ.kiev), JSON.stringify(tzQ));
+  check('Time zones: abbreviations and offsets are found, IST first as India', /^IST India Standard Time/.test(tzQ.ist) && /^PT Pacific Time/.test(tzQ.pst) && /UTC\+5:30/.test(tzQ['+5:30']), JSON.stringify(tzQ));
+  const tzIst = await tzOpts('ist');
+  check('Time zones: each meaning of IST is listed', tzIst.some((o) => /Irish/.test(o)) && tzIst.some((o) => /Israel/.test(o)), JSON.stringify(tzIst.slice(0, 4)));
+  await tzOpts('mumbai');
+  await tzAdd.press('Enter');
+  await tzOpts('pst');
+  await tzAdd.press('ArrowDown');
+  await tzAdd.press('ArrowUp');
+  await tzAdd.press('Enter');
+  const tzCards = await frame.locator('.tzcard').evaluateAll((c) => c.map((x) => x.innerText.split('\n')[0]));
+  check('Time zones: Enter and the arrow keys add places, shown by name', tzCards.includes('Mumbai') && tzCards.includes('Pacific Time') && (await tzAdd.inputValue()) === '', JSON.stringify(tzCards));
+  const tzSrc = frame.getByRole('combobox', { name: 'Time zone of the time above' });
+  await tzSrc.click();
+  await tzSrc.fill('tokyo');
+  await frame.locator('[role=listbox]:visible [role=option]').first().click();
+  check('Time zones: choosing the source place converts from it', (await tzSrc.inputValue()) === 'Tokyo, Japan' && /Tokyo time\.|in Tokyo/.test(await text()), await tzSrc.inputValue());
+  await tzSrc.click();
+  await tzSrc.fill('zzzz');
+  await tzSrc.press('Escape');
+  check('Time zones: Escape puts back the chosen place', (await tzSrc.inputValue()) === 'Tokyo, Japan', await tzSrc.inputValue());
+
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();
 } finally {

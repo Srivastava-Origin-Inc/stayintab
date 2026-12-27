@@ -1,7 +1,7 @@
 ---
 // Header search: filters tools as you type. Press / anywhere to focus it.
 import { tools } from '../data/tools';
-const index = tools.map((t) => ({ s: t.slug, n: t.name, g: t.glyph, h: t.hub, k: `${t.name} ${t.h1} ${t.blurb} ${t.description}`.toLowerCase() }));
+const index = tools.map((t) => ({ s: t.slug, n: t.name, g: t.glyph, h: t.hub, k: `${t.name} ${t.glyph} ${t.h1} ${t.blurb} ${t.description}`.toLowerCase() }));
 ---
 <form class="search" role="search" action="/" data-index={JSON.stringify(index)}>
   <label class="sr" for="q">Search tools</label>
@@ -20,6 +20,9 @@ const index = tools.map((t) => ({ s: t.slug, n: t.name, g: t.glyph, h: t.hub, k:
   // edit (two for long words). Short words only by a missing or extra letter, so "pdf" does
   // not find "png". Exact matches still come first.
   const words = index.map((t) => t.k.split(/[^a-z0-9]+/).filter(Boolean));
+  // The same text with spaces and punctuation taken out, so a word typed without its space
+  // ("timezone", "qrcode", "jsonformatter") still finds "time zone", "QR code", "JSON formatter".
+  const packed = index.map((t) => t.k.replace(/[^a-z0-9]+/g, ''));
   const dist = (a: string, b: string, max: number) => {
     if (Math.abs(a.length - b.length) > max) return max + 1;
     let prev2: number[] = [], prev = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -46,9 +49,12 @@ const index = tools.map((t) => ({ s: t.slug, n: t.name, g: t.glyph, h: t.hub, k:
   const render = () => {
     const q = input.value.trim().toLowerCase();
     const qw = q.split(/\s+/).filter(Boolean);
-    const exact = q ? index.filter((t) => qw.every((w) => t.k.includes(w))) : [];
-    const fuzzy = q ? index.filter((t, i) => !exact.includes(t) && qw.every((w) => t.k.includes(w) || words[i].some((tok) => near(w, tok)))) : [];
-    hits = [...exact, ...fuzzy];
+    const has = (t: (typeof index)[number], i: number, w: string) => t.k.includes(w) || (w.length >= 4 && packed[i].includes(w.replace(/[^a-z0-9]+/g, '')));
+    const exact = q ? index.filter((t, i) => qw.every((w) => has(t, i, w))) : [];
+    const fuzzy = q ? index.filter((t, i) => !exact.includes(t) && qw.every((w) => has(t, i, w) || words[i].some((tok) => near(w, tok)))) : [];
+    // Tools whose own name holds every word come first ("timezone": Time zone converter).
+    const named = (t: (typeof index)[number]) => qw.every((w) => t.n.toLowerCase().includes(w) || t.n.toLowerCase().replace(/[^a-z0-9]+/g, '').includes(w.replace(/[^a-z0-9]+/g, '')));
+    hits = [...exact.filter(named), ...exact.filter((t) => !named(t)), ...fuzzy];
     sel = 0;
     box.replaceChildren(...hits.map((t, i) => {
       const li = document.createElement('li');
