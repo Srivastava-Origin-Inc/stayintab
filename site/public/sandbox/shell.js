@@ -626,16 +626,12 @@ onmessage = async (e) => {
     postMessage({ id, ok: false, error: String((err && err.message) || err) });
   }
 };`;
-  const workerEngines = {};
-  SIT.workerEngine = (crate, global, exportsList) => (workerEngines[crate] ||= (async () => {
-    const asAsync = (eng) => Object.fromEntries(exportsList.map((m) => [m, async (...a) => eng[m](...a)]));
-    let w;
+  // Start a worker from an engine's glue code and base64 wasm; resolves with async calls.
+  // `forget` runs if the worker dies, so the next call starts a new one.
+  const startWorker = async (glue, b64, global, exportsList, forget, stopped) => {
+    if (typeof glue !== 'string' || typeof b64 !== 'string') throw new Error('This engine has no worker build.');
+    const w = new Worker(URL.createObjectURL(new Blob([glue, '\n', `self.${global} = ${global};\n`, WORKER_SRC], { type: 'text/javascript' })));
     try {
-      const v = document.getElementById('app').dataset.v || '';
-      if (!self['__SIT_GLUE_' + global]) await addScript(`/sandbox/pkg/${crate}/bytes.js?v=${v}`);
-      const glue = self['__SIT_GLUE_' + global], b64 = self['__SIT_WASM_' + global];
-      if (typeof glue !== 'string' || typeof b64 !== 'string') throw new Error('This engine has no worker build.');
-      w = new Worker(URL.createObjectURL(new Blob([glue, '\n', WORKER_SRC], { type: 'text/javascript' })));
       let next = 0;
       const waiting = new Map();
       w.onmessage = (e) => {
@@ -649,21 +645,53 @@ onmessage = async (e) => {
       w.onerror = (e) => {
         e.preventDefault?.();
         w.terminate();
-        delete workerEngines[crate];
-        failAll('The AI engine stopped. Press the button to try again.');
+        forget();
+        failAll(stopped);
       };
       const send = (msg) => new Promise((ok, bad) => { const id = ++next; waiting.set(id, { ok, bad }); w.postMessage({ ...msg, id }); });
       await send({ init: { b64, global } });
-      // The worker has its own copy; free this one (megabytes of text).
-      delete self['__SIT_WASM_' + global]; delete self['__SIT_GLUE_' + global];
       return { inWorker: true, calls: Object.fromEntries(exportsList.map((m) => [m, (...args) => send({ method: m, args })])) };
     } catch (e) {
-      if (w) w.terminate();
+      w.terminate();
+      throw e;
+    }
+  };
+  const asAsync = (eng, exportsList) => Object.fromEntries(exportsList.map((m) => [m, async (...a) => eng[m](...a)]));
+  const workerEngines = {};
+  SIT.workerEngine = (crate, global, exportsList) => (workerEngines[crate] ||= (async () => {
+    try {
+      const v = document.getElementById('app').dataset.v || '';
+      if (!self['__SIT_GLUE_' + global]) await addScript(`/sandbox/pkg/${crate}/bytes.js?v=${v}`);
+      const eng = await startWorker(self['__SIT_GLUE_' + global], self['__SIT_WASM_' + global], global, exportsList,
+        () => { delete workerEngines[crate]; }, 'The AI engine stopped. Press the button to try again.');
+      // The worker has its own copy; free this one (megabytes of text).
+      delete self['__SIT_WASM_' + global]; delete self['__SIT_GLUE_' + global];
+      return eng;
+    } catch (e) {
       // A browser that will not start the worker at all: same engine, on this thread.
       if (/SIMD|too old/i.test(String(e && e.message))) throw e;
-      return { inWorker: false, calls: asAsync(await SIT.loadEngine(crate, global)) };
+      return { inWorker: false, calls: asAsync(await SIT.loadEngine(crate, global), exportsList) };
     }
   })().catch((e) => { delete workerEngines[crate]; throw e; }));
+
+  // The page's own engine, run again in a background worker, for tools whose work takes seconds
+  // (Compress PDF), so the frame stays usable meanwhile. Needs worker-glue in the crate's
+  // Cargo.toml. Calls are async and answered in the order sent. If the worker cannot start, or
+  // dies, the calls run on this thread instead. #app's data-engine says which (tests).
+  let mainWorker = null;
+  SIT.mainWorker = (exportsList) => (mainWorker ||= (async () => {
+    try {
+      await SIT.ready;
+      const eng = await startWorker(self.__SIT_GLUE, self.__SIT_WASM, 'wasm_bindgen', exportsList,
+        () => { mainWorker = SIT.ready.then((api) => ({ inWorker: false, calls: asAsync(api, exportsList) })); },
+        'The engine stopped. Try again.');
+      document.getElementById('app').dataset.engine = 'worker';
+      return eng;
+    } catch {
+      document.getElementById('app').dataset.engine = 'page';
+      return { inWorker: false, calls: asAsync(await SIT.ready, exportsList) };
+    }
+  })());
 
   // Let the page repaint before a long step. A zero timeout alone does not: it usually runs
   // before the next frame is drawn, so a "Working…" note set just before never shows. Wait for

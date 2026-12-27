@@ -45,6 +45,16 @@ SIT.mount((app, api) => {
   };
   const fmtKb = (kb) => (kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`);
 
+  // Compression runs in a background worker (SIT.mainWorker), so the page stays usable while a
+  // large PDF takes seconds. Returns [bytes, report]; the two calls are sent together, so the
+  // report is always this file's.
+  const engine = () => SIT.mainWorker(['compress', 'compress_report', 'sample_scan_pdf']);
+  const squeeze = async (bytes, opts) => {
+    const { calls } = await engine();
+    const [b, rep] = await Promise.all([calls.compress(bytes, JSON.stringify(opts)), calls.compress_report()]);
+    return [b, SIT.parse(rep)];
+  };
+
   // Returns [bytes, report, step] for the best ladder step under `limit`, or the smallest step.
   const fitTarget = async (limit, mine, bytes = doc.bytes, label = '') => {
     const tried = {};
@@ -53,8 +63,8 @@ SIT.mount((app, api) => {
         if (!batch) result.replaceChildren(msg('note', `Trying setting ${i + 1} of ${LADDER.length}… large PDFs take a few seconds each.`));
         else status.replaceChildren(msg('note', `${label}: trying setting ${i + 1} of ${LADDER.length}…`));
         await SIT.tick(); await SIT.tick();
-        const b = api.compress(bytes, JSON.stringify(LADDER[i]));
-        tried[i] = [b, SIT.parse(api.compress_report()), i];
+        const [b, rep] = await squeeze(bytes, LADDER[i]);
+        tried[i] = [b, rep, i];
       }
       return tried[i];
     };
@@ -229,20 +239,20 @@ SIT.mount((app, api) => {
       try {
         if (limitKb() > 0) {
           const f = await fitTarget(limitKb() * 1000, mine, r.b.bytes, r.b.name);
-          if (!f) return;
+          if (!f || mine !== runId) return;
           [r.b.out, r.b.report, r.b.fits] = [f[0], f[1], f.fits];
         } else {
-          r.b.out = api.compress(r.b.bytes, JSON.stringify(LEVELS.find((l) => l[0] === level)[2]));
-          r.b.report = SIT.parse(api.compress_report());
-          r.b.fits = true;
+          const [b, rep] = await squeeze(r.b.bytes, LEVELS.find((l) => l[0] === level)[2]);
+          if (mine !== runId) return;
+          [r.b.out, r.b.report, r.b.fits] = [b, rep, true];
         }
-        if (mine !== runId) return;
         const p = Math.round((1 - r.b.out.length / r.b.bytes.length) * 100);
         r.after.textContent = SIT.size(r.b.out.length) + (r.b.fits ? '' : ' (over the target)');
         r.pct.textContent = p > 0 ? `−${p}%` : '0%';
         const name = SIT.fileName(r.b.name.replace(/\.pdf$/i, ''), 'document') + '-compressed.pdf';
         r.act.replaceChildren(h('button', { type: 'button', onclick: () => SIT.save(r.b.out, name, 'application/pdf') }, 'Download'));
       } catch (e) {
+        if (mine !== runId) return;
         r.b.error = SIT.err(e);
         r.after.textContent = '—';
         r.act.replaceChildren(h('span', { class: 'fail' }, r.b.error));
@@ -279,8 +289,7 @@ SIT.mount((app, api) => {
           ? msg('ok', `Under ${fmtKb(limitKb())}: ${SIT.size(bytes.length)}, with pictures ${s.max_px ? `up to ${s.max_px} px` : 'at full size'} and quality ${s.quality}, the best quality that fits.`)
           : msg('bad', `This PDF cannot get under ${fmtKb(limitKb())} by compressing pictures: the smallest is ${SIT.size(bytes.length)}. ${r.images === 0 ? 'It has no pictures; its size is text and fonts.' : 'The rest of its size is text, fonts and drawings.'} Try Split PDF to send fewer pages, or a larger target.`);
       } else {
-        bytes = api.compress(doc.bytes, JSON.stringify(LEVELS.find((l) => l[0] === level)[2]));
-        r = SIT.parse(api.compress_report());
+        [bytes, r] = await squeeze(doc.bytes, LEVELS.find((l) => l[0] === level)[2]);
       }
       if (mine !== runId) return;
       out = bytes; dl.disabled = false;
@@ -349,5 +358,10 @@ SIT.mount((app, api) => {
   let tkTimer; targetKb.addEventListener('input', () => { clearTimeout(tkTimer); tkTimer = setTimeout(run, 500); });
   sync();
   status.replaceChildren(msg('note', 'Making the sample…'));
-  setTimeout(() => load({ name: 'sample-photos.pdf', bytes: api.sample_scan_pdf(2) }, true), 30);
+  // Made in the worker too. A file opened meanwhile (or handed over from another tool) wins.
+  setTimeout(async () => {
+    let bytes;
+    try { bytes = await (await engine()).calls.sample_scan_pdf(2); } catch (e) { if (!doc && !batch) status.replaceChildren(msg('bad', SIT.err(e))); return; }
+    if (!doc && !batch) load({ name: 'sample-photos.pdf', bytes }, true);
+  }, 30);
 });

@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Compress PDF: Reduce PDF File Size Free, No Upload',
   description: 'Make PDFs smaller by recompressing the photos and scans inside them. Three strength levels, text stays sharp and selectable. Runs in your browser, no upload.',
   blurb: 'Shrink PDFs with photos and scans. Text stays sharp.',
-  frameHeight: 640, modules: ['/sandbox/pdfjs-boot.mjs'],
+  frameHeight: 640, modules: ['/sandbox/pdfjs-boot.mjs'], worker: true,
   intro: 'Make a PDF small enough to email, upload to a portal with a size limit, or store. Most of a large PDF’s size is usually its pictures: scanned pages, photos, screenshots. This tool recompresses those pictures as JPEG and scales down very large ones, while leaving the text, fonts and vector drawings exactly as they were, so text stays sharp and selectable. Pick Smallest file, Balanced or Best quality and see the size before and after; each picture is replaced only when the new version is clearly smaller. The PDF is compressed inside your browser and never uploaded, which matters for the documents people most often need to shrink: tax returns, bank statements, signed contracts and ID scans.',
   steps: [
     'Click Open PDFs and choose one PDF, or several to compress them all at once. A sample with large photos is loaded so you can try it first.',

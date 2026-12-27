@@ -23,6 +23,7 @@ getrandom = { version = "0.2", features = ["js"] }
 # Build settings read by scripts/build-wasm.sh:
 #   wasm-simd: compile with WebAssembly SIMD (about 5x faster here; all current browsers).
 #   lazy-global: loaded on demand by a page under this global name, never as its main engine.
+#   worker-glue: a main engine whose bytes.js also carries its glue code (see sit-pdf).
 [package.metadata.stayintab]
 wasm-simd = true
 lazy-global = "sitAi"

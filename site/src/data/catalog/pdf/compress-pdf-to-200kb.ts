@@ -2,7 +2,7 @@ import type { Tool, Section } from '../../types.ts';
 
 // Page copy: title, description, intro, steps, FAQ, related tools and frame settings.
 export const tool: Tool = {
-  slug: 'compress-pdf-to-200kb', crate: 'sit-pdf', ui: 'compress-pdf', variantOf: 'compress-pdf', modules: ['/sandbox/pdfjs-boot.mjs'], preset: { target: 200 },
+  slug: 'compress-pdf-to-200kb', crate: 'sit-pdf', ui: 'compress-pdf', variantOf: 'compress-pdf', modules: ['/sandbox/pdfjs-boot.mjs'], worker: true, preset: { target: 200 },
   glyph: '200K', hub: 'pdf', name: 'Compress PDF to 200 KB', h1: 'Compress a PDF to under 200 KB',
   title: 'Compress PDF to 200 KB: Very Small PDFs for Forms, No Upload',
   description: 'Make a PDF smaller than 200 KB for strict application portals, at the best quality that fits, or see the smallest possible size. No upload.',

@@ -2,7 +2,7 @@ import type { Tool, Section } from '../../types.ts';
 
 // Page copy: title, description, intro, steps, FAQ, related tools and frame settings.
 export const tool: Tool = {
-  slug: 'compress-pdf-to-5mb', crate: 'sit-pdf', ui: 'compress-pdf', variantOf: 'compress-pdf', modules: ['/sandbox/pdfjs-boot.mjs'], preset: { target: 5000 },
+  slug: 'compress-pdf-to-5mb', crate: 'sit-pdf', ui: 'compress-pdf', variantOf: 'compress-pdf', modules: ['/sandbox/pdfjs-boot.mjs'], worker: true, preset: { target: 5000 },
   glyph: '5MB', hub: 'pdf', name: 'Compress PDF to 5 MB', h1: 'Compress a PDF to under 5 MB',
   title: 'Compress PDF to 5 MB: Fit Upload Limits, No Upload',
   description: 'Shrink a PDF to under 5 MB for application portals and email, at the best picture quality that fits. Text stays sharp. Runs in your browser.',
