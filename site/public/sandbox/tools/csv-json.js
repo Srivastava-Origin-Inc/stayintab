@@ -11,7 +11,7 @@ SIT.mount((app, api) => {
   const out = h('textarea', { id: 'out', class: 'out', readonly: true, spellcheck: 'false', 'aria-label': 'Result', style: 'min-height:180px' });
   const csvOpts = h('span', { class: 'bar', style: 'margin:0' }, h('label', { class: 'opt' }, noHeader, 'No header row'), shape, h('label', { class: 'opt' }, infer, 'Detect numbers and true/false'));
   const tabs = [['csv', 'CSV → JSON'], ['json', 'JSON → CSV']].map(([m, t]) => h('button', { type: 'button', 'data-mode': m, onclick: () => { if (mode !== m) { if (out.value) input.value = out.value; mode = m; } sync(); run(); } }, t));
-  const sync = () => { tabs.forEach((t) => t.classList.toggle('primary', t.dataset.mode === mode)); csvOpts.hidden = mode !== 'csv'; };
+  const sync = () => { tabs.forEach((t) => SIT.pressed(t, t.dataset.mode === mode)); csvOpts.hidden = mode !== 'csv'; };
   const opts = () => JSON.stringify({ delimiter: delim.value, no_header: noHeader.checked, shape: shape.value, infer: infer.checked, preview: 200 });
   const run = () => {
     if (mode === 'json') {

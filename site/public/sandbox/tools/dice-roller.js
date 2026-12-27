@@ -51,7 +51,7 @@ SIT.mount((app, api) => {
   const coinPane = h('div', {}, h('div', { class: 'bar' }, flips, h('button', { type: 'button', class: 'primary rnd-go', onclick: flip }, 'Flip')), h('div', { class: 'coinwrap' }, coin), coinOut, tallyEl,
     h('div', { class: 'bar' }, h('button', { type: 'button', onclick: () => { tally.H = tally.T = 0; tallyEl.replaceChildren(); history.replaceChildren(); coinOut.textContent = ' '; } }, 'Reset the count')));
   const sync = () => {
-    tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('primary', b.dataset.m === mode));
+    tabs.querySelectorAll('button').forEach((b) => SIT.pressed(b, b.dataset.m === mode));
     dicePane.hidden = mode !== 'dice'; coinPane.hidden = mode !== 'coin';
     history.replaceChildren();
     describe();

@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'image-to-text', crate: 'sit-text', glyph: 'OCR', hub: 'image', name: 'Image to text (OCR)', h1: 'Image to text: copy text from a picture',
   title: 'Image to Text (OCR): Copy Text from Photos, Screenshots and Scans',
   description: 'Extract text from a photo, screenshot or scanned PDF with OCR, in English, French, Spanish, German or Hindi. Copy or save as .txt. Runs in your browser, no upload.',
-  blurb: 'Copy text out of photos, screenshots and scans.', frameHeight: 1000, modules: ['/sandbox/pdfjs-boot.mjs'], worker: true,
+  blurb: 'Copy text out of photos, screenshots and scans.', frameHeight: 606, modules: ['/sandbox/pdfjs-boot.mjs'], worker: true,
   intro: 'Turn a picture of text into text you can copy, edit and search: a screenshot of an error message, a photo of a letter or a page in a book, a scanned PDF, a poster or a receipt. The tool uses optical character recognition (OCR) with Tesseract, the well-known recognition engine, running entirely in your browser. It reads printed text in English, French, Spanish, German and Hindi, two languages at once if a document mixes them. Because nothing is uploaded, it is safe for ID cards, bank letters, medical forms and other private documents that online OCR services would store on their servers.',
   steps: ['Open a picture or scanned PDF, drop it, or paste a screenshot. A sample notice is read so you can see how it works.', 'Choose the language of the text, and a second one if the document mixes two.', 'Wait a few seconds while the text is read; the first time, the reader and language load once.', 'Check the text, then copy it or download it as a .txt file.'],
   faq: [

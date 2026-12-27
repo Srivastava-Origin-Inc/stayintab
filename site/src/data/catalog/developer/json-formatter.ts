@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'JSON Formatter and Validator (runs locally)',
   description: 'Format, minify and validate JSON in your browser. Exact line and column for every error. Nothing is uploaded.',
   blurb: 'Pretty-print, minify and find the exact error.',
-  frameHeight: 560,
+  frameHeight: 436,
   intro: 'Paste JSON or open a file to pretty-print it, minify it or find exactly where it breaks. Key order is kept as written, and large integers stay exact. The formatter is compiled from Rust to WebAssembly and runs inside a sandbox that has no network access, so the data you paste never leaves this tab.',
   steps: [
     'Paste JSON into the box, or choose Open file.',

@@ -18,7 +18,7 @@ SIT.mount((app, api) => {
   const tbody = h('tbody');
 
   const run = () => {
-    modes.forEach((b) => { const on = b.dataset.m === mode; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    modes.forEach((b) => { const on = b.dataset.m === mode; SIT.pressed(b, on); b.setAttribute('aria-pressed', String(on)); });
     amountLabel.textContent = mode === 'add' ? 'Price before tax ($)' : 'Total including tax ($)';
     customRow.hidden = prov.value !== 'custom';
     const a = num(amount.value);

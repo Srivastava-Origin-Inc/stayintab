@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Merge PDF Files Free, Without Uploading Them',
   description: 'Combine PDF files into one in your browser. Reorder files, pick pages from each, download instantly. Nothing is uploaded, so it is safe for private documents.',
   blurb: 'Combine PDFs in any order. Pick pages from each.',
-  frameHeight: 560, modules: ['/sandbox/pdfjs-boot.mjs'],
+  frameHeight: 745, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Combine several PDF files into one document, in the order you choose. Add files with the button or drop them on the tool, move them up and down, and optionally type which pages to take from each one, such as 1-3 or 2-last. The merged PDF is built inside your browser and saved straight to your device. Most merge sites upload your files to their servers; here they never leave the tab, which matters for bank statements, contracts, tax slips, medical forms and ID scans. Links, text and images in each page are kept as they are, and nothing is added to your pages.',
   steps: [
     'Click Add PDFs, or drop PDF files onto the tool. Two sample files are loaded so you can try it first.',

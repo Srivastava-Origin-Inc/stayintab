@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'PDF to JPG: Convert PDF Pages to Images Free, No Upload',
   description: 'Turn each page of a PDF into a JPG or PNG image at 72 to 300 dpi. Pick pages, download one by one or as a ZIP. Runs in your browser, no upload.',
   blurb: 'Each page as a JPG or PNG, up to 300 dpi.',
-  frameHeight: 760,
+  frameHeight: 686,
   intro: 'Turn the pages of a PDF into images, one image per page, to post a page on social media, put a slide into a presentation, attach a page to a form that only accepts pictures, or preview a document on a device without a PDF reader. Choose JPG for small files or PNG for sharp text and diagrams, set the resolution from 72 dpi for screens to 300 dpi for print, and pick all pages or just some. Pages are drawn by pdf.js, the PDF engine built into Firefox, running inside this tab, so the PDF is never uploaded.',
   steps: [
     'Click Open a PDF. A two-page sample is loaded so you can try it first.',

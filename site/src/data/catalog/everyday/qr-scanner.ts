@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'qr-scanner', crate: 'sit-qrscan', glyph: 'QR?', hub: 'everyday', name: 'QR code scanner', h1: 'Scan a QR code from an image',
   title: 'QR Code Scanner: Read a QR Code from an Image or Screenshot',
   description: 'Read QR codes from a photo or screenshot, without a camera app: links, Wi-Fi details, contacts and text. Shows the real website before you visit. No upload.',
-  blurb: 'Read a QR from a photo or screenshot.', frameHeight: 920,
+  blurb: 'Read a QR from a photo or screenshot.', frameHeight: 1023,
   intro: 'Read a QR code from a picture you already have: a screenshot of a code someone sent you, a photo of a poster, a code on a PDF ticket, or a Wi-Fi sign. Open the image, drop it here, or paste a screenshot, and the tool shows what the code contains in plain words: the website it leads to, a Wi-Fi network and its password, a contact card, an email or a phone number. For links it shows the website name before you go there, which helps you spot a swapped code that leads to a fake site. Several codes in one picture are all read, and the picture never leaves your device.',
   steps: ['Open a photo or screenshot, drop it onto the tool, or paste a screenshot. A sample Wi-Fi sign is loaded to try.', 'Read what the code contains, laid out in plain words.', 'For a link, check the website name before visiting it.', 'Copy the text or the details you need.'],
   faq: [

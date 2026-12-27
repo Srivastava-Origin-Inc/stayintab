@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '4MB', hub: 'pdf', name: 'Compress PDF to 4 MB', h1: 'Compress a PDF to under 4 MB',
   title: 'Compress PDF to 4 MB: Fit Upload Limits, No Upload',
   description: 'Shrink a PDF to under 4 MB for application portals and email, at the best picture quality that fits. Text stays sharp. Runs in your browser.',
-  blurb: 'Under 4 MB at the best quality that fits.', frameHeight: 700,
+  blurb: 'Under 4 MB at the best quality that fits.', frameHeight: 1068,
   intro: 'Some portals and email services cap attachments at around 4 MB, and a few application forms set it as the limit per upload. A long scanned document, or a PDF with photos, often goes over. This tool finds the gentlest compression that brings the PDF under 4 MB, recompressing the pictures inside it only as much as needed, and leaves text, fonts and drawings untouched. It tells you plainly if the limit cannot be met.',
   steps: ['Open the PDF. A sample with large photos is loaded to try.', 'The 4 MB target is already set; the best fitting setting is found automatically.', 'Check the size, and compare the original and compressed pages side by side.', 'Download the compressed PDF.'],
   faq: [

@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'sign-pdf', crate: 'sit-pdf', glyph: 'SIGN', hub: 'pdf', name: 'Sign PDF', h1: 'Sign a PDF',
   title: 'Sign PDF Online Free: Type, Draw or Upload a Signature, No Upload',
   description: 'Add your signature to a PDF: type it, draw it or use a photo of it, place it on any page and download. The document never leaves your browser.',
-  blurb: 'Type, draw or upload a signature and place it.', frameHeight: 1200, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Type, draw or upload a signature and place it.', frameHeight: 1626, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Sign a lease, an offer letter, a consent form or an invoice without printing and scanning it. Make your signature by typing your name, drawing it with a mouse, trackpad or finger, or uploading a photo of it on paper, which is cut out from the white background automatically. Place it on any page, drag it into position, resize it, and add today’s date if the form asks for one. The signed PDF is created in your browser and the document is never uploaded, which matters for exactly the kind of paperwork people sign: contracts, employment documents, medical and financial forms.',
   steps: [
     'Open the PDF. A sample agreement is loaded so you can try it first.',

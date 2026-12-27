@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '©', hub: 'image', name: 'Watermark image', h1: 'Watermark photos',
   title: 'Watermark Photos: Text or Logo, Batch, Free, No Upload',
   description: 'Add a text or logo watermark to many photos at once: one corner or repeated across the picture, with opacity and angle. Runs in your browser.',
-  blurb: 'Text or logo watermarks on a batch of photos.', frameHeight: 1100,
+  blurb: 'Text or logo watermarks on a batch of photos.', frameHeight: 1145,
   intro: 'Protect photos before you share them online or send proofs to a client: add your name, studio or website as a watermark, or place your logo. A repeated, angled pattern across the whole picture is hard to crop out and suits proofs and product photos; a single mark in a corner suits portfolios and social posts. Set the opacity so the watermark is visible without spoiling the picture, and the size as a share of each photo’s width so a whole batch looks consistent. Open a folder’s worth of photos, apply the same watermark to all of them and download a ZIP. The photos never leave your device.',
   steps: ['Open your photos. A sample with a repeated watermark is loaded to try.', 'Type your watermark text, or switch to Logo or picture and choose your logo.', 'Choose repeated or a single position, and set size, opacity and angle.', 'Download each photo, or all of them as a ZIP.'],
   faq: [

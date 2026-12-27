@@ -12,7 +12,7 @@ export interface Tool {
   title: string;          // <title>, under ~60 chars before the brand
   description: string;    // meta description, under ~155 chars
   blurb: string;          // one line for cards
-  frameHeight: number;    // initial iframe height before the tool reports its own
+  frameHeight: number;    // initial iframe height before the tool reports its own: its settled height at 1280 px wide, so the page does not jump
   intro: string;
   steps: string[];
   table?: { caption: string; head: [string, string]; rows: [string, string][] };

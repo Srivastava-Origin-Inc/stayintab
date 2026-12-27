@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'MP4', hub: 'image', name: 'MP4 to GIF', h1: 'MP4 to GIF',
   title: 'MP4 to GIF: Convert in Your Browser, No Upload',
   description: 'Convert an MP4 clip to an animated GIF without uploading it: choose the seconds, width and frame rate, and download. Free, with no watermark or sign-up.',
-  blurb: 'Convert an MP4 clip to GIF.', frameHeight: 980,
+  blurb: 'Convert an MP4 clip to GIF.', frameHeight: 594,
   intro: 'MP4 is how phones, screen recorders and video sites save video; GIF is what still plays everywhere without a play button, in email, chat, wikis and slide decks. Open an MP4 here and choose the few seconds that matter: the first four are selected to start with, at 480 pixels wide, which suits most chats and documents. Change the frames a second and colours to trade smoothness against file size, see the number of frames, then make the GIF and download it. Your browser plays the MP4 and draws each frame; a small engine in the page turns them into the GIF. No upload, no watermark, no queue.',
   steps: [
     'Open the MP4 file. The first four seconds are selected.',

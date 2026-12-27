@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'resize-pdf', crate: 'sit-pdfpages', glyph: 'A4', hub: 'pdf', name: 'Resize PDF', h1: 'Resize PDF pages: change the page size',
   title: 'Resize PDF Pages to A4, Letter or Legal, No Upload',
   description: 'Change PDF page size to A4, US Letter, Legal, A3, A5 or a custom size. Content is scaled to fit or kept at actual size, centred. Free, no upload.',
-  blurb: 'A4, Letter, Legal or any size.', frameHeight: 950, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'A4, Letter, Legal or any size.', frameHeight: 819, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Put every page of a PDF on the paper size you need: US Letter documents for an office that prints on A4, A4 forms for a Canadian or US portal that wants Letter, mixed-size scans made uniform, or a small page enlarged to fill A4. Each page is placed whole on a page of the new size, scaled to fit inside an optional margin or kept at its actual size and centred, so nothing is ever cut off. Orientation can follow each page, or be set to portrait or landscape. Text stays sharp and selectable, and the conversion happens in your browser without uploading anything.',
   steps: ['Open the PDF. A US Letter sample is resized to A4 so you can see the result.', 'Choose the new size, or Custom to type a width and height in millimetres or inches.', 'Choose orientation, whether to scale the content to fit or keep its size, and a margin.', 'Check the before and after sizes under the preview, then download.'],
   faq: [

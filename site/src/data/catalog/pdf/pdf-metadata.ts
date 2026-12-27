@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'META', hub: 'pdf', name: 'PDF metadata editor', h1: 'PDF metadata editor: see, change or remove',
   title: 'PDF Metadata Editor: Change or Remove Author, Title, No Upload',
   description: 'See what a PDF says about itself (author, title, the app it came from, dates) and change it or remove it all, hidden XMP copy included. Runs in your browser.',
-  blurb: 'Change or remove author, title and dates.', frameHeight: 820,
+  blurb: 'Change or remove author, title and dates.', frameHeight: 582,
   intro: 'Every PDF can carry details nobody sees on the page: the author’s name, often taken from the computer’s user account, a title left over from an old draft, the program and version it was made with, and when it was created and last changed. Open a PDF to see exactly what it carries, then edit the title, author, subject and keywords, or remove everything in one click before you send it. Saving also removes the creation and change dates and the XMP block, a second, hidden copy of the metadata that many tools forget, and leaves out the old values entirely rather than just hiding them. The saved file is read back to show you what it now contains. Pages are not touched, and the PDF never leaves this tab.',
   steps: [
     'Open a PDF. A sample with revealing details is loaded to try.',

@@ -47,7 +47,7 @@ SIT.mount((app, api) => {
   const tileRow = h('div', { class: 'bar' }, h('label', { class: 'opt', for: 'spacing' }, 'Space between'), spacing);
   const placeRow = h('div', { class: 'bar' }, h('div', { class: 'posgrid' }, posBtns), h('label', { class: 'opt', for: 'margin' }, 'From the edge'), margin);
   const syncMode = () => {
-    modeBtns.forEach((b) => b.classList.toggle('primary', b.dataset.m === mode));
+    modeBtns.forEach((b) => SIT.pressed(b, b.dataset.m === mode));
     textPane.hidden = mode !== 'text'; logoPane.hidden = mode !== 'logo';
   };
   const word = () => (tile.checked || mode === 'logo' ? 'Watermark' : 'Text');
@@ -55,7 +55,7 @@ SIT.mount((app, api) => {
     sizeOut.textContent = `${size.value}%`; opOut.textContent = `${opacity.value}%`; angleOut.textContent = `${angle.value}°`;
     tileRow.hidden = !tile.checked; placeRow.hidden = tile.checked;
     boxColour.hidden = outline.value !== 'box';
-    posBtns.forEach((b) => b.classList.toggle('primary', b.dataset.p === pos));
+    posBtns.forEach((b) => SIT.pressed(b, b.dataset.p === pos));
     const fmts = items.map(fmtOf);
     qRow.hidden = !fmts.length || fmts.every((f) => f === 'png' || (f === 'webp' && !SIT.canWebp));
   };

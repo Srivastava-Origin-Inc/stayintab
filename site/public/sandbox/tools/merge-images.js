@@ -34,7 +34,7 @@ SIT.mount((app, api) => {
     return { layout, cols: +cols.value, width: w, gap: g, padding: border.checked ? g : 0, background: background(), fit: fit.value, cell_aspect: +cell.value };
   };
   const sync = () => {
-    layoutBtns.forEach((b) => b.classList.toggle('primary', b.dataset.l === layout));
+    layoutBtns.forEach((b) => SIT.pressed(b, b.dataset.l === layout));
     gridRow.hidden = layout !== 'grid';
     bgColour.hidden = bgSel.value !== 'custom';
     gapOut.textContent = `${gap.value} px`;

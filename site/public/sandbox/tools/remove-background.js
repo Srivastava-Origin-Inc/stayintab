@@ -55,14 +55,14 @@ SIT.mount((app, api) => {
   const dl = h('button', { type: 'button', class: 'primary', onclick: () => save() }, 'Download');
 
   const sync = () => {
-    tabs.forEach((t) => t.classList.toggle('primary', t.dataset.m === mode));
+    tabs.forEach((t) => SIT.pressed(t, t.dataset.m === mode));
     plainRow.hidden = mode !== 'plain'; paperRow.hidden = mode !== 'paper'; aiRow.hidden = mode !== 'ai'; tolRow.hidden = mode === 'ai';
     aiTune.hidden = !det;
     tolLabel.textContent = mode === 'paper' ? 'Keep faint strokes' : 'Tolerance';
     outColor.hidden = outBg.value !== 'custom';
   };
   const syncBrush = () => {
-    brushBtns.forEach((b) => b.classList.toggle('primary', b.dataset.b === brush));
+    brushBtns.forEach((b) => SIT.pressed(b, b.dataset.b === brush));
     view.classList.toggle('brushing', brush !== 'off');
     brushHint.textContent = brush === 'restore' ? 'Paint over parts that went missing to bring them back. The original shows faintly so you can see them.'
       : brush === 'erase' ? 'Paint over leftover background to remove it.'

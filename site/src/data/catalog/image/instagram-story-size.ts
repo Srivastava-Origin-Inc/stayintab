@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '9:16', hub: 'image', name: 'Story and Reel size', h1: 'Resize images for Stories and Reels (1080 × 1920)',
   title: 'Instagram Story Size 1080x1920 (9:16): Resize Free, No Upload',
   description: 'Make any picture fit an Instagram, Facebook or TikTok story or Reel cover: 1080 × 1920, 9:16 vertical. Crop, resize and save in your browser.',
-  blurb: '1080 × 1920 vertical, 9:16.', frameHeight: 1000,
+  blurb: '1080 × 1920 vertical, 9:16.', frameHeight: 927,
   intro: 'Stories and Reels on Instagram and Facebook, and TikTok videos and covers, fill a phone screen standing up: 9:16, 1080 pixels wide by 1920 tall. A landscape or square photo shared as a story is either cropped hard or shown with bars above and below. Open your image here with the crop already set to 1080 × 1920, drag the tall box over the part to keep, and save it at exactly the size the apps use. The photo never leaves your device.',
   steps: [
     'Open an image. The crop is set to 1080 × 1920 (9:16).',

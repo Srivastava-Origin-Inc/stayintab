@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'JPG to PDF: Convert Images and Photos to PDF, No Upload',
   description: 'Turn JPG, PNG, WebP and other images into one PDF, one image per page. A4, Letter or image size, with margins. Runs in your browser, no upload.',
   blurb: 'JPG, PNG and photos to one PDF, page by page.',
-  frameHeight: 600,
+  frameHeight: 365,
   intro: 'Turn photos and scans into a single PDF, one image per page. It takes JPG, PNG, WebP, GIF and other formats your browser can open, in the order you set. Choose A4 or US Letter pages with a margin, or make each page exactly the size of its image. Phone photos are turned upright using the orientation stored in the photo, and JPEG images are placed in the PDF as they are, without re-compressing, so the quality you see is the quality you get. Use it for receipts for an expense claim, signed pages photographed with a phone, or ID documents a landlord or employer asked for, without sending those images to a stranger’s server.',
   steps: [
     'Click Add images, or drop them onto the tool. Two sample images are loaded so you can try it first.',

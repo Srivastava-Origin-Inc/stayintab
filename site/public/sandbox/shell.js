@@ -57,6 +57,9 @@
     return el;
   };
 
+  // A tab, mode or option button shown as chosen (or not). Styled apart from the main action
+  // button (shell.css: button[aria-pressed=true]), so a chosen tab never looks like "Go".
+  SIT.pressed = (el, on) => { el.classList.remove('primary'); el.setAttribute('aria-pressed', String(!!on)); return !!on; };
   SIT.msg = (kind, text) => SIT.h('div', { class: 'msg ' + kind, role: kind === 'bad' ? 'alert' : 'status' }, text);
 
   SIT.copy = async (text, btn) => {
@@ -184,7 +187,41 @@
     });
     const btn = SIT.h('button', { type: 'button', onclick: () => input.click() }, label);
     opener.el = btn;
+    // A file dropped on the tool opens here too, as it does for SIT.filesButton (only the first
+    // such button on the screen takes drops, and only files it accepts).
+    dropTargets.push({ accept, el: btn, open: async (f) => {
+      SIT.ownData();
+      const res = { name: f.name };
+      if (asBytes) res.bytes = new Uint8Array(await f.arrayBuffer());
+      else res.text = await f.text();
+      onFile(res);
+    } });
     return SIT.h('span', {}, btn, input);
+  };
+  const dropTargets = [];
+  let multiDrop = false; // a SIT.filesButton takes the tool's drops itself
+  let dropWired = false;
+  const wireDrops = () => {
+    if (dropWired) return;
+    dropWired = true;
+    const app = document.getElementById('app');
+    const target = (f) => dropTargets.find((d) => d.el.isConnected && d.el.getClientRects().length > 0 && takes(d.accept, f));
+    app.addEventListener('dragover', (e) => { if (!multiDrop && dropTargets.length && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); app.classList.add('drop'); } });
+    app.addEventListener('dragleave', (e) => { if (e.target === app) app.classList.remove('drop'); });
+    app.addEventListener('drop', (e) => {
+      if (multiDrop) return;
+      const f = e.dataTransfer?.files?.[0];
+      if (!f) return;
+      e.preventDefault();
+      app.classList.remove('drop');
+      const d = target(f);
+      if (d) d.open(f);
+      else {
+        const note = SIT.msg('bad', `${f.name} is not a file this tool opens.`);
+        document.getElementById('app').prepend(note);
+        setTimeout(() => note.remove(), 6000);
+      }
+    });
   };
 
   // Several local files: a button plus drag-and-drop onto the tool. onFiles gets
@@ -200,6 +237,7 @@
     };
     input.addEventListener('change', async () => { const l = [...(input.files || [])]; input.value = ''; await read(l); });
     const app = document.getElementById('app');
+    multiDrop = true;
     app.addEventListener('dragover', (e) => { e.preventDefault(); app.classList.add('drop'); });
     app.addEventListener('dragleave', (e) => { if (e.target === app) app.classList.remove('drop'); });
     app.addEventListener('drop', (e) => { e.preventDefault(); app.classList.remove('drop'); read([...(e.dataTransfer?.files || [])]); });
@@ -224,7 +262,9 @@
   // on (see ToolFrame.astro): this frame's own, read from the browser's resource timing, are sent
   // along. The frame cannot send anything out itself (connect-src 'none'), so there are none to see.
   let owned = false;
+  let ownedHere = false; // set in a page opened on its own too (owned is for the frame's page)
   SIT.ownData = () => {
+    ownedHere = true;
     for (const el of document.querySelectorAll('[data-sample-hint]')) {
       // A note that is only the hint goes entirely; a hint inside a longer note goes alone.
       const box = el.parentElement;
@@ -242,6 +282,28 @@
         if (urls.length) tell({ sitNet: urls });
       }).observe({ type: 'resource' });
     } catch { /* no resource timing here: the page's own requests are still listed */ }
+  };
+
+  // Sample text in a box is meant to be replaced, not added to. Until the person adds their own
+  // data, the first click into a box still holding its sample selects it all, so typing or
+  // pasting replaces it; a paste into an untouched sample box always replaces it. Once they have
+  // opened a file or typed anything, boxes behave as usual, so their own text is never replaced.
+  const TEXTY = 'textarea, input:not([type]), input[type=text], input[type=search], input[type=url], input[type=email], input[type=tel]';
+  const sampleFields = (app) => {
+    const edited = new WeakSet(), seen = new WeakSet();
+    const isSample = (t) => !ownedHere && t.matches?.(TEXTY) && !t.readOnly && !t.disabled && t.value && !edited.has(t);
+    let pressed = null; // the box a mouse or finger went down on, if any
+    app.addEventListener('input', (e) => { if (e.isTrusted) edited.add(e.target); }, true);
+    app.addEventListener('pointerdown', (e) => { pressed = e.target; }, true);
+    app.addEventListener('focusin', (e) => {
+      const t = e.target;
+      if (seen.has(t) || !isSample(t)) return;
+      seen.add(t);
+      t.select();
+      // A click would put the caret where it landed and undo the selection: not this first time.
+      if (pressed === t) t.addEventListener('mouseup', (m) => m.preventDefault(), { once: true });
+    });
+    app.addEventListener('paste', (e) => { const t = e.target; if (isSample(t)) t.setSelectionRange(0, t.value.length); }, true);
   };
 
   SIT.size = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
@@ -721,6 +783,8 @@ onmessage = async (e) => {
       const app = document.getElementById('app');
       app.replaceChildren();
       build(app, api);
+      wireDrops();
+      sampleFields(app);
       // Typing over sample text makes it the person's own; the sample note goes.
       app.addEventListener('input', (e) => {
         if (e.isTrusted && e.target.matches('textarea, input:not([type]), input[type=text], input[type=search], input[type=url], input[type=email], input[type=tel]')) SIT.ownData();

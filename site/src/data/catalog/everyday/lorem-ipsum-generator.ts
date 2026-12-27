@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'lorem-ipsum-generator', crate: 'sit-textkit', glyph: 'Lor', hub: 'everyday', name: 'Lorem ipsum generator', h1: 'Lorem ipsum generator',
   title: 'Lorem Ipsum Generator: Paragraphs, Sentences, Words',
   description: 'Generate lorem ipsum placeholder text by paragraphs, sentences or words, with or without HTML paragraph tags. Starts with the classic line. Copy in one click.',
-  blurb: 'Placeholder text by paragraph, sentence or word.', frameHeight: 640,
+  blurb: 'Placeholder text by paragraph, sentence or word.', frameHeight: 522,
   intro: 'Generate lorem ipsum, the standard placeholder text for designs, mock-ups, templates and web pages, in exactly the amount you need: a number of paragraphs, sentences or words. Start with the familiar “Lorem ipsum dolor sit amet” or with random text, and wrap paragraphs in HTML p tags for pasting into code. The words come from the passage of Cicero’s De finibus bonorum et malorum (45 BC) that lorem ipsum was originally taken from, mixed into new sentences each time you press Generate, so blocks of text never look identical.',
   steps: ['Choose how many paragraphs, sentences or words you need. Three paragraphs are generated to start.', 'Keep or untick “Start with Lorem ipsum dolor sit amet”.', 'Tick “Wrap in p tags” if you are pasting into HTML.', 'Copy the text, or press Generate new text for a different mix.'],
   faq: [

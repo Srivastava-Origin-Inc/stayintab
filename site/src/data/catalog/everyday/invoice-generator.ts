@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'INV', hub: 'everyday', name: 'Invoice generator', h1: 'Free invoice generator',
   title: 'Free Invoice Generator: PDF Invoices, No Sign-up, No Upload',
   description: 'Make a professional PDF invoice in your browser: line items, tax, discount and payment notes, in any currency. No account, no watermark, nothing uploaded.',
-  blurb: 'PDF invoices with tax, no sign-up.', frameHeight: 1100,
+  blurb: 'PDF invoices with tax, no sign-up.', frameHeight: 863,
   intro: 'Fill in your business details, your client, the work and the prices, and download a clean PDF invoice ready to email. Line totals, subtotal, discount, tax and the amount due are worked out as you type, in exact cents rather than rounded decimals. Choose the currency, name the tax (HST, GST, VAT or sales tax) and its rate, add payment details and notes, and pick Letter or A4 paper. Tick one box and your own details, tax and notes are remembered in this browser, with the next invoice number ready for next time. There is no account and no watermark, and your clients and amounts never leave your device: the invoice is made in this tab.',
   steps: [
     'Replace the sample with your business details and your client’s.',

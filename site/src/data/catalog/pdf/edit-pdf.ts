@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'edit-pdf', crate: 'sit-pdf', glyph: 'EDIT', hub: 'pdf', name: 'Edit PDF', h1: 'Edit a PDF: add text, ticks and white-out',
   title: 'Edit PDF Free: Add Text, Ticks, Dates and White-out, No Upload',
   description: 'Type on any PDF, tick boxes, add dates, pictures and your signature, cover mistakes with white-out. Fill forms that have no fields. Nothing is uploaded.',
-  blurb: 'Type on a PDF, tick boxes, white-out.', frameHeight: 1120, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Type on a PDF, tick boxes, white-out.', frameHeight: 1424, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Most PDF edits people need are small: fill in a form that has no fillable fields, tick a box, add a date, correct a number, or put a note on a page. This tool lets you click anywhere on a page and type, in any size and colour, add ticks and crosses, cover something with a white box and type over it, and draw a rectangle to highlight a section. Everything you add is real text and vector shapes in the PDF, so it prints sharply and stays selectable, and the original content is untouched underneath. You can also add a picture, such as a logo, a stamp or a photo, and sign with a typed, drawn or uploaded signature. The document never leaves your device, which matters for the tax forms, leases and applications people usually need to fill in.',
   steps: ['Open the PDF. A sample letter with a note and a tick already added is loaded to try.', 'Pick Text, Tick, Cross, White-out or Box, then click the page where it should go.', 'Type, drag the left handle to move text, and drag a shape’s corner to resize it. Change size, colour and bold for the selected item.', 'Move between pages with the arrows, then download the edited PDF.'],
   faq: [

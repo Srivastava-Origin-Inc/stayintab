@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'URL Encode and Decode, plus Query String Parser',
   description: 'Percent-encode and decode text for URLs, and split any URL into its parts with an editable table of query parameters. Remove tracking parameters in one click.',
   blurb: 'Percent-encode, decode, split a URL.',
-  frameHeight: 760,
+  frameHeight: 1218,
   intro: 'Paste a URL to see it split into scheme, host, port, path, query and fragment, with every query parameter decoded in an editable table. Change, add or remove parameters and the tool rebuilds a correctly encoded URL; Remove tracking strips utm_ tags, fbclid, gclid and similar. The Encode and Decode tabs turn text into percent-encoding and back, with the three variants developers mix up: component, whole URL and form data. Decoding points out broken % sequences, text that was encoded twice, and + signs that mean spaces.',
   steps: [
     'Choose Parse URL, Encode or Decode.',

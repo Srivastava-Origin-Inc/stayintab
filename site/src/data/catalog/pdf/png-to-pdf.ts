@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'PNG', hub: 'pdf', name: 'PNG to PDF', h1: 'Convert PNG to PDF',
   title: 'PNG to PDF: Turn PNG Images and Screenshots into a PDF',
   description: 'Convert PNG screenshots and images into a PDF, one per page, keeping sharp text and transparency. Runs in your browser with no upload.',
-  blurb: 'Screenshots and images to one PDF.', frameHeight: 600,
+  blurb: 'Screenshots and images to one PDF.', frameHeight: 365,
   intro: 'Turn PNG images into a PDF: screenshots of an order confirmation, a chat or an error to send as evidence, diagrams for a report, or scanned pages saved as PNG. Each PNG becomes a page, kept lossless so text in screenshots stays crisp, and transparent areas stay transparent. Choose the page size and margin, put the images in order, and download. The images never leave your device.',
   steps: ['Add your PNG files, or drop them onto the tool. Sample images are loaded to try.', 'Order them with the arrows; each becomes one page.', 'Choose A4, Letter or “Same as each image”.', 'Click Make PDF.'],
   faq: [

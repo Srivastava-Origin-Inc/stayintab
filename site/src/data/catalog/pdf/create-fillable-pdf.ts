@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'FORM+', hub: 'pdf', name: 'Create fillable PDF form', h1: 'Create a fillable PDF form',
   title: 'Create Fillable PDF Form: Add Text Fields and Checkboxes, Free',
   description: 'Add fillable text fields, dates, checkboxes and dropdowns to any PDF, so others can fill it in any PDF reader. Free, no upload, no account.',
-  blurb: 'Add text fields, checkboxes and dropdowns to a PDF.', frameHeight: 1180, modules: ['/sandbox/pdfjs-boot.mjs'], worker: true,
+  blurb: 'Add text fields, checkboxes and dropdowns to a PDF.', frameHeight: 1428, modules: ['/sandbox/pdfjs-boot.mjs'], worker: true,
   intro: 'Turn a printed-style PDF, such as an application, an order form or a sign-up sheet, into a form people can fill in on their computer or phone. Drag where each answer goes to add a text field, a paragraph box, a date, a checkbox or a dropdown with your own choices, and give each field a name. The fields are standard PDF form fields, so they work in Adobe Reader, Preview, browsers and phone PDF apps, and the form can then be filled with Fill PDF form. Everything happens in your browser: the document is never uploaded, and there is no account or watermark.',
   steps: ['Add your PDF. Made-up samples are loaded to try.', 'Under Form, choose Text field, Paragraph, Date, Checkbox or Dropdown.', 'Drag on the page where the answer goes; name the field (and type the choices for a dropdown).', 'Click Download PDF.'],
   faq: [

@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '2MB', hub: 'pdf', name: 'Compress PDF to 2 MB', h1: 'Compress a PDF to under 2 MB',
   title: 'Compress PDF to 2 MB: Fit Upload Limits, No Upload',
   description: 'Shrink a PDF to under 2 MB for application portals and email, at the best picture quality that fits. Text stays sharp. Runs in your browser.',
-  blurb: 'Under 2 MB at the best quality that fits.', frameHeight: 700,
+  blurb: 'Under 2 MB at the best quality that fits.', frameHeight: 1068,
   intro: 'A 2 MB limit is common on immigration, visa, university and government portals, often per document. Scans of passports, transcripts and bank statements from a phone or office scanner easily run to 5 or 10 MB. This tool tries its settings from gentlest to strongest and keeps the gentlest one that brings your PDF under 2 MB, so pictures are compressed no more than needed while text, fonts and drawings stay exactly as they were. If the file cannot get under 2 MB, it says so and gives you the smallest version.',
   steps: ['Open the PDF. A sample with large photos is loaded to try.', 'The 2 MB target is already set; the best fitting setting is found automatically.', 'Check the size, and compare the original and compressed pages side by side.', 'Download the compressed PDF.'],
   faq: [

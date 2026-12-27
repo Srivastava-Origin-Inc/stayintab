@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '50KB', hub: 'image', name: 'Compress image to 50 KB', h1: 'Compress an image to 50 KB',
   title: 'Compress Image to 50 KB: JPG Under 50 KB, Best Quality, No Upload',
   description: 'Reduce a photo or scan to under 50 KB for application forms and portals, at the best quality that fits. Shows final size and dimensions. No upload.',
-  blurb: 'Under 50 KB at the best quality that fits.', frameHeight: 900,
+  blurb: 'Under 50 KB at the best quality that fits.', frameHeight: 859,
   intro: 'Upload portals for visas, university and job applications, government services and exam registrations often limit photos and scanned documents to 50 KB. Instead of trying settings by hand, this tool searches for the highest quality that still fits under 50 KB, and scales the picture down only when it has to. It works for photos, scanned certificates, ID cards and signatures, and for several files at once. The result shows the exact file size, quality and pixel dimensions, and nothing is uploaded.',
   steps: ['Add the image, or drop it onto the tool.', 'The 50 KB target is already set; each picture is fitted automatically.', 'Check the preview and the numbers.', 'Download the JPG, or all as a ZIP.'],
   faq: [

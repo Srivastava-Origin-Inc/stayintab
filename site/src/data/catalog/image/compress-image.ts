@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Compress JPG, PNG and WebP Images Free, Without Uploading',
   description: 'Make photos and images smaller in your browser. Set quality, reduce PNG colours, cap the width, compare with the original. No upload, no sign-up.',
   blurb: 'Smaller JPG, PNG and WebP. Compare before and after.',
-  frameHeight: 820,
+  frameHeight: 860,
   intro: 'Make images smaller so they upload faster, fit an email or a form’s size limit, and load quickly on a website. Add one picture or many, choose the quality, and see the size before and after for each file, with the saving in percent. Hold a button to flip between the original and the compressed version and judge the difference yourself. JPEG and WebP get smaller by lowering quality; PNG gets smaller by reducing it to a palette of up to 256 colours, which keeps transparency. You can also cap the width, which is often the biggest saving for phone photos. Everything happens in this tab, and the compressed copies leave out location and camera data.',
   steps: [
     'Add images, or drop them onto the tool. A made-up sample photo is loaded so you can try it first.',

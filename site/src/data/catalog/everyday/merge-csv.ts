@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'merge-csv', crate: 'sit-csv', ui: 'csv-tools', preset: { mode: 'merge' }, glyph: 'A+B', hub: 'everyday', name: 'Merge CSV files', h1: 'Merge CSV files into one',
   title: 'Merge CSV Files: Combine Into One, Columns Matched, No Upload',
   description: 'Combine several CSV files into one, matching columns by name even when their order differs. Add the source file name and remove duplicate rows.',
-  blurb: 'Several CSV files into one, columns lined up.', frameHeight: 900,
+  blurb: 'Several CSV files into one, columns lined up.', frameHeight: 563,
   intro: 'Open two or more CSV files, such as monthly exports, one file per store or per team, and get one combined CSV. Columns are matched by their header names, so files with columns in a different order, or with an extra column, still line up: a file without a column simply leaves it empty. Add a column naming the file each row came from, and remove rows that appear in more than one file. The files are combined in your browser and never uploaded.',
   steps: ['Open or drop the CSV files. Two sample files are loaded to try.', 'Check the list: rows per file, and any columns a file does not have.', 'Choose whether to add the file name to each row and to remove duplicate rows.', 'Download the merged CSV.'],
   faq: [

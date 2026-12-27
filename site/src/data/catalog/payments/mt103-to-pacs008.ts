@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'MT103 to pacs.008 Converter (MT to MX), Offline',
   description: 'Convert a SWIFT MT103 into a draft ISO 20022 pacs.008 message, with every field mapping shown and the gaps you must fill flagged. Runs offline.',
   blurb: 'Turn an MT103 into a draft pacs.008.',
-  frameHeight: 900,
+  frameHeight: 1340,
   intro: 'Paste an MT103 to get the same payment as an ISO 20022 pacs.008.001.08 message, the format cross-border payments on SWIFT use under CBPR+. Reference, UETR, value date and amount, instructed amount and exchange rate, charge bearer and charges, the sending and receiving banks, debtor, creditor, their accounts and banks, an intermediary, and the remittance text are all carried over, and a table shows which MT field went where. MT and MX do not map one to one, so the converter also lists what needs a person: free-text addresses that CBPR+ no longer accepts on their own, fields given by name instead of BIC, sender-to-receiver instructions in field 72, and regulatory reporting. Use it to build test messages, to see how an archived payment would look in ISO 20022, or to learn the mapping. Nothing you paste leaves this tab.',
   steps: [
     'Paste an MT103, ideally with its {1:} {2:} {3:} blocks so the banks and UETR carry over.',

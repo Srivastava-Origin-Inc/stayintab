@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'pdf-to-text', crate: 'sit-pdf', glyph: 'TXT', hub: 'pdf', name: 'PDF to text', h1: 'PDF to text: copy all the text out of a PDF',
   title: 'PDF to Text: Extract and Copy Text from a PDF, No Upload',
   description: 'Get all the text out of a PDF as plain text, joined into paragraphs or line by line, with page markers. Copy it or download a .txt file. Runs in your browser.',
-  blurb: 'All the text of a PDF, ready to copy.', frameHeight: 900, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'All the text of a PDF, ready to copy.', frameHeight: 638, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Copying text out of a PDF viewer often goes wrong: lines break in the middle of sentences, columns get mixed, and you can only copy a page at a time. This tool takes the text from every page (or the pages you choose) and rebuilds it as clean plain text, either joined into paragraphs, which suits pasting into a document, an email or an AI assistant, or kept line by line as on the page. Words split by hyphens at the end of a line are joined. Because the text is taken from the PDF itself, nothing is misread, and because it runs in your browser, contracts, reports and statements are not uploaded anywhere.',
   steps: ['Open the PDF. A sample report is loaded to show the result.', 'Choose pages if you only want some, and paragraphs or lines.', 'Copy the text, or download it as a .txt file.', 'If a page shows no text, it is a scan: use Image to text (OCR) for it.'],
   faq: [

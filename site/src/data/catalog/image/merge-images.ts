@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'merge-images', crate: 'sit-image', glyph: '⊞', hub: 'image', name: 'Merge images', h1: 'Merge images into one',
   title: 'Merge Images: Side by Side, Stacked or Grid, No Upload',
   description: 'Combine photos into one picture side by side, stacked or in a grid, with gaps, borders and background colour. Reorder freely. Runs in your browser.',
-  blurb: 'Photos side by side, stacked or in a grid.', frameHeight: 1100,
+  blurb: 'Photos side by side, stacked or in a grid.', frameHeight: 911,
   intro: 'Join several pictures into one: two photos side by side for a before-and-after, screenshots stacked into one tall image, or a grid of product shots. Side by side gives every picture the same height, stacked gives them the same width, and a grid gives each one a cell of the same shape, either filled edge to edge or with the whole picture fitted in. Choose the final width, the space between pictures, a border round the edge and the background colour, including transparent. Reorder with the arrows and see the result as you go. The pictures are combined in your browser and never uploaded.',
   steps: ['Add two or more pictures. Four sample pictures are loaded to try.', 'Choose Side by side, Stacked or Grid.', 'Set the width, space, border and background; reorder with the arrows.', 'Choose the format and download the merged picture.'],
   faq: [

@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'pdf-to-word', crate: 'sit-pdfpages', glyph: 'DOCX', hub: 'pdf', name: 'PDF to Word', h1: 'PDF to Word: an editable .docx from your PDF',
   title: 'PDF to Word Converter: Editable DOCX, Free, No Upload',
   description: 'Turn a PDF into an editable Word document (.docx) with headings, paragraphs, lists, bold, italic and pictures. Runs in your browser, nothing is uploaded.',
-  blurb: 'Editable .docx with headings, lists and pictures.', frameHeight: 1100, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Editable .docx with headings, lists and pictures.', frameHeight: 872, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Get the words out of a PDF and into a Word document you can edit: a report you need to update, a CV to rework, a letter to reuse, an article to quote. The tool reads the text of every page, rebuilds lines into proper paragraphs, turns larger text into headings, recognises bullet and numbered lists, keeps bold and italic, and puts each page’s pictures into the document. Page numbers and repeated headers and footers are left out. You get editable text with basic layout: complex layouts, tables and columns may need tidying. The file opens in Microsoft Word, Google Docs, Apple Pages and LibreOffice, and because the conversion runs in your browser, contracts and personal documents are never uploaded.',
   steps: ['Open the PDF. A sample newsletter is converted so you can see the result.', 'Choose whether each PDF page starts a new page, whether to leave out page numbers and headers, and whether to include pictures.', 'Check the text shown under the button: it is what the Word file contains.', 'Download the .docx and open it in Word, Google Docs, Pages or LibreOffice.'],
   faq: [

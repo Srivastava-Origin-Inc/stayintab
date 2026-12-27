@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Password Generator and Passphrase Generator (local)',
   description: 'Generate strong random passwords and diceware-style passphrases, see their entropy, and check how strong a password is. Runs in your browser; nothing is sent.',
   blurb: 'Random passwords, passphrases, strength check.',
-  frameHeight: 620,
+  frameHeight: 305,
   intro: 'Make strong passwords of any length from the characters you choose, or memorable passphrases of random words from the EFF word list. Every choice uses your browser’s cryptographic random number generator, and the page cannot send anything over the network, so the passwords exist only on your screen. Each result shows its entropy in bits, the honest measure of how hard it is to guess. The Check strength tab estimates how quickly a password you type could be guessed, and points out the common words, sequences and years that make it weaker than it looks.',
   steps: [
     'Choose Password or Passphrase.',

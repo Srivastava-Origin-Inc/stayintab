@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'barcode-generator', crate: 'sit-barcode', glyph: '|||', hub: 'everyday', name: 'Barcode generator', h1: 'Barcode generator',
   title: 'Barcode Generator: EAN-13, UPC-A, Code 128, Code 39, PNG or SVG',
   description: 'Make barcodes for products, labels and inventory: EAN-13, UPC-A, EAN-8, Code 128 and Code 39, with check digits worked out. Download PNG or SVG.',
-  blurb: 'EAN, UPC, Code 128, Code 39 as PNG or SVG.', frameHeight: 760,
+  blurb: 'EAN, UPC, Code 128, Code 39 as PNG or SVG.', frameHeight: 685,
   intro: 'Create barcodes for product packaging, shelf labels, shipping and inventory. EAN-13 and UPC-A are the codes on retail products; type the number without its last digit and the check digit is calculated for you, or type all of it and it is verified. EAN-8 fits small packs. Code 128 encodes letters, digits and symbols for shipping labels and asset tags, and uses the most compact form automatically for long numbers. Code 39 suits older scanners and ID badges. Download a crisp SVG for print layouts or a PNG at the size you need.',
   steps: ['Choose the type: EAN-13 or UPC-A for retail products, Code 128 for labels.', 'Type the number or text. Check digits are added for you.', 'Choose bar height and whether to show the numbers.', 'Download PNG or SVG, and test it with a phone scanner before printing many.'],
   faq: [

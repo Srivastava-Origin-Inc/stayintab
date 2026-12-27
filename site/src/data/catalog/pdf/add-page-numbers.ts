@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'add-page-numbers', crate: 'sit-pdf', glyph: 'PDF#', hub: 'pdf', name: 'Add page numbers', h1: 'Add page numbers to a PDF',
   title: 'Add Page Numbers to PDF: Free, Any Position and Format, No Upload',
   description: 'Number the pages of a PDF: 1, Page 1, Page 1 of 9 and more, in any corner, starting at any number, skipping the cover. Live preview, no upload.',
-  blurb: 'Page 1 of 9, any corner, skip the cover.', frameHeight: 980, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Page 1 of 9, any corner, skip the cover.', frameHeight: 940, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Add page numbers to a PDF before you send it, print it or submit it: a report, a thesis, a contract bundle, a set of scanned pages. Choose where they go (any corner or the middle of the top or bottom), the style (1, Page 1, Page 1 of 9, 1 / 9 or - 1 -), the size, the colour and the number to start from. Leave the cover unnumbered, or number only certain pages. A preview shows the result before you download. The pages themselves are not changed: the numbers are added on top, so text stays selectable and images keep their quality. Rotated pages get numbers that read upright.',
   steps: ['Open the PDF. A four-page sample is loaded so you can try it first.', 'Pick a position with the arrows, and a format such as Page 1 of 9.', 'Set the first number, size and distance from the edge. Tick “Leave the first page unnumbered” for a cover.', 'Check the preview, then download.'],
   faq: [

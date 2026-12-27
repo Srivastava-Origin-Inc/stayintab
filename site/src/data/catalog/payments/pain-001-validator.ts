@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'pain', hub: 'payments', name: 'pain.001 validator', h1: 'pain.001 validator: check a payment file before sending',
   title: 'pain.001 Validator: Check a Payment File, Offline',
   description: 'Check a pain.001 credit transfer file before uploading it to your bank: counts, control sums, IBANs, BICs, dates, amounts and duplicates. Offline.',
-  blurb: 'Check a payment file before the bank does.', frameHeight: 820,
+  blurb: 'Check a payment file before the bank does.', frameHeight: 858,
   intro: 'A pain.001 is the file your accounting or ERP system produces to pay suppliers or staff: one XML document with payment blocks, each drawn from one of your accounts on one execution date, holding the individual transfers. Banks reject the whole file for small mistakes, often hours later. Paste or open the file here first. It checks the group header’s NbOfTxs and CtrlSum against the transfers, does the same for every payment block, tests the check digits of every IBAN, the format of every BIC, the execution date, decimal places for the currency, missing creditor names or accounts, and EndToEndIds that are missing, too long or repeated. Then it lists every transfer in a table you can export to CSV for a second pair of eyes. The file stays in your browser: supplier bank details never leave this tab.',
   steps: [
     'Paste the pain.001 or open the XML file your system exported. A sample is loaded to try.',

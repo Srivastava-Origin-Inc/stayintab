@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'MT940 to CSV Converter (MT942, MT950), Offline',
   description: 'Convert SWIFT MT940 and MT942 bank statements to CSV for Excel, and check that every statement’s balances add up. Runs offline in your browser.',
   blurb: 'Bank statements to a spreadsheet, with balance checks.',
-  frameHeight: 820,
+  frameHeight: 1129,
   intro: 'Paste or open an MT940 bank statement file, the SWIFT format many banks still send for end-of-day statements, to read it as a table and export the entries as CSV for Excel, Google Sheets or your accounting software. Each statement shows its account, opening and closing balances, and entries with their value date, booking date, amount, transaction type, references and the information text from field 86. The converter then checks the arithmetic: the opening balance plus the entries must equal the closing balance, and each statement must open where the previous one closed. MT942 interim reports and MT950 statements are read too. Statements hold account numbers and payment details, so the file is read entirely in your browser and never uploaded.',
   steps: [
     'Paste the statement or open the file (.sta, .940, .txt and similar); files with many statements are fine.',

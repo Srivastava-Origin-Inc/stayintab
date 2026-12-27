@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'ON', hub: 'calculators', name: 'Ontario income tax calculator', h1: 'Ontario income tax calculator 2026',
   title: 'Ontario Income Tax Calculator 2026: Salary After Tax',
   description: 'Work out 2026 Ontario and federal income tax, Ontario Health Premium, surtax, CPP and EI, and your take-home pay by month, two weeks or week.',
-  blurb: 'Ontario take-home pay for 2026.', frameHeight: 1500,
+  blurb: 'Ontario take-home pay for 2026.', frameHeight: 1190,
   intro: 'Estimate your 2026 take-home pay in Ontario. Ontario adds three things most calculators gloss over: the Ontario Health Premium of up to $900 a year, collected through your tax; the Ontario surtax on higher provincial tax; and the Ontario tax reduction for lower incomes. This calculator applies all three on top of Ontario’s five tax brackets and the federal brackets, along with CPP, the second additional CPP and EI. Enter a salary or an hourly wage to see your net pay, average and marginal tax rates, and which bracket each part of your income falls in. Everything is worked out in your browser.',
   steps: ['Ontario is already selected; enter your yearly salary, or switch to hourly.', 'Add other income and any RRSP contribution if you have them.', 'Read your take-home pay and the Ontario lines: health premium, surtax and reduction.', 'Compare with other provinces by changing the province.'],
   faq: [

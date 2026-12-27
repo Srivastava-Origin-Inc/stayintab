@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'unit-converter', crate: 'sit-calc', glyph: 'UNIT', hub: 'calculators', name: 'Unit converter', h1: 'Unit converter',
   title: 'Unit Converter: Length, Weight, Temperature and Cooking',
   description: 'Convert between metric and imperial units: km and miles, kg and pounds, °C and °F, cups and mL, square feet, mph, GB and GiB, psi and kPa, calories and kJ.',
-  blurb: 'Metric and imperial, cooking, data sizes.', frameHeight: 860,
+  blurb: 'Metric and imperial, cooking, data sizes.', frameHeight: 619,
   intro: 'Convert lengths, weights, temperatures, volumes and cooking measures, areas, speeds, data sizes, times, pressures and energy between metric and imperial units. Pick a category, type a value, choose the units, and the answer appears with the conversion factor and a table of the same value in every unit of that category. It covers the conversions people look up every day: kilometres to miles, kilograms to pounds, Celsius to Fahrenheit, cups to millilitres, square metres to square feet, tire pressure in psi and kPa, and why a 1 TB drive shows as 931 GB. All factors are exact definitions where one exists.',
   steps: ['Choose a category, such as Length or Temperature.', 'Type the value and choose the units to convert from and to; ⇄ swaps them.', 'Read the result and the factor for one unit.', 'Check the table for the same value in every other unit; click a unit to convert to it.'],
   faq: [

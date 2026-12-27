@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'compound-interest-calculator', crate: 'sit-calc', glyph: 'CI%', hub: 'calculators', name: 'Compound interest calculator', h1: 'Compound interest calculator',
   title: 'Compound Interest Calculator with Monthly Contributions',
   description: 'See how savings grow with compound interest and regular deposits: any compounding, yearly increases, the value after inflation and a year-by-year chart.',
-  blurb: 'Savings growth with regular deposits.', frameHeight: 1400,
+  blurb: 'Savings growth with regular deposits.', frameHeight: 835,
   intro: 'See how money grows when interest earns interest. Enter a starting amount, how much you add and how often, an interest rate and the number of years, and the calculator shows the final balance, how much of it you paid in and how much is interest, year by year. Choose how often interest compounds, from yearly to daily, whether deposits go in at the start or end of each period, a yearly increase in your deposits, and an inflation rate to see the result in today’s dollars. It suits savings accounts, GICs, investment plans and any “what if I save $200 a month” question. The calculation runs in your browser.',
   steps: ['Enter what you have now and what you will add each period.', 'Choose how often you add money and how often interest compounds.', 'Enter a yearly rate and the number of years.', 'Read the final balance, the interest earned and the chart; adjust to compare plans.'],
   faq: [

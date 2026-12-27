@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'unlock-pdf', crate: 'sit-pdf', glyph: 'OPEN', hub: 'pdf', name: 'Unlock PDF', h1: 'Remove a password from a PDF',
   title: 'Unlock PDF: Remove the Password You Know, Free, No Upload',
   description: 'Remove the password from a PDF you can open, or lift print and copy restrictions, and save an unprotected copy. The file and password stay in your browser.',
-  blurb: 'Remove a known password or restrictions.', frameHeight: 620, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Remove a known password or restrictions.', frameHeight: 341, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Save a copy of a password-protected PDF that opens without the password, so you do not have to type it every time, can merge it with other files, or can upload it to a portal that rejects protected PDFs. Bank and payroll statements, tax forms and utility bills often arrive protected with a password such as your date of birth or customer number. You need to know the password: this tool does not guess or crack passwords. PDFs that open freely but block printing or copying are unlocked without one. Everything happens in your browser, so the document and its password are never sent anywhere.',
   steps: ['Open the PDF. A protected sample, with the password “sample”, is loaded to try.', 'The tool says what protection the file has.', 'If it needs a password to open, type it.', 'Click Unlock and download.'],
   faq: [

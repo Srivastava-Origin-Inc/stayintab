@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'rotate-image', crate: 'sit-image', glyph: '↻', hub: 'image', name: 'Rotate image', h1: 'Rotate an image',
   title: 'Rotate Image: 90°, 180° or Any Angle, Batch, No Upload',
   description: 'Rotate photos 90° or 180°, straighten a tilted horizon by any angle, or flip them, one at a time or in a batch. Save as JPG, PNG or WebP. No upload.',
-  blurb: 'Turn, straighten or flip many photos at once.', frameHeight: 1000,
+  blurb: 'Turn, straighten or flip many photos at once.', frameHeight: 904,
   intro: 'Turn sideways or upside-down photos the right way round, straighten a tilted horizon or a skewed scan by any angle, or flip a picture to mirror it. Every picture you open gets the same change, so a whole batch of sideways phone photos or scanned pages is fixed at once. When straightening by a few degrees, choose whether to crop to the largest clean rectangle, so no empty corners show, or keep the whole picture and fill the corners with white, black, a colour or transparency. A live preview shows the result before you save. The pictures are processed in your browser and never uploaded.',
   steps: ['Open one or more pictures. A sample photo, already turned a quarter to the right, is loaded to try.', 'Use Left, Right or 180°, or drag Straighten for a small angle; Flip mirrors the picture.', 'For small angles, choose Crop to fill, or how to fill the corners.', 'Download each picture or all of them as a ZIP.'],
   faq: [

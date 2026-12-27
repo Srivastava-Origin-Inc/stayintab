@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'color-converter', crate: 'sit-color', glyph: '#c0', hub: 'developer', name: 'Colour converter', h1: 'Colour converter and contrast checker',
   title: 'Color Converter: HEX, RGB, HSL, OKLCH, with WCAG Contrast Check',
   description: 'Convert any colour between HEX, RGB, HSL, HWB, OKLCH, OKLab and CMYK, see tints and shades, and check text contrast against WCAG AA and AAA.',
-  blurb: 'HEX, RGB, HSL, OKLCH and WCAG contrast.', frameHeight: 980,
+  blurb: 'HEX, RGB, HSL, OKLCH and WCAG contrast.', frameHeight: 877,
   intro: 'Paste a colour in any CSS format, or pick one, and get it in every other: HEX, RGB, HSL, HWB, OKLCH, OKLab and an approximate CMYK, each ready to copy into code or a design tool. The closest CSS colour name is shown, plus ten lighter and darker versions built in OKLCH, the perceptual colour space modern CSS uses, so the steps look even. Below, the contrast checker tells you whether text in one colour is readable on another under WCAG 2.2, for normal and large text at AA and AAA, and suggests the nearest colour that passes when it does not.',
   steps: [
     'Type or paste a colour (#c2185b, rgb(194 24 91), hsl(…), oklch(…) or a name like teal), or use the picker.',

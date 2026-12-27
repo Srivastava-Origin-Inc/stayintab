@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'P▸W', hub: 'image', name: 'PNG to WebP', h1: 'Convert PNG to WebP',
   title: 'PNG to WebP Converter: Smaller Images for Websites, No Upload',
   description: 'Convert PNG and JPG images to WebP for faster websites, keeping transparency. Lossy or lossless, batch convert, download as ZIP. No upload.',
-  blurb: 'Smaller website images, transparency kept.', frameHeight: 620,
+  blurb: 'Smaller website images, transparency kept.', frameHeight: 291,
   intro: 'WebP images are much smaller than PNG and JPG at the same look, which makes web pages load faster and helps Core Web Vitals scores. Convert PNG (or JPG) images to WebP for a website, an online shop or a blog, keeping transparent backgrounds. Choose lossy WebP with a quality setting for photos, or lossless for logos and graphics that must stay exact. The conversion happens in your browser.',
   steps: ['Add PNG or JPG files, or drop them onto the tool. A sample PNG is loaded to try.', 'Leave Lossless off and set the quality for photos; tick Lossless for logos and icons.', 'Download each WebP, or all as a ZIP.'],
   faq: [

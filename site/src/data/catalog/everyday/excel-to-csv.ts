@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'excel-to-csv', crate: 'sit-sheet', glyph: 'XLS→', hub: 'everyday', name: 'Excel to CSV', h1: 'Convert Excel to CSV',
   title: 'Excel to CSV Converter: XLSX, XLS and ODS Sheets, No Upload',
   description: 'Convert Excel (xlsx, xls) or OpenDocument sheets to CSV in your browser. Pick a sheet or get them all as a ZIP; comma, semicolon or tab.',
-  blurb: 'Any sheet of an xlsx, xls or ods file to CSV.', frameHeight: 760,
+  blurb: 'Any sheet of an xlsx, xls or ods file to CSV.', frameHeight: 509,
   intro: 'Open an Excel workbook (.xlsx, .xlsm, .xlsb or the older .xls) or an OpenDocument spreadsheet (.ods), choose a sheet and download it as CSV, or download every sheet at once as a ZIP. Values come out as the spreadsheet shows them: 0.3 rather than 0.30000000000000004, whole numbers without a trailing .0, dates as 2026-12-20, and formulas as their last calculated result. Choose a comma, semicolon, tab or pipe separator. Spreadsheets hold payroll, customer lists and accounts, so the workbook is read inside your browser and never uploaded.',
   steps: ['Open or drop the spreadsheet. A sample workbook with two sheets is loaded to try.', 'Pick the sheet; the first rows are shown.', 'Choose the separator, and add a BOM if the CSV will be opened in Excel.', 'Download the CSV, copy it, or download all sheets as a ZIP.'],
   faq: [

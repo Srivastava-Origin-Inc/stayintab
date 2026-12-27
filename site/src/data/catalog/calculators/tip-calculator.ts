@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'tip-calculator', crate: 'sit-calc', glyph: 'TIP', hub: 'calculators', name: 'Tip calculator', h1: 'Tip calculator and bill splitter',
   title: 'Tip Calculator: Split the Bill and Round Up',
   description: 'Work out the tip and total at any percentage, split the bill between any number of people, and round each share up to the nearest dollar.',
-  blurb: 'Tip, total and each person’s share.', frameHeight: 650,
+  blurb: 'Tip, total and each person’s share.', frameHeight: 329,
   intro: 'Work out a tip and split the bill in a few taps. Type the bill, choose a tip percentage with the quick buttons or type your own, and enter how many people are paying. You see the tip, the total with tip and what each person owes, rounded up to the cent so the bill is always covered. Tick round up to make each share a whole number of dollars; the calculator shows how much that adds to the tip. It works for restaurants, delivery, taxis, salons and group dinners, on your phone at the table, without an app or sign-up.',
   steps: ['Type the bill amount.', 'Tap a tip percentage or type your own.', 'Enter how many people are splitting it.', 'Read each person’s share; tick round up for whole dollars.'],
   faq: [

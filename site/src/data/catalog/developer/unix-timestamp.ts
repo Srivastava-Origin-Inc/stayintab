@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Unix Timestamp Converter (seconds, ms, ISO 8601)',
   description: 'Convert Unix timestamps in seconds, milliseconds, microseconds or nanoseconds to dates in UTC and any time zone, and dates back to timestamps.',
   blurb: 'Epoch seconds or ms to dates, and back.',
-  frameHeight: 600,
+  frameHeight: 644,
   intro: 'Paste a Unix timestamp and see the date in UTC, in your own time zone and in any other, with the weekday, ISO week and how long ago it was. The unit is detected from the number’s size, so seconds, milliseconds, microseconds and nanoseconds all work. It also reads dates: ISO 8601 with or without an offset, plain dates and HTTP dates, and gives the timestamp back. A live clock shows the current timestamp.',
   steps: [
     'Paste a timestamp or a date, or press Now.',

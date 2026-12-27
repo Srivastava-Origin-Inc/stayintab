@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'remove-exif', crate: 'sit-image', glyph: 'GPS✕', hub: 'image', name: 'Remove photo location', h1: 'Remove location and EXIF data from photos',
   title: 'Remove EXIF and GPS Location from Photos, No Quality Loss',
   description: 'See the location, phone and date hidden in your photos, then remove them without re-compressing. JPEG, PNG and WebP, batch, no upload.',
-  blurb: 'Strip GPS, camera and dates, picture untouched.', frameHeight: 620,
+  blurb: 'Strip GPS, camera and dates, picture untouched.', frameHeight: 298,
   intro: 'Phone photos record where they were taken, often to within a few metres, plus the phone model, the date and time, and sometimes a small preview copy. Share a photo of something you are selling, your new home or your child, and that location can travel with it. This tool shows exactly what each photo reveals, including the coordinates, then saves a clean copy with all of it removed. The picture data is copied byte for byte, so there is no loss of quality and no change in size beyond the removed data. Orientation and colour profile are kept so the photo still looks right. Nothing is uploaded.',
   steps: [
     'Add photos, or drop them onto the tool. A made-up sample photo with a location is loaded to try.',

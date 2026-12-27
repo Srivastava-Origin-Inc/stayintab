@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'FACE', hub: 'image', name: 'Blur faces', h1: 'Blur faces in photos',
   title: 'Blur Faces in Photos Automatically, On Your Device',
   description: 'Find and blur every face in a photo automatically with a model that runs in your browser, then fix any it missed. Free, private, nothing uploaded.',
-  blurb: 'Find and blur faces automatically.', frameHeight: 1100, worker: true,
+  blurb: 'Find and blur faces automatically.', frameHeight: 1015, worker: true,
   intro: 'Sharing photos of events, schools, protests, streets or workplaces often means hiding the faces of people who did not agree to appear. Press Find faces and a face-detection model, downloaded from this site once and run in your browser, marks every face it finds with an oval; blur, pixelate or cover them all at once. Large photos are also searched in overlapping sections, so small faces in group shots are found too. Check the result, remove any box that is not a face, and drag over any face that was missed. Your photos are never uploaded, which matters most for exactly the pictures you are trying to protect.',
   steps: ['Open a photo. A sample is loaded to show how blurring looks.', 'Press Find faces; the first time, the face finder loads (about 3 MB).', 'Remove wrong boxes, and drag over any faces that were missed.', 'Choose Blur, Pixelate or Solid box and download.'],
   faq: [

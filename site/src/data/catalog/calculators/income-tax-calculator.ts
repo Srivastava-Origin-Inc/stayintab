@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'income-tax-calculator', crate: 'sit-calc', glyph: 'TAX', hub: 'calculators', name: 'Income tax calculator', h1: 'Income tax calculator (Canada, 2026)',
   title: 'Income Tax Calculator Canada 2026: Take-Home Pay',
   description: 'Estimate 2026 federal and provincial income tax, CPP, EI and take-home pay for every province except Quebec, with your marginal and average tax rates.',
-  blurb: 'Take-home pay after tax, CPP and EI.', frameHeight: 1500,
+  blurb: 'Take-home pay after tax, CPP and EI.', frameHeight: 1190,
   intro: 'See what you keep from your pay in 2026. Enter your salary or hourly wage and your province or territory, and the calculator works out federal and provincial income tax, Canada Pension Plan contributions (including the second additional CPP on higher earnings), Employment Insurance premiums and your take-home pay per year, month, two weeks and week. It shows your average tax rate, your marginal rate on the next dollar, a bar of where each dollar goes, and how much tax falls in each bracket. The figures come from the Canada Revenue Agency’s 2026 rates, brackets and payroll formulas, and the calculation runs in this tab, so your salary is not sent anywhere.',
   steps: ['Choose your province or territory of residence.', 'Enter your yearly salary, or switch to hourly and enter your wage and hours per week.', 'Add other taxable income, such as interest or rental profit, and any RRSP contribution you will deduct.', 'Read your take-home pay, tax rates and the breakdown by bracket.'],
   faq: [

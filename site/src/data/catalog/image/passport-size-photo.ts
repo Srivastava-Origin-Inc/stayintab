@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '3545', hub: 'image', name: 'Passport size photo', h1: 'Passport size photo maker (35 × 45 mm)',
   title: 'Passport Size Photo Maker 35x45 mm: Free, Print 6 on 4x6',
   description: 'Make passport size photos (35 × 45 mm) for forms, ID cards and applications: head sized, white background, six copies on a 4 × 6 print. Free, no upload.',
-  blurb: '35 × 45 mm, six on a 4 × 6 print.', frameHeight: 1000,
+  blurb: '35 × 45 mm, six on a 4 × 6 print.', frameHeight: 751,
   intro: 'Many forms ask for a “passport size photo” without saying more: school and university admissions, job applications, ID cards, licences, bank and SIM forms. In most places that means 35 mm wide by 45 mm high, with the face filling most of the height on a plain white background. Open a photo taken against a plain wall and this page crops it to 35 × 45 mm with your head about 34 mm tall, can make the background white, and gives you the single photo plus a 4 × 6 inch sheet with six copies, enough for several forms, to print anywhere. If your form gives exact measurements, choose the matching document from the list or check the size shown. Your photo stays on your device.',
   steps: [
     'Open a photo taken straight on, against a plain wall, in even light.',

@@ -32,6 +32,11 @@ SIT.mount((app, api) => {
     status.replaceChildren(r.count ? msg('ok', `Replaced ${r.count.toLocaleString()} match${r.count === 1 ? '' : 'es'}${r.marks.length < r.count ? ` (the first ${r.marks.length.toLocaleString()} are highlighted)` : ''}.`) : msg('note', 'No matches.'));
   };
   [rx, ci, word, esc].forEach((el) => el.addEventListener('change', run));
+  // The sample's Replace (a new line) belongs to the sample's Find: once you type your own Find,
+  // it goes too, so your matches are not turned into line breaks. Pages made for one job keep theirs.
+  let replSample = P.replace === undefined;
+  find.addEventListener('input', (e) => { if (e.isTrusted && replSample && repl.value === '\\n') repl.value = ''; replSample = false; });
+  repl.addEventListener('input', () => { replSample = false; });
   [find, repl].forEach((el) => el.addEventListener('input', run));
   let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); });
   app.append(

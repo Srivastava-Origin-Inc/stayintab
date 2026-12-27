@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'H/T', hub: 'everyday', name: 'Flip a coin', h1: 'Flip a coin: heads or tails',
   title: 'Flip a Coin Online: Heads or Tails, Fair',
   description: 'Flip a virtual coin for heads or tails, once or 100 times, with a running count of each. Every flip is a fair 50/50 from secure random numbers.',
-  blurb: 'Heads or tails, with a running count.', frameHeight: 640,
+  blurb: 'Heads or tails, with a running count.', frameHeight: 558,
   intro: 'Settle a decision, start a game or teach probability with a fair coin flip. Press Flip for heads or tails, or flip 10 or 100 times at once and watch the running count and percentages move towards 50% as the number of flips grows. Each flip uses your browser’s secure random numbers, so heads and tails are exactly equally likely every time, with no memory of earlier flips. The count can be reset whenever you start a new experiment, and the tool works offline once the page has loaded.',
   steps: ['Press Flip. The coin turns and lands on heads or tails.', 'Choose 3, 10 or 100 flips to flip many at once.', 'Watch the count of heads and tails and their percentages.', 'Press Reset the count to start again.'],
   faq: [

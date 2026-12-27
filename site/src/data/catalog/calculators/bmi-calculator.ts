@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'bmi-calculator', crate: 'sit-calc', glyph: 'BMI', hub: 'calculators', name: 'BMI calculator', h1: 'BMI calculator for adults',
   title: 'BMI Calculator: Metric or Imperial, Health Canada Ranges',
   description: 'Work out your BMI from height and weight in cm and kg or feet, inches and pounds, with Health Canada’s categories and the normal-weight range for your height.',
-  blurb: 'BMI in metric or imperial.', frameHeight: 950,
+  blurb: 'BMI in metric or imperial.', frameHeight: 712,
   intro: 'Work out your body mass index (BMI) from your height and weight, in centimetres and kilograms or in feet, inches and pounds. The calculator shows your BMI to one decimal, the category it falls in under Health Canada’s guidelines for adults, the health risk associated with that category, and the range of weights that would be in the normal category for your height. A coloured scale shows where you sit. BMI is a quick screening measure, not a diagnosis, and the page explains when it can mislead. Your measurements stay in this tab.',
   steps: ['Choose metric or imperial units.', 'Enter your height and weight.', 'Read your BMI, its category and the normal-weight range for your height.', 'Read the notes on when BMI is less reliable.'],
   faq: [

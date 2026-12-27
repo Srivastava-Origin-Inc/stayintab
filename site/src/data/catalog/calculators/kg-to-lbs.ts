@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'KG', hub: 'calculators', name: 'kg to lbs', h1: 'Convert kg to lbs',
   title: 'kg to lbs Converter: Kilograms to Pounds (and Pounds to kg)',
   description: 'Convert kilograms to pounds with the exact factor (1 kg = 2.20462 lb), or pounds to kilograms. Also stone, ounces and grams, all at once.',
-  blurb: 'Kilograms to pounds, exactly.', frameHeight: 860,
+  blurb: 'Kilograms to pounds, exactly.', frameHeight: 585,
   intro: 'Convert kilograms to pounds for body weight, luggage allowances, gym weights, recipes and shipping. One kilogram is 2.20462 pounds, because the pound is defined as exactly 0.45359237 kg. Type a weight and the result appears at once, together with the same weight in stone, ounces, grams and tonnes. Press ⇄ to go the other way, from pounds to kilograms. The full unit converter, with length, temperature, volume and more, is one click away above the weight units.',
   steps: ['Type the weight in kilograms.', 'Read the weight in pounds; it updates as you type.', 'Press ⇄ to convert pounds to kilograms instead.', 'See stone, ounces and grams in the table below.'],
   faq: [

@@ -39,7 +39,7 @@ SIT.mount((app, api) => {
     }
     book.sheets = r.sheets;
     chips.replaceChildren(...r.sheets.map((s, i) => h('button', {
-      type: 'button', class: i === index ? 'primary' : '', 'aria-pressed': String(i === index), disabled: s.cells ? undefined : true,
+      type: 'button', 'aria-pressed': String(i === index), disabled: s.cells ? undefined : true,
       onclick: () => { index = i; show(); },
     }, s.name, h('span', { class: 'opt' }, s.cells ? ` ${s.rows} × ${s.cols}` : s.kind === 'chart' ? ' chart' : ' unreadable'), s.hidden ? h('span', { class: 'tag' }, 'hidden') : null)));
     zipBtn.hidden = r.sheets.filter((s) => s.cells).length < 2;

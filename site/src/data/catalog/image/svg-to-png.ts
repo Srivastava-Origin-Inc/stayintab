@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'svg-to-png', crate: 'sit-image', glyph: 'SVG', hub: 'image', name: 'SVG to PNG', h1: 'Convert SVG to PNG',
   title: 'SVG to PNG Converter: Any Size, Transparent, No Upload',
   description: 'Convert SVG files to sharp PNG, JPG or WebP at 1× to 4× or any pixel width, with a transparent or coloured background. Batch, runs in your browser.',
-  blurb: 'Sharp PNG from SVG at any size.', frameHeight: 900,
+  blurb: 'Sharp PNG from SVG at any size.', frameHeight: 702,
   intro: 'Turn SVG logos, icons and illustrations into PNG pictures for documents, slides, social media, email signatures and apps that do not accept SVG. Each file is drawn as a vector at exactly the size you choose, 1× to 4× its own size or any width in pixels, so edges stay crisp instead of being stretched from a small image. Keep the background transparent, or put the drawing on white, black or any colour; JPG and WebP are offered too. Convert many files at once and download them together as a ZIP. Scripts inside SVG files never run here, and your files are converted in the browser, not uploaded.',
   steps: ['Open or drop SVG files, or paste SVG code. A made-up sample logo is converted so you can see the result.', 'Choose the size: 2× suits most screens, or type an exact width in pixels.', 'Choose PNG for transparency, or JPG or WebP, and the background.', 'Download each picture, or all of them as a ZIP.'],
   faq: [

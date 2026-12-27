@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'HTML', hub: 'developer', name: 'HTML formatter', h1: 'HTML formatter and beautifier',
   title: 'HTML Formatter and Beautifier, with Minify',
   description: 'Indent messy HTML so it is easy to read, or minify it for production. Inline CSS and JavaScript included, <pre> kept exact. Runs in your browser.',
-  blurb: 'Tidy, indented HTML, or minified.', frameHeight: 760,
+  blurb: 'Tidy, indented HTML, or minified.', frameHeight: 501,
   intro: 'Paste HTML from a template, an email builder, a CMS export or a page source and get it laid out with one block element per line and children indented beneath their parent. Text and inline elements such as links and bold stay together on their line, so nothing changes on the rendered page, and the content of <pre> and <textarea> is left exactly as written. Inline <style> and <script> blocks are formatted as CSS and JavaScript too. Press Minify for the opposite: whitespace that browsers do not show is removed. Every result is compared with your HTML before it is shown, and the tool runs inside your browser, so markup with customer data or unreleased content never leaves the page.',
   steps: ['Paste your HTML, or open an .html file. A made-up page is loaded to show the result.', 'Choose 2 spaces, 4 spaces or tabs for the indent.', 'Leave “Also <script> and <style>” ticked to format the code inside those tags.', 'Copy the result or save it as a file; press Minify for a compact version.'],
   faq: [

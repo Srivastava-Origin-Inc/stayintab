@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'EU', hub: 'image', name: 'Schengen visa photo', h1: 'Schengen visa photo (35 × 45 mm)',
   title: 'Schengen Visa Photo 35x45 mm: Make It Free, No Upload',
   description: 'Make a Schengen visa photo at home: 35 × 45 mm, head 32–36 mm, light plain background, and a 4 × 6 print sheet. Free, and your photo stays on your device.',
-  blurb: '35 × 45 mm, head 32–36 mm, print sheet.', frameHeight: 1000,
+  blurb: '35 × 45 mm, head 32–36 mm, print sheet.', frameHeight: 751,
   intro: 'Visa applications for the Schengen area, 29 European countries with shared visa rules, ask for a recent colour photo 35 mm wide and 45 mm high, with the head from chin to crown about 32 to 36 mm, on a light, plain background, following the international ICAO photo standard used for passports. Open a photo taken against a plain wall and this page sizes your head to fit, can make the background light grey or white, and lays out a 4 × 6 inch sheet with copies to print. Consulates and visa centres differ in small details, so check the checklist of the country you apply to. The photo is never uploaded.',
   steps: [
     'Open a recent photo, taken straight on against a plain wall.',

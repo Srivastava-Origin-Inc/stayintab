@@ -65,7 +65,7 @@ SIT.mount((app, api) => {
 
   const tabs = KINDS.map(([k, l]) => h('button', { type: 'button', 'data-kind': k, onclick: () => { kind = k; sync(); run(); } }, l));
   const sync = () => {
-    tabs.forEach((t) => t.classList.toggle('primary', t.dataset.kind === kind));
+    tabs.forEach((t) => SIT.pressed(t, t.dataset.kind === kind));
     for (const [k, g] of Object.entries(groups)) g.hidden = k !== kind;
   };
 

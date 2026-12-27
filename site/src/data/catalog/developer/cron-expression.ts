@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Cron Expression Explainer: Plain English and Next Runs',
   description: 'Paste a cron expression to read it in plain English and see the next run times in any time zone. Supports Linux cron, Spring, Quartz and AWS EventBridge.',
   blurb: 'Cron in plain English, with next run times.',
-  frameHeight: 820,
+  frameHeight: 985,
   intro: 'Paste a cron schedule and read what it means in plain English, field by field, with the next run times in your time zone or any other. It understands standard Linux cron and crontab shortcuts such as @daily, Spring’s six fields with seconds, Quartz with ? and L and #, and AWS EventBridge expressions with a year. It warns about the classic traps: a day of month and a day of week that run on either, not both; days that some months do not have; and times that daylight saving skips.',
   steps: [
     'Type or paste the expression, or pick an example.',

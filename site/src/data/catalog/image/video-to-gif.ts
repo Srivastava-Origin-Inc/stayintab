@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'GIF', hub: 'image', name: 'Video to GIF', h1: 'Video to GIF converter',
   title: 'Video to GIF Converter: Free, No Upload, No Watermark',
   description: 'Turn part of a video into an animated GIF in your browser: pick the start and end, the size and the frame rate. No upload, no watermark, no sign-up.',
-  blurb: 'Part of a video to an animated GIF.', frameHeight: 980,
+  blurb: 'Part of a video to an animated GIF.', frameHeight: 594,
   intro: 'Open a video, choose the seconds you want, and get a looping animated GIF to drop into a chat, a slide, a bug report or documentation. Play the video and press Start here and End here to mark the part, or type the times. Choose the width, from 320 to 800 pixels, how many frames a second, and how many colours, and see the frame count before you start. The GIF is built frame by frame inside this tab, with its own colour palette for every frame so it stays close to the video. It has no watermark, and the video is never uploaded, which matters for screen recordings of private work.',
   steps: [
     'Open a video (MP4, WebM or MOV). A short sample clip is made to try.',

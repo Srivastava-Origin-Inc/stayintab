@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'W▸J', hub: 'image', name: 'WebP to JPG', h1: 'Convert WebP to JPG',
   title: 'WebP to JPG Converter: Free, Batch, No Upload',
   description: 'Convert WebP images to JPG for apps, forms and printers that do not accept WebP. Choose quality and background colour, batch convert, no upload.',
-  blurb: 'WebP to JPG for apps that reject WebP.', frameHeight: 620,
+  blurb: 'WebP to JPG for apps that reject WebP.', frameHeight: 306,
   intro: 'Turn WebP images into JPG, the format every phone, printer, email client and upload form accepts. Product photos and pictures saved from websites often arrive as WebP; converting them to JPG makes them usable anywhere while staying small. Set the quality, pick the colour that fills transparent areas (JPG has no transparency), and convert as many files as you like. Everything happens in your browser.',
   steps: ['Add your WebP files, or drop them onto the tool. A sample WebP is loaded to try.', 'Set the JPG quality; 90 keeps photos looking the same.', 'Choose the background colour for any transparent parts.', 'Download each JPG, or all as a ZIP.'],
   faq: [

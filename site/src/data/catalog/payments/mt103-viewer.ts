@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'MT103 Viewer and Validator: Read a SWIFT Payment',
   description: 'Read a SWIFT MT103 payment message field by field, with payer, payee, banks and charges in plain words, and check its network rules. Runs offline.',
   blurb: 'Read a SWIFT payment and check its rules.',
-  frameHeight: 820,
+  frameHeight: 1326,
   intro: 'Paste an MT103, the SWIFT message for a single customer credit transfer, to read it in plain words: who is paying whom, through which banks, how much, on which value date, and who pays the charges. Every field is listed with its name. The viewer then runs the checks that commonly cause rejections or repairs: mandatory fields, the date, currency and amount format, decimal places for the currency, BIC formats, line lengths, characters outside the SWIFT character set, the UETR’s format, and the rules between fields, such as an exchange rate when the instructed and settled currencies differ, or the charge fields allowed with OUR, SHA and BEN. Any other MT message is shown as a list of named fields. Nothing you paste leaves your browser.',
   steps: [
     'Paste the message, with or without its {1:} {2:} {3:} blocks, or open a file.',

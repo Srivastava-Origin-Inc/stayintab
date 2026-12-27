@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'LOAN', hub: 'calculators', name: 'Loan calculator', h1: 'Loan payment calculator',
   title: 'Loan Calculator: Monthly Payment, Total Interest, Payoff Schedule',
   description: 'Work out the payment on a car loan, personal loan or line of credit: monthly, bi-weekly or weekly, total interest, and how extra payments shorten the loan.',
-  blurb: 'Car and personal loan payments.', frameHeight: 1100,
+  blurb: 'Car and personal loan payments.', frameHeight: 617,
   intro: 'Calculate the regular payment on a fixed-rate loan: a car loan, a personal loan, a student loan or a debt consolidation loan. Enter the amount, the annual interest rate and the length, and choose monthly, every-two-weeks or weekly payments. You see the payment, the total interest over the life of the loan, the total you will pay back, and a year-by-year chart of how much of each year’s payments goes to interest and how much to the balance. Add an extra amount per payment to see how much sooner the loan is paid off and how much interest it saves.',
   steps: ['Enter the amount borrowed and the annual interest rate.', 'Choose the length of the loan and how often you pay.', 'Read the payment, total interest and total paid.', 'Add an extra amount per payment to see the time and interest saved.'],
   faq: [

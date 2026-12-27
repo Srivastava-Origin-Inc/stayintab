@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'PAY', hub: 'calculators', name: 'Take-home pay calculator', h1: 'Take-home pay calculator (hourly or salary)',
   title: 'Take-Home Pay Calculator Canada: Hourly to Net Pay',
   description: 'Turn an hourly wage or salary into 2026 take-home pay after federal and provincial tax, CPP and EI, per paycheque, month and year. All provinces but Quebec.',
-  blurb: 'Hourly wage to net pay per cheque.', frameHeight: 1500,
+  blurb: 'Hourly wage to net pay per cheque.', frameHeight: 1238,
   intro: 'Find out what an hourly wage or a job offer pays after deductions. Enter your hourly rate and hours a week, or a yearly salary, and your province, and see your net pay per year, month, two-week pay period and week, after federal and provincial income tax, Canada Pension Plan contributions and Employment Insurance premiums. It is useful for comparing job offers, planning a budget, or checking whether a raise or extra hours are worth it, since it also shows how much of each extra $100 you keep. The 2026 figures come from the Canada Revenue Agency, and nothing you type leaves your browser.',
   steps: ['Enter your hourly wage and usual hours per week (or switch to salary).', 'Choose your province or territory.', 'Read your net pay per two-week cheque, month and year.', 'Change the hours or wage to compare offers.'],
   faq: [

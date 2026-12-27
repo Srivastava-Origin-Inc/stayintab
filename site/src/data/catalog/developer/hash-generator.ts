@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Hash Generator: SHA-256, SHA-512, SHA-3, MD5 (local)',
   description: 'Hash text or files with SHA-256, SHA-512, SHA-3, SHA-1 and MD5 in your browser. Compare against an expected checksum. Nothing is uploaded.',
   blurb: 'SHA-2, SHA-3, SHA-1 and MD5 for text or files.',
-  frameHeight: 560,
+  frameHeight: 658,
   intro: 'Type text or open a file to get its SHA-256, SHA-512, SHA-3, SHA-1 and MD5 digests at once. Paste an expected checksum and the matching digest is marked, which is the quick way to check a download. Files are read in your browser and never uploaded.',
   steps: [
     'Type or paste text, or choose Open file.',

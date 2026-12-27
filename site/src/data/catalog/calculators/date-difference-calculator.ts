@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'date-difference-calculator', crate: 'sit-calc', glyph: 'DAYS', hub: 'calculators', name: 'Days between dates', h1: 'Days between dates calculator',
   title: 'Days Between Dates: Days, Weeks and Business Days',
   description: 'Count the days between two dates, with weeks, months and business days (Monday to Friday). Add or subtract days, weeks, months or business days from a date.',
-  blurb: 'Days, weeks and business days between dates.', frameHeight: 980,
+  blurb: 'Days, weeks and business days between dates.', frameHeight: 664,
   intro: 'Count the number of days between two dates, and see the same span in years, months and days, in weeks, in hours, and as business days from Monday to Friday. Choose whether to include the end date, as you would for a hotel stay or a leave request that counts both days. Below it, add or subtract days, weeks, months or years from any date, or count a number of business days forward or back, which is how many deadlines, notice periods and delivery estimates are set. Everything is calculated in your browser.',
   steps: ['Set the start and end dates, or use the quick buttons such as “Until Christmas”.', 'Tick “Include the end day” if both dates should count.', 'Read the total days, weeks, months and business days.', 'To find a date, use “Add or subtract days” and type how many days, weeks, months or years.'],
   faq: [

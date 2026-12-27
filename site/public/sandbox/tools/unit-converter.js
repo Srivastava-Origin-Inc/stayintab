@@ -22,7 +22,7 @@ SIT.mount((app, api) => {
     fill(from, units, keep && P.from ? P.from : def[0]);
     fill(to, units, keep && P.to ? P.to : def[1]);
     value.value = keep && P.value != null ? String(P.value) : def[2];
-    tabs.forEach((t) => t.classList.toggle('primary', t.dataset.c === c));
+    tabs.forEach((t) => SIT.pressed(t, t.dataset.c === c));
     run();
   };
   const run = () => {

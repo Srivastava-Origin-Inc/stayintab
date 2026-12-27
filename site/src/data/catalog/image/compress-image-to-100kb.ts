@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '100K', hub: 'image', name: 'Compress image to 100 KB', h1: 'Compress an image to 100 KB',
   title: 'Compress Image to 100 KB: Photos Under 100 KB, Free, No Upload',
   description: 'Get photos and scans under 100 KB for forms, profiles and email, at the best quality that fits. Batch and ZIP download. Runs in your browser.',
-  blurb: 'Under 100 KB, sharp enough for profiles and forms.', frameHeight: 900,
+  blurb: 'Under 100 KB, sharp enough for profiles and forms.', frameHeight: 860,
   intro: 'A 100 KB limit is common on job sites, school and government portals, membership forms and profile pictures. Phone photos are often 3 to 6 MB, around fifty times too big. This tool brings each picture under 100 KB at the best quality that fits, which at typical profile and document sizes looks sharp. Add several pictures and download them together. The search for the right quality runs inside your browser, so your photos are never sent to a server.',
   steps: ['Add the photos, or drop them onto the tool.', 'The 100 KB target is already set; each picture is fitted automatically.', 'Compare with the original using Hold to see original.', 'Download each JPG, or all as a ZIP.'],
   faq: [

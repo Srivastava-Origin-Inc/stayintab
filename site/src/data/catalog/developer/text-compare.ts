@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Text Compare: Diff Two Texts Side by Side (private)',
   description: 'Find the differences between two texts line by line, with changed words highlighted. Runs in your browser; nothing is uploaded.',
   blurb: 'Line-by-line diff with changed words highlighted.',
-  frameHeight: 640,
+  frameHeight: 587,
   intro: 'Paste two versions of a text, config file or log to see what changed. Lines added and removed are marked, and inside a changed line the words that differ are highlighted. Options ignore case or surrounding whitespace, and long unchanged stretches fold away. The comparison runs locally in WebAssembly, so it is safe for contracts, configs and customer data.',
   steps: [
     'Paste the original on the left and the changed version on the right.',

@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'time-zone-converter', crate: 'sit-calc', glyph: 'TZ', hub: 'calculators', name: 'Time zone converter', h1: 'Time zone converter and meeting planner',
   title: 'Time Zone Converter and Meeting Planner',
   description: 'Convert a time between cities and time zones, with daylight saving handled, and find meeting hours that work everywhere. Uses your device’s time zone rules.',
-  blurb: 'Convert times, plan meetings across cities.', frameHeight: 900,
+  blurb: 'Convert times, plan meetings across cities.', frameHeight: 541,
   intro: 'Convert a date and time from one city or time zone to others, and plan a meeting across them. The page starts with your own time zone and Toronto, London and Kolkata; add any city with a time zone name, such as Tokyo, Vancouver or Sydney. Each place shows its local time, date and offset from UTC, with daylight saving time applied for that exact date. The meeting planner lines up the 24 hours of the day across all places and marks working hours and waking hours, so you can see at a glance which hours suit everyone. Time zone rules come from your browser, which updates them with the system.',
   steps: ['Set the date and time, and the time zone it is in (your own by default).', 'Read the same moment in each city below.', 'Add more cities by name, or remove ones you do not need.', 'Use the meeting planner: dark green hours are 9 to 5 everywhere; click an hour to pick it.'],
   faq: [

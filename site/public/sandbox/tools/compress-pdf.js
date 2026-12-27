@@ -37,7 +37,7 @@ SIT.mount((app, api) => {
   const outName = () => SIT.fileName(doc.name.replace(/\.pdf$/i, ''), 'document') + '-compressed.pdf';
 
   const sync = () => {
-    tabs.forEach((t) => t.classList.toggle('primary', t.dataset.l === level));
+    tabs.forEach((t) => SIT.pressed(t, t.dataset.l === level));
     const targeted = limitKb() > 0;
     levelRow.hidden = targeted;
     targetRow.hidden = targetSel.value !== '-1';
@@ -181,13 +181,13 @@ SIT.mount((app, api) => {
         const x = fx * s.scrollWidth - s.clientWidth / 2, y = fy * s.scrollHeight - s.clientHeight / 2;
         for (const p of panes) { p.scroller.scrollLeft = x; p.scroller.scrollTop = y; }
       };
-      const zoomBtns = ZOOMS.map(([z, l]) => h('button', { type: 'button', 'data-z': String(z), 'aria-pressed': String(z === zoom), class: z === zoom ? 'primary' : '' , onclick: () => setZoom(z) }, l));
+      const zoomBtns = ZOOMS.map(([z, l]) => h('button', { type: 'button', 'data-z': String(z), 'aria-pressed': String(z === zoom), onclick: () => setZoom(z) }, l));
       const setZoom = (z) => {
         const s = panes[0].scroller;
         // Keep the centre of the view where it was.
         const fx = (s.scrollLeft + s.clientWidth / 2) / s.scrollWidth, fy = (s.scrollTop + s.clientHeight / 2) / s.scrollHeight;
         zoom = z;
-        for (const btn of zoomBtns) { const on = +btn.dataset.z === z; btn.classList.toggle('primary', on); btn.setAttribute('aria-pressed', String(on)); }
+        for (const btn of zoomBtns) { const on = +btn.dataset.z === z; SIT.pressed(btn, on); btn.setAttribute('aria-pressed', String(on)); }
         for (const p of panes) p.relayout();
         centreOn(fx, fy);
       };

@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Split PDF or Extract Pages Free, No Upload',
   description: 'Pick pages from one or several PDFs into a new PDF, or split them into separate files by clicking pages, ranges or every N pages. No upload.',
   blurb: 'Pick pages from one or more PDFs, or split them.',
-  frameHeight: 560, modules: ['/sandbox/pdfjs-boot.mjs'],
+  frameHeight: 893, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Take pages out of one or several PDFs, or cut them into smaller PDFs. Open the files, then click the pages you want, or type them, such as 1-3, 7 or 10-last; with several files each range starts with the file’s letter, as in A1-3, B2. Pick pages into one new PDF, in the order you click them, which also lets you reorder, repeat or combine pages from different files. To split, each comma-separated range becomes its own file, or choose every 1, 2 or 10 pages to break a long scan into equal parts; the files arrive together in one ZIP. The original file is not changed and never leaves your device, so you can safely pull one page out of a statement, a lease or a scanned ID set.',
   steps: [
     'Open one or more PDFs. Two sample files are loaded so you can try it first.',

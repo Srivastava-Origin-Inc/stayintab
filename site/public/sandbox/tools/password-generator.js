@@ -61,7 +61,7 @@ SIT.mount((app, api) => {
     h('button', { type: 'button', 'data-mode': m, onclick: () => { mode = m; sync(); run(); } }, label));
   const again = h('button', { type: 'button', class: 'primary', onclick: () => run() }, 'Generate');
   const sync = () => {
-    tabs.forEach((t) => t.classList.toggle('primary', t.dataset.mode === mode));
+    tabs.forEach((t) => SIT.pressed(t, t.dataset.mode === mode));
     pwOpts.hidden = mode !== 'password'; phraseOpts.hidden = mode !== 'passphrase'; checkOpts.hidden = mode !== 'check';
     again.hidden = count.hidden = mode === 'check';
   };

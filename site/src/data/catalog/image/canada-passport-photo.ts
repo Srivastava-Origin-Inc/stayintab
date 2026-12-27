@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'CA', hub: 'image', name: 'Canada passport photo', h1: 'Canadian passport photo (50 × 70 mm)',
   title: 'Canadian Passport Photo 50x70 mm: Make It Free, No Upload',
   description: 'Make a Canadian passport photo at home: 50 × 70 mm with the face 31–36 mm from chin to crown, plain light background, ready to print. Free and private.',
-  blurb: '50 × 70 mm, face 31–36 mm, print-ready.', frameHeight: 1000,
+  blurb: '50 × 70 mm, face 31–36 mm, print-ready.', frameHeight: 792,
   intro: 'Canadian passport photos are larger than most: 50 mm wide by 70 mm high, with the face measuring 31 to 36 mm from the chin to the crown of the head, on a plain white or light-coloured background. Open a photo taken against a plain wall and this page places your head to those measurements, can make the background white, and gives you the photo at 300 dpi (591 × 827 pixels) and a 4 × 6 inch sheet to print. A paper application needs two identical prints, and the person who takes the photo writes their name, address and the date on the back of one, so print at a photo counter and ask them, or have the person who took it sign. Nothing is uploaded.',
   steps: [
     'Open a recent photo taken straight on, against a plain wall.',

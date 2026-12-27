@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'FLAT', hub: 'pdf', name: 'Flatten PDF', h1: 'Flatten a PDF form',
   title: 'Flatten PDF Form: Lock Filled Fields Into the Page, No Upload',
   description: 'Flatten a filled PDF form so the answers become part of the page and can no longer be edited, and look the same in every reader. Free, in your browser.',
-  blurb: 'Lock form answers into the page.', frameHeight: 1180,
+  blurb: 'Lock form answers into the page.', frameHeight: 1485,
   intro: 'A filled-in PDF form keeps its answers in fields, which anyone can still change, and which some readers, printers and upload portals show blank or garbled. Flattening writes each answer onto the page itself, like printing and scanning but without losing sharpness, and removes the fields, so the document looks the same everywhere and cannot be edited by mistake. Open the form, check or finish the answers right on the page, and save: the Flatten option is already ticked. Use it before sending a signed form, uploading to a portal that rejects fillable PDFs, or archiving. The PDF stays in your browser.',
   steps: [
     'Open a filled or fillable PDF form. A sample form is loaded to try.',

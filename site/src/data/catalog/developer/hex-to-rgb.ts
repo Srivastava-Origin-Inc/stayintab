@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '#→R', hub: 'developer', name: 'HEX to RGB', h1: 'HEX to RGB converter',
   title: 'HEX to RGB Converter: Hex Color Codes to rgb() and More',
   description: 'Convert hex colour codes such as #1f3a8a to RGB, rgba(), HSL and OKLCH instantly, with copy buttons, shades and a contrast check.',
-  blurb: '#hex to rgb(), rgba(), HSL and more.', frameHeight: 980,
+  blurb: '#hex to rgb(), rgba(), HSL and more.', frameHeight: 877,
   intro: 'Paste a hex colour code, with or without the #, in 3, 4, 6 or 8 digits, and get its RGB values ready for CSS, code or a design tool: modern rgb(31 58 138), classic rgb(31, 58, 138) or rgba() when the code includes transparency. The same colour is shown in HSL, OKLCH and other formats, with lighter and darker shades and a contrast check against white and black.',
   steps: ['Paste a hex code such as #1f3a8a or 1f3a8a.', 'Copy the RGB line you need: modern or legacy syntax.', 'Use the shades or the contrast checker below if you need variations.'],
   faq: [

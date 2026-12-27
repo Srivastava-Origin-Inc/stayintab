@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'PNG', hub: 'pdf', name: 'PDF to PNG', h1: 'Convert PDF to PNG images',
   title: 'PDF to PNG: Save PDF Pages as Sharp PNG Images, No Upload',
   description: 'Save each page of a PDF as a lossless PNG image at up to 300 dpi, for slides, documentation and diagrams. Runs in your browser, no upload.',
-  blurb: 'Each page as a lossless PNG.', frameHeight: 760,
+  blurb: 'Each page as a lossless PNG.', frameHeight: 686,
   intro: 'Save PDF pages as PNG images when sharpness matters more than file size: a page of a report for a slide deck, a diagram for documentation, or a chart for a wiki. PNG is lossless, so text edges and thin lines stay perfectly crisp, without the soft halos JPG adds around text. Pick the pages and the resolution, and download each page or all of them as a ZIP. Pages are drawn by pdf.js inside this tab; the PDF is not uploaded.',
   steps: ['Open a PDF. A two-page sample is loaded to try.', 'Choose the resolution: 150 dpi for screens, 300 dpi for print.', 'Leave Pages empty for all, or type pages such as 2-4.', 'Download each PNG, or all as a ZIP.'],
   faq: [

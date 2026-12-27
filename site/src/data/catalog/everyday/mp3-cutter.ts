@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '✂♪', hub: 'everyday', name: 'MP3 cutter', h1: 'MP3 cutter and audio trimmer',
   title: 'MP3 Cutter: Trim Audio Without Quality Loss, No Upload',
   description: 'Cut an MP3 in your browser without re-encoding, so it sounds exactly like the original. Also trims WAV, M4A and the sound of videos. No upload, free.',
-  blurb: 'Trim MP3s with no quality loss.', frameHeight: 700,
+  blurb: 'Trim MP3s with no quality loss.', frameHeight: 445,
   intro: 'Open an MP3 to see its waveform, drag across the part you want to keep, play it to check, and download. MP3s are cut between their own frames, so nothing is decoded and encoded again: the result sounds exactly like the original, at the original bitrate, and the title, artist and cover art can be kept. Use it to make a ringtone or notification sound, trim silence from a voice memo or podcast clip, or take an excerpt from a long recording. Other formats, WAV, M4A, AAC and the sound track of MP4 videos, can be trimmed too, with optional fade in and out, and are saved as WAV. The file never leaves your device.',
   steps: [
     'Open an MP3, or another audio or video file. A short sample tune is loaded to try.',

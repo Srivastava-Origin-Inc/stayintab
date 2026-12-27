@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'spin-the-wheel', crate: 'sit-random', glyph: 'SPIN', hub: 'everyday', name: 'Spin the wheel', h1: 'Spin the wheel: a random picker wheel',
   title: 'Spin the Wheel: Random Picker Wheel, Free',
   description: 'Type your choices and spin a wheel to pick one at random: lunch, chores, prizes or names. Every slice has the same chance. Remove winners as you go.',
-  blurb: 'A wheel of your choices, fairly spun.', frameHeight: 980,
+  blurb: 'A wheel of your choices, fairly spun.', frameHeight: 792,
   intro: 'Type your options, one per line, and spin the wheel to choose one at random: where to eat, whose turn it is, which chore to do, which prize to give or which question to answer next. The wheel redraws as you type, with up to 200 entries, and you can shuffle the list or remove each winner after it is picked so nobody is chosen twice. The winner is chosen fairly from your browser’s secure random numbers before the wheel turns; the spin simply shows the result, so every slice has exactly the same chance wherever it sits. Nothing you type is uploaded.',
   steps: ['Type or paste your choices, one per line. A sample lunch list is loaded to start.', 'Press Spin, or click the wheel.', 'Read the winner under the wheel. It is added to the list of results.', 'Tick Remove the winner after each spin to pick without repeats.'],
   faq: [

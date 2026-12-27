@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'CSS', hub: 'developer', name: 'CSS minifier', h1: 'CSS minifier and formatter',
   title: 'CSS Minifier and Beautifier, Checked Safe',
   description: 'Minify CSS by removing comments and spaces that do not matter, or format it into readable rules. Strings, url() and calc() kept intact. Runs locally.',
-  blurb: 'Smaller CSS, or neatly formatted.', frameHeight: 720,
+  blurb: 'Smaller CSS, or neatly formatted.', frameHeight: 501,
   intro: 'Paste a stylesheet and press Minify to remove comments and every space CSS does not need, or Format to lay it out with one declaration per line, each selector of a list on its own line and nested rules indented. The tool reads CSS the way browsers do: it knows the difference between a selector, where a space means “descendant”, and a declaration, where spaces around colons and commas do not matter, and it never touches the inside of strings, url() values or calc() expressions, where spaces around + and − are required. Licence comments that start with /*! are kept. The result is checked against your CSS before it is shown, and nothing leaves your browser.',
   steps: ['Paste your CSS or open a .css file. A sample stylesheet is loaded.', 'Press Minify for the smallest file, or Format for readable CSS.', 'Check the size saved, or the formatted rules.', 'Copy the result or save it as a .css file.'],
   faq: [

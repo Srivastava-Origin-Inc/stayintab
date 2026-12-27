@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'ABC', hub: 'everyday', name: 'Alphabetize a list', h1: 'Alphabetize a list: put lines in ABC order',
   title: 'Alphabetize a List: ABC Order Online, Free',
   description: 'Put any list in alphabetical order: names, words, titles or emails, one per line. Accents and numbers sort the way people expect. Copy the result in one click.',
-  blurb: 'Put names, words or titles in ABC order.', frameHeight: 720,
+  blurb: 'Put names, words or titles in ABC order.', frameHeight: 501,
   intro: 'Paste a list of names, words, book titles, product codes or email addresses, one per line, and get it back in alphabetical order straight away. The order is the one people expect from a printed index: capital and small letters are treated alike, accented letters sit with their plain letter, and numbers count up properly, so “Chapter 2” comes before “Chapter 10”. You can reverse it to Z to A, remove empty lines and duplicates, and copy the result. The list is sorted in your browser and never uploaded, which matters for class lists, guest lists and customer records.',
   steps: ['Paste your list, one item per line.', 'It is sorted A to Z straight away; choose Z to A from the menu to reverse it.', 'Tick Remove duplicates if the same name appears more than once.', 'Copy the alphabetized list.'],
   faq: [

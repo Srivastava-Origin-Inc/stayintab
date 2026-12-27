@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'ID', hub: 'image', name: 'Passport photo maker', h1: 'Passport photo maker',
   title: 'Passport Photo Maker: Free, Private, No Upload',
   description: 'Make a passport or visa photo at home: your face is found and sized to the rules, the background made white, ready to print. Your photo never leaves your device.',
-  blurb: 'Sized to the rules, white background, print sheet.', frameHeight: 1000,
+  blurb: 'Sized to the rules, white background, print sheet.', frameHeight: 648,
   intro: 'Take a photo against a plain wall, open it here and get a passport or visa photo cut to the exact size and head height your document asks for. A face finder that runs in your browser places your head between the guide lines, and an AI background remover, also running here, can make the background white or light grey. Download the photo file at 300 dpi for an online application, or a 4 × 6 inch sheet with several copies to print at any photo counter. US, Canadian, UK, Indian and Schengen sizes are built in, plus the common 35 × 45 mm. An ID photo is about the most sensitive picture there is, so it is never uploaded: everything happens in this tab.',
   steps: [
     'Choose the document. Its size and head height rules are shown.',

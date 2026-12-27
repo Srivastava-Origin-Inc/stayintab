@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'CROP', hub: 'image', name: 'Crop image', h1: 'Crop an image',
   title: 'Crop Image Online: Square, 4:5, 16:9 or Free, No Upload',
   description: 'Crop a photo to a square, 4:5, 16:9, 9:16 or any shape by dragging a box, then resize and save as JPG, PNG or WebP. Runs in your browser, no upload.',
-  blurb: 'Drag a box to keep the part you want.', frameHeight: 1000,
+  blurb: 'Drag a box to keep the part you want.', frameHeight: 927,
   intro: 'Cut a photo down to the part that matters: a square for a profile picture or Instagram post, 4:5 portrait for feeds, 16:9 for YouTube thumbnails and slides, 9:16 for stories and reels, or any free shape. Drag the box over the area to keep and drag a corner to make it larger or smaller; the shape stays locked while you do. You can also rotate and flip the picture, choose the final size in pixels, and save as JPEG, PNG or WebP. The page opens with a square crop selected. Cropping happens in your browser, so the photo is never uploaded, and the saved copy leaves out location and camera details.',
   steps: ['Open a picture. A sample photo is loaded with a square crop to try.', 'Choose a shape: Free, Original, 1:1, 4:5, 3:2, 16:9 or 9:16, or a size preset such as Instagram portrait.', 'Drag the box to the part you want; drag a corner to resize it, or use the arrow keys.', 'Set the size if needed, choose the format and download.'],
   faq: [

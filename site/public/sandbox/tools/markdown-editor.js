@@ -54,7 +54,7 @@ Questions? See https://example.com/garden or email garden@example.com.[^1]
 
   const viewTabs = [['preview', 'Preview'], ['html', 'HTML']].map(([v, l]) => h('button', { type: 'button', 'data-view': v, onclick: () => { view = v; sync(); } }, l));
   const sync = () => {
-    for (const t of viewTabs) { const on = t.dataset.view === view; t.classList.toggle('primary', on); t.setAttribute('aria-pressed', String(on)); }
+    for (const t of viewTabs) { const on = t.dataset.view === view; SIT.pressed(t, on); t.setAttribute('aria-pressed', String(on)); }
     preview.hidden = view !== 'preview';
     htmlOut.hidden = view !== 'html';
   };

@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'META✕', hub: 'pdf', name: 'Remove PDF metadata', h1: 'Remove metadata from a PDF',
   title: 'Remove PDF Metadata: Strip Author, Dates and XMP, No Upload',
   description: 'Strip the hidden author name, title, software and dates from a PDF, including the XMP copy, before you share it. One click, in your browser, nothing uploaded.',
-  blurb: 'Strip author, dates and XMP in one click.', frameHeight: 820,
+  blurb: 'Strip author, dates and XMP in one click.', frameHeight: 582,
   intro: 'Sending a PDF also sends what it says about itself: very often the author’s full name, the title of an earlier draft, the software and version that made it, and the date and time it was created and last changed. Open the PDF here to see all of it, then press Remove all metadata. The document information is emptied, the creation and change dates go, and so does the XMP block, the second copy of the metadata inside many PDFs that simpler tools leave behind. The removed values are dropped from the file, not just disconnected, and the saved file is read back so you can see it is clean. The pages look exactly the same, and the PDF is processed in your browser.',
   steps: [
     'Open the PDF.',

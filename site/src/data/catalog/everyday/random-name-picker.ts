@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'NAME', hub: 'everyday', name: 'Random name picker', h1: 'Random name picker',
   title: 'Random Name Picker: Spin to Pick a Name, Fairly',
   description: 'Paste a list of names and spin to pick one at random, for classrooms, giveaways, teams and turns. Remove each name once picked. Names stay on your device.',
-  blurb: 'Pick a name for class, prizes or turns.', frameHeight: 980,
+  blurb: 'Pick a name for class, prizes or turns.', frameHeight: 792,
   intro: 'Paste a class list, a team roster or the entrants of a giveaway, one name per line, and spin to pick one at random. Each chosen name is removed from the wheel by default, so you can call on every student once, draw several prize winners in order, or set a speaking order for a meeting, with a record of the results. Every name has exactly the same chance, decided by your browser’s secure random numbers rather than by the spin. Because the tool runs entirely in your browser, the names you paste are never uploaded or stored, which suits school and staff lists.',
   steps: ['Paste the names, one per line. Sample names are loaded to start.', 'Press Spin. The picked name is shown large and added to the results.', 'The picked name is removed from the wheel; untick the option to allow repeats.', 'Press Shuffle list to mix the order of the names on the wheel.'],
   faq: [

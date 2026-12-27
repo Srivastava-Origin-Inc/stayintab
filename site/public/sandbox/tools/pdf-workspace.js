@@ -736,9 +736,9 @@ SIT.mount((app, api) => {
   const PROPS = (t) => (t === 'text' ? [...ts.el, size, colour] : ['check', 'cross', 'outline', 'highlight', 'underline', 'strike'].includes(t) ? [colour] : ['ink', 'line', 'arrow', 'ellipse'].includes(t) ? [colour, strokeSel] : []);
   const syncTools = () => {
     group = groupOf(tool);
-    groupBtns.forEach((b) => { const on = b.dataset.g === group; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    groupBtns.forEach((b) => { const on = b.dataset.g === group; SIT.pressed(b, on); b.setAttribute('aria-pressed', String(on)); });
     toolRow.replaceChildren(...GROUPS.find(([k]) => k === group)[2]);
-    [...toolBtns, ...markupBtns, ...drawBtns, ...formBtns].forEach((b) => { const on = b.dataset.t === tool; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    [...toolBtns, ...markupBtns, ...drawBtns, ...formBtns].forEach((b) => { const on = b.dataset.t === tool; SIT.pressed(b, on); b.setAttribute('aria-pressed', String(on)); });
     const props = PROPS(tool);
     propsRow.replaceChildren(...props);
     propsRow.hidden = !props.length;
@@ -1110,7 +1110,7 @@ SIT.mount((app, api) => {
   const main = h('div', { class: 'ws-main' }, h('div', { class: 'ws-side' }, panel), center);
   const fileBar = h('div', { class: 'bar' }, SIT.filesButton('Add PDFs', 'application/pdf,.pdf', (fs) => addFiles(fs, false)), presetSel, h('span', { class: 'grow' }), undoBtn, redoBtn, dl);
   function draw() {
-    modeBtns.forEach((b) => { const on = b.dataset.m === mode; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    modeBtns.forEach((b) => { const on = b.dataset.m === mode; SIT.pressed(b, on); b.setAttribute('aria-pressed', String(on)); });
     for (const [k, p] of Object.entries(panels)) p.hidden = k !== mode;
     if (mode === 'finish') drawFinish();
     drawPanel();

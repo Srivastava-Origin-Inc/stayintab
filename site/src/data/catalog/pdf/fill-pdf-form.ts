@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'fill-pdf-form', crate: 'sit-pdf', glyph: 'FORM', hub: 'pdf', name: 'Fill PDF form', h1: 'Fill in a PDF form',
   title: 'Fill PDF Form Online: Type, Tick Boxes, Flatten, No Upload',
   description: 'Fill in a PDF form in your browser: text fields, check boxes, radio buttons and drop-downs, right on the page. Save it editable or flattened.',
-  blurb: 'Type into a PDF form’s fields, then save.', frameHeight: 1180, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Type into a PDF form’s fields, then save.', frameHeight: 1485, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Government forms, tax slips, applications, permission slips and HR paperwork often come as fillable PDFs. This tool shows the form’s fields right on the page so you can type into them, tick check boxes, choose radio buttons and pick from drop-down lists, or fill them as a simple list if that is easier on a phone. Required fields are flagged. Save the form with its fields still editable, or flattened so the answers become part of the page and can no longer be changed, which some offices ask for. Because forms are full of personal details such as your address, date of birth and ID numbers, everything happens in your browser and nothing is uploaded.',
   steps: ['Open the PDF form. A sample membership form, partly filled, is loaded to try.', 'Type into the fields on the page, or switch to the list view.', 'Tick “Flatten” if the form should not be editable after you send it.', 'Download the filled PDF.'],
   faq: [

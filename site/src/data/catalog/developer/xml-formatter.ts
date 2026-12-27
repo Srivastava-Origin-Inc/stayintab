@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'XML Formatter and Validator (runs locally)',
   description: 'Pretty-print, minify and check XML is well formed, with the line of every error. Runs in your browser; nothing is uploaded.',
   blurb: 'Indent, minify and check XML is well formed.',
-  frameHeight: 560,
+  frameHeight: 397,
   intro: 'Paste XML to indent it, minify it, or check that it is well formed: tags closed in order, one root element, attributes quoted. It never loads DTDs or external entities, which also makes it safe for XML from unknown sources. Everything runs in WebAssembly inside a sandbox with no network access.',
   steps: [
     'Paste XML or choose Open file.',

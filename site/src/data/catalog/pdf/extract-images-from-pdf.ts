@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'extract-images-from-pdf', crate: 'sit-pdf', glyph: 'IMG', hub: 'pdf', name: 'Extract images from PDF', h1: 'Extract images from a PDF',
   title: 'Extract Images from PDF at Original Quality, No Upload',
   description: 'Save all the photos and pictures inside a PDF as separate JPG and PNG files, at their original quality, one by one or as a ZIP. Nothing is uploaded.',
-  blurb: 'Save the photos inside a PDF.', frameHeight: 860,
+  blurb: 'Save the photos inside a PDF.', frameHeight: 490,
   intro: 'Get the photos back out of a PDF: product shots from a catalogue, pictures in a report, images in a brochure, or the scans inside a document. Instead of taking screenshots, which lose quality, this tool saves each picture as its own file exactly as it is stored in the PDF. Photos stored as JPEG are copied byte for byte, with no recompression; other pictures are saved as lossless PNG, with transparency kept. Small icons and lines are skipped unless you ask for everything. You can download each picture or all of them as one ZIP, and the PDF is never uploaded.',
   steps: ['Open the PDF. A sample with two photos is loaded to try.', 'Look through the pictures found, with their page, size and file size.', 'Choose whether to skip small pictures such as logos and icons.', 'Download the ones you want, or all of them as a ZIP.'],
   faq: [

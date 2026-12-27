@@ -21,7 +21,7 @@ SIT.mount((app, api) => {
   const dl = h('button', { type: 'button', class: 'primary', disabled: true, onclick: () => { if (out) SIT.save(out, outName(), 'application/pdf'); } }, 'Download numbered PDF');
   const outName = () => SIT.fileName(doc.name.replace(/\.pdf$/i, ''), 'document') + '-numbered.pdf';
 
-  const sync = () => { posBtns.forEach((b) => b.classList.toggle('primary', b.dataset.p === pos)); pages.disabled = skipFirst.checked; };
+  const sync = () => { posBtns.forEach((b) => SIT.pressed(b, b.dataset.p === pos)); pages.disabled = skipFirst.checked; };
   const spec = () => (skipFirst.checked ? '2-last' : pages.value.trim());
 
   const closeUp = async (pdf, n, o) => {

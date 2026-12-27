@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'W▸P', hub: 'image', name: 'WebP to PNG', h1: 'Convert WebP to PNG',
   title: 'WebP to PNG Converter: Free, Keeps Transparency, No Upload',
   description: 'Convert WebP images saved from websites into PNG files that every app opens, keeping transparency. Batch convert, download as ZIP, no upload.',
-  blurb: 'WebP from websites to PNG, transparency kept.', frameHeight: 620,
+  blurb: 'WebP from websites to PNG, transparency kept.', frameHeight: 268,
   intro: 'Images saved from websites are often WebP, which some editors, office apps and upload forms still reject. Convert them to PNG, which opens everywhere and keeps transparent backgrounds, so a logo or icon saved from a site stays cut out. PNG is lossless, so nothing more is lost in the conversion. Convert one file or many and download them together as a ZIP; the images stay in your browser.',
   steps: ['Add your WebP files, or drop them onto the tool. A sample WebP is loaded to try.', 'Each converts to PNG straight away.', 'Download each PNG, or all of them as a ZIP.'],
   faq: [

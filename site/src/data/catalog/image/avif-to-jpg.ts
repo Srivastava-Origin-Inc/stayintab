@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'A▸J', hub: 'image', name: 'AVIF to JPG', h1: 'Convert AVIF to JPG',
   title: 'AVIF to JPG Converter: Open AVIF Images Anywhere, No Upload',
   description: 'Convert AVIF images to JPG so they open in any app, editor or upload form. Uses your browser’s own AVIF decoder; nothing is uploaded.',
-  blurb: 'AVIF images to JPG that opens anywhere.', frameHeight: 620,
+  blurb: 'AVIF images to JPG that opens anywhere.', frameHeight: 306,
   intro: 'AVIF is a new, very compact image format used by many websites and some phones, but plenty of editors, office apps and upload forms cannot open it yet. Convert AVIF to JPG to use those images anywhere. The tool uses the AVIF decoder already built into current Chrome, Edge, Firefox and Safari, then writes a standard JPG at the quality you choose. Images stay on your device.',
   steps: ['Add AVIF files, or drop them onto the tool. (The sample is a PNG, since browsers cannot create AVIF files to demonstrate with.)', 'Set the JPG quality and the colour for transparent areas.', 'Download each JPG, or all as a ZIP.'],
   faq: [

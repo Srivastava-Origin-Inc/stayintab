@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'JPG', hub: 'pdf', name: 'JPG to PDF', h1: 'Convert JPG to PDF',
   title: 'JPG to PDF: Combine JPG Photos into One PDF, No Upload',
   description: 'Turn JPG photos into a PDF, one photo per page, on A4, Letter or photo-size pages. Photos keep full quality and stay on your device.',
-  blurb: 'Photos to one PDF, full quality.', frameHeight: 600,
+  blurb: 'Photos to one PDF, full quality.', frameHeight: 365,
   intro: 'Combine JPG or JPEG photos into one PDF: receipts for an expense claim, pages of a signed form photographed with a phone, or ID photos a landlord asked for. Put the photos in order, choose A4, Letter or the photo’s own size, and save. JPG data is copied into the PDF without re-compressing, so the PDF looks exactly like your photos, and sideways phone photos are turned upright. Nothing is uploaded.',
   steps: ['Add your JPG photos, or drop them onto the tool. Sample photos are loaded to try.', 'Put them in order with the arrows.', 'Choose the page size, orientation and margin.', 'Click Make PDF.'],
   faq: [

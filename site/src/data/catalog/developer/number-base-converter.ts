@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'number-base-converter', crate: 'sit-calc', glyph: '0b1', hub: 'developer', name: 'Number base converter', h1: 'Binary, hex and decimal converter',
   title: 'Binary, Hex, Decimal and Octal Converter, Any Length',
   description: 'Convert numbers between binary, hex, decimal, octal and any base up to 36, exact at any length. Two’s complement views, and text to binary or hex.',
-  blurb: 'Binary, hex, decimal and octal; text to binary.', frameHeight: 600,
+  blurb: 'Binary, hex, decimal and octal; text to binary.', frameHeight: 469,
   intro: 'Type a number in binary, octal, decimal, hexadecimal or any base from 2 to 36 and see it in all the others at once, with copy buttons. Numbers of any length stay exact, so a 64-bit hash or a 200-digit number converts without rounding. Prefixes such as 0x, 0b and 0o are understood, spaces and underscores between digits are ignored, and negative numbers are shown as a program stores them, in two’s complement at 8, 16, 32 and 64 bits. The Text tab turns words into binary, hex or decimal byte codes and back.',
   steps: ['Type or paste a number, such as 255, 0xFF or 0b1111 1111.', 'Leave “Written in” on Detect, or choose the base it is written in.', 'Copy the binary, octal, decimal or hex result, or set another base to see.', 'For words, choose Text: type text to get its codes, or paste codes to read the text.'],
   table: { caption: 'Common values', head: ['Decimal', 'Binary · Hex'], rows: [['10', '1010 · A'], ['15', '1111 · F'], ['16', '1 0000 · 10'], ['100', '110 0100 · 64'], ['255', '1111 1111 · FF'], ['256', '1 0000 0000 · 100'], ['1024', '100 0000 0000 · 400'], ['65535', '1111 1111 1111 1111 · FFFF']] },

@@ -29,7 +29,7 @@ SIT.mount((app, api) => {
     units = k; run();
   };
   const run = () => {
-    unitBtns.forEach((b) => { const on = b.dataset.u === units; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    unitBtns.forEach((b) => { const on = b.dataset.u === units; SIT.pressed(b, on); b.setAttribute('aria-pressed', String(on)); });
     metric.hidden = units !== 'metric'; imperial.hidden = units !== 'imperial';
     const m = units === 'metric' ? num(cm.value) / 100 : (num(ft.value) * 12 + (num(inch.value) || 0)) * 0.0254;
     const w = units === 'metric' ? num(kg.value) : num(lb.value) * 0.45359237;

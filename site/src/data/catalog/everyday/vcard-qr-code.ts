@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'vCard', hub: 'everyday', name: 'vCard QR code', h1: 'vCard QR code generator (contact card)',
   title: 'vCard QR Code Generator: Contact Card QR, Free, No Upload',
   description: 'Make a QR code that saves your contact details to a phone: name, company, phone, email and website, as a vCard. For business cards and badges. No sign-up.',
-  blurb: 'Scan to save your contact details.', frameHeight: 860,
+  blurb: 'Scan to save your contact details.', frameHeight: 936,
   intro: 'Put a QR code on your business card, badge, email signature or stand, and anyone who scans it gets your name, company, job title, phone, email and website as a new contact, ready to save, with nothing to type. The code holds a vCard, the standard contact format every phone and email program understands, so it works without an app and without any web page in between: the details are in the code itself, which means it keeps working even if your website changes. Fill in what you want to share, scan the preview to check, and download it as PNG or SVG for print.',
   steps: [
     'Fill in your name and the details you want to share; leave the rest empty.',

@@ -174,7 +174,7 @@ SIT.mount((app, api) => {
   const tabs = [['compare', 'Compare two files'], ['merge', 'Merge files'], ['dedupe', 'Remove duplicates']].map(([m, l]) =>
     h('button', { type: 'button', 'data-mode': m, onclick: () => { mode = m; sync(); } }, l));
   const sync = () => {
-    for (const t of tabs) { const on = t.dataset.mode === mode; t.classList.toggle('primary', on); t.setAttribute('aria-pressed', String(on)); }
+    for (const t of tabs) { const on = t.dataset.mode === mode; SIT.pressed(t, on); t.setAttribute('aria-pressed', String(on)); }
     for (const [m, s] of Object.entries(sections)) s.hidden = m !== mode;
   };
   app.append(h('div', { class: 'bar' }, tabs), compareSec, mergeSec, dedupeSec,

@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'discount-calculator', crate: 'sit-calc', glyph: '%OFF', hub: 'calculators', name: 'Discount calculator', h1: 'Discount calculator: sale price and savings',
   title: 'Discount Calculator: Sale Price, Savings and Tax',
   description: 'Work out a sale price from a percent off, stack a second discount correctly, see how much you save and the price with Canadian sales tax for your province.',
-  blurb: 'Sale price after % off, with tax.', frameHeight: 700,
+  blurb: 'Sale price after % off, with tax.', frameHeight: 333,
   intro: 'Find the real price of something on sale. Enter the original price and the discount, and the calculator shows the sale price and how much you save. Add a second discount, such as an extra 10% off at the till or a coupon on top of a sale, and it applies them in order, showing the true combined discount, which is always less than the two percentages added together. Choose your province to see the final price with GST, HST or PST, charged on the discounted price as stores do. Useful for shopping, pricing products, and checking that a “40% off” sign adds up.',
   steps: ['Enter the original price.', 'Enter the discount percentage, and a second one if there is an extra discount.', 'Choose your province, or No tax.', 'Read the sale price, the saving and the price with tax.'],
   faq: [
