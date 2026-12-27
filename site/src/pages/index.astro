@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import AdSlot from '../components/AdSlot.astro';
 import Tile from '../components/Tile.astro';
+import DropFile from '../components/DropFile.astro';
+import Recent from '../components/Recent.astro';
 import { tools, mainTools, hubs, hubOrder, popular, bySlug } from '../data/tools';
 const jsonld = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'StayInTab', alternateName: 'stayintab.com', url: 'https://stayintab.com/',
@@ -23,6 +25,8 @@ const groups = hubOrder.map((h) => {
     <h1>StayInTab — Free, Private Browser Tools</h1>
     <p class="lede">Merge PDFs, compress photos, count words and format JSON right here. Every tool runs in your browser, blocked from the network. No sign-up.<span class="kbd-hint"> Press <kbd>/</kbd> to search.</span></p>
   </section>
+  <DropFile />
+  <Recent />
   <div class="group-head"><h2>Most used</h2></div>
   <div class="cards popular">
     {popular.map((s) => bySlug[s]).map((t) => (
@@ -43,6 +47,6 @@ const groups = hubOrder.map((h) => {
   <section class="proof">
     <div><h3>Nothing is uploaded</h3><p>Tools run in a sandbox the browser blocks from making network requests.</p></div>
     <div><h3>Fast on big files</h3><p>WebAssembly engines handle large JSON, XML, PDFs and statements in a second or two.</p></div>
-    <div><h3>Check it yourself</h3><p>Open your browser’s developer tools, watch the Network tab and use any tool: the tool sends nothing, not one request. <a href="/about/">How it works</a></p></div>
+    <div><h3>Check it yourself</h3><p>Open your browser’s developer tools, watch the Network tab and use any tool: the tool sends nothing, not one request. Each tool page also lists any request made after you add your data. <a href="/about/">How it works</a></p></div>
   </section>
 </Base>

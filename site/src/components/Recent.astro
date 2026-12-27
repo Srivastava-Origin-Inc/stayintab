@@ -1,0 +1,40 @@
+---
+// Home page: the tools you opened last, from this browser's local storage (written by the tool
+// page, see [slug].astro). Only tool page names are kept, never anything put into a tool.
+---
+<section class="recent" hidden>
+  <div class="recent-row">
+    <h2>Recently used</h2>
+    <div class="recent-list"></div>
+    <button type="button" class="recent-clear">Clear</button>
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.recent')!;
+  const rows = root.querySelector<HTMLElement>('.recent-list')!;
+  // The header search already carries every tool's name, glyph and group.
+  const index: { s: string; n: string; g: string; h: string }[] = JSON.parse(document.querySelector<HTMLElement>('form.search')?.dataset.index || '[]');
+  const by = Object.fromEntries(index.map((t) => [t.s, t]));
+  let recent: string[] = [];
+  try { recent = JSON.parse(localStorage.getItem('sit-recent') || '[]'); } catch { /* storage off */ }
+  const list = Array.isArray(recent) ? recent.filter((s) => typeof s === 'string' && by[s]).slice(0, 6) : [];
+  if (list.length) {
+    rows.replaceChildren(...list.map((s) => {
+      const t = by[s];
+      const a = document.createElement('a');
+      a.className = 'chip';
+      a.href = `/${t.s}/`;
+      const tile = document.createElement('span');
+      tile.className = `tile tile-${t.h} tile-sm${t.g.length > 3 ? ' tile-long' : ''}`;
+      tile.setAttribute('aria-hidden', 'true');
+      tile.textContent = t.g;
+      a.append(tile, t.n);
+      return a;
+    }));
+    root.hidden = false;
+  }
+  root.querySelector('.recent-clear')!.addEventListener('click', () => {
+    try { localStorage.removeItem('sit-recent'); } catch { /* storage off */ }
+    root.hidden = true;
+  });
+</script>

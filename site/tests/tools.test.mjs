@@ -900,6 +900,55 @@ try {
   await frame.getByText('sample-photos.pdf').first().waitFor();
   check('Open in: opening the tool again without a handover shows its usual sample', !/images\.pdf/.test(await frame.locator('#app').innerText()));
 
+  // ---------- Home: drop a file, pick a tool ----------
+  const homePick = async (name, mimeType, body) => {
+    await page.goto(`${BASE}/`);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.pickfile').click()]);
+    await fc.setFiles({ name, mimeType, buffer: Buffer.from(body) });
+    await page.waitForFunction((n) => document.querySelector('.picks .what')?.textContent.startsWith(n + ' ·'), name);
+    return { what: await page.locator('.picks .what').textContent(), cards: await page.locator('.picklist .card').evaluateAll((a) => a.map((x) => x.dataset.slug)) };
+  };
+  const mt940 = ':20:STMT-HOME-1\n:25:DE89370400440532013000\n:28C:1/1\n:60F:C261227EUR10000,00\n:61:2612271227D500,00NTRFNONREF\n:62F:C261227EUR9500,00\n';
+  let hp = await homePick('statement.txt', 'text/plain', mt940);
+  check('Home drop: an MT940 statement named .txt is recognised and its tool comes first', hp.cards[0] === 'mt940-to-csv' && /MT940 bank statement/.test(hp.what) && !hp.cards.includes('csv-to-excel'), JSON.stringify(hp));
+  await page.locator('.picklist .card.best').click();
+  await page.waitForURL(/\/mt940-to-csv\/$/);
+  await frame.locator('textarea').first().waitFor();
+  await page.waitForFunction(() => document.querySelector('.netwatch')?.hidden === false, null, { timeout: 15000 }).catch(() => {});
+  check('Home drop: the statement opens in MT940 to CSV', (await frame.locator('textarea').first().inputValue()).includes('STMT-HOME-1'));
+  check('Request list: after your data arrives, the page says no requests were made', (await page.locator('.netwatch summary').textContent()) === 'No requests since you added your data');
+  const src = await page.locator('.report a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+  check('Source links: the tool screen and its engine on GitHub', src.some((h) => h.endsWith('/blob/main/site/public/sandbox/tools/mt940-to-csv.js')) && src.some((h) => h.endsWith('/blob/main/crates/sit-swift')), JSON.stringify(src));
+  hp = await homePick('pain.xml', 'text/xml', '<?xml version="1.0"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"><CstmrCdtTrfInitn/></Document>');
+  check('Home drop: a pain.001 file points to the pain.001 validator, not other payments viewers', hp.cards[0] === 'pain-001-validator' && hp.cards.includes('xml-formatter') && !hp.cards.includes('iso20022-viewer'), JSON.stringify(hp));
+  hp = await homePick('notes.txt', 'text/plain', 'just some notes\nand another line\n');
+  check('Home drop: plain text gets text tools, no CSV or payments tools', hp.cards.includes('case-converter') && !hp.cards.some((c) => /csv|mt940|ach|cpa|mt103/.test(c)), JSON.stringify(hp));
+  hp = await homePick('table.txt', 'text/plain', 'a,b,c\n1,2,3\n4,5,6\n');
+  check('Home drop: a table saved as .txt also gets the CSV tools', hp.cards.includes('csv-json') && hp.cards.includes('csv-to-excel'), JSON.stringify(hp));
+  hp = await homePick('photo.heic', 'image/heic', 'x');
+  check('Home drop: a file no tool opens says so and offers hash and Base64', /No tool here opens/.test(hp.what) && hp.cards.join() === 'hash-generator,base64', JSON.stringify(hp));
+  hp = await homePick('report.pdf', 'application/pdf', '%PDF-1.4');
+  check('Home drop: a PDF shows the most used PDF tools first and the rest behind Show more', hp.cards.length === 8 && hp.cards[0] === 'pdf-workspace' && hp.cards.includes('merge-pdf') && /Show \d+ more/.test(await page.locator('.picks .more').textContent()), JSON.stringify(hp));
+  const recent = await page.locator('.recent-list a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+  check('Recently used: the tools opened last, newest first', recent[0] === '/mt940-to-csv/' && recent.includes('/compress-pdf/') && await page.locator('.recent').isVisible(), JSON.stringify(recent));
+  await page.locator('.recent-clear').click();
+  check('Recently used: Clear empties and hides the list', !(await page.locator('.recent').isVisible()) && (await page.evaluate(() => localStorage.getItem('sit-recent'))) === null);
+  await page.goto(`${BASE}/json-formatter/`);
+  await frame.locator('textarea').first().waitFor();
+  check('Request list: hidden until you add your own data', await page.locator('.netwatch').isHidden());
+  await frame.locator('textarea').first().click();
+  await page.keyboard.type('{"a":1}');
+  await page.locator('.netwatch summary').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  check('Request list: typing into the tool starts it, with no requests', (await page.locator('.netwatch summary').textContent()) === 'No requests since you added your data');
+  // It must not be a fixed message: a request from the page, and one from inside the tool frame
+  // (an image, which the frame's policy allows from this site only), are both listed.
+  await page.evaluate(() => fetch('/favicon.ico?from=page'));
+  await page.frame({ url: (u) => u.pathname === '/sandbox/json-formatter/' }).evaluate(() => { new Image().src = '/favicon.svg?from=frame'; });
+  await page.waitForFunction(() => /^2 requests/.test(document.querySelector('.netwatch summary')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
+  const listed = await page.locator('.netwatch .netlist').textContent();
+  check('Request list: requests from the page and from the tool frame are both counted and listed', (await page.locator('.netwatch summary').textContent()) === '2 requests since you added your data'
+    && listed.includes('/favicon.ico') && listed.includes('/favicon.svg') && listed.includes('site file'), `${await page.locator('.netwatch summary').textContent()} · ${listed}`);
+
   // ---------- Payments: routing numbers and references ----------
   const text = () => frame.locator('#app').innerText();
   await page.goto(`${BASE}/canadian-routing-number/`);

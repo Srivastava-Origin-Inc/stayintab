@@ -77,7 +77,7 @@
       storeWait.delete(r.id);
       if (r.error) p.bad(new Error(r.error)); else p.ok(r.value);
     };
-    for (const m of waiting.splice(0)) port.postMessage(m, [m.sitDownload.bytes]);
+    for (const m of waiting.splice(0)) port.postMessage(m, m.sitDownload ? [m.sitDownload.bytes] : []);
     for (const f of portWait.splice(0)) f(true);
   });
   // Saving work in this browser: the page that holds this frame keeps it in its own storage
@@ -201,6 +201,10 @@
   // "A sample is loaded" notes. They go away once the person types their own text or opens
   // their own file, so they never describe data that is no longer there.
   SIT.sampleHint = (text) => SIT.h('span', { 'data-sample-hint': '' }, text);
+  // The first time, it also tells the page, which then shows every request made from that point
+  // on (see ToolFrame.astro): this frame's own, read from the browser's resource timing, are sent
+  // along. The frame cannot send anything out itself (connect-src 'none'), so there are none to see.
+  let owned = false;
   SIT.ownData = () => {
     for (const el of document.querySelectorAll('[data-sample-hint]')) {
       // A note that is only the hint goes entirely; a hint inside a longer note goes alone.
@@ -208,6 +212,17 @@
       el.remove();
       if (box && box.matches('p.sample, span.sample') && !box.textContent.trim()) box.remove();
     }
+    if (owned || parent === self) return;
+    owned = true;
+    const tell = (m) => { if (port) port.postMessage(m); else waiting.push(m); };
+    const from = performance.now();
+    tell({ sitOwn: 1 });
+    try {
+      new PerformanceObserver((l) => {
+        const urls = l.getEntries().filter((e) => e.startTime >= from && /^https?:/.test(e.name)).map((e) => e.name);
+        if (urls.length) tell({ sitNet: urls });
+      }).observe({ type: 'resource' });
+    } catch { /* no resource timing here: the page's own requests are still listed */ }
   };
 
   SIT.size = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB');

@@ -1,8 +1,10 @@
 ---
 // The tool runs in a sandboxed frame: scripts allowed, no same-origin access, and a CSP
 // with connect-src 'none', so the tool cannot send what you paste anywhere.
-interface Props { slug: string; name: string; height: number; print?: boolean }
-const { slug, name, height, print = false } = Astro.props;
+interface Props { slug: string; name: string; height: number; print?: boolean; screen?: string; crate?: string }
+const { slug, name, height, print = false, screen = slug, crate } = Astro.props;
+// The code that runs in the frame, on GitHub: the tool's screen and its WebAssembly engine.
+const SRC = 'https://github.com/Srivastava-Origin-Inc/stayintab/blob/main/';
 import WorkStore from './WorkStore.astro';
 import { BUILD } from '../data/build';
 import { bySlug } from '../data/tools';
@@ -20,6 +22,10 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
 <!-- The header badge says nothing leaves the tab; here, just where the tool runs. -->
 <div class="frame-note">
   <span class="badge">Runs locally</span>
+  <!-- Filled in once you put your own data into the tool: every request made from then on. -->
+  <details class="netwatch" hidden><summary></summary><div class="netlist"></div>
+    <p>Listed from your browser’s own record of this page’s requests (resource timing), the tool frame’s included. The tool frame is blocked from sending anything; downloads of tool code from stayintab.com can appear, and so can the page’s cookieless analytics, which never sees what is in the tool.</p>
+  </details>
 </div>
 <iframe
   class="toolframe"
@@ -33,7 +39,8 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
   data-tool-frame></iframe>
 <p class="saved" role="status" aria-live="polite" hidden data-next={JSON.stringify(next)}></p>
 <WorkStore />
-<p class="report"><Fragment set:html="<!--email_off-->" />Something wrong or confusing? <a href={`mailto:hello@stayintab.com?subject=${encodeURIComponent(`StayInTab: ${name}`)}`}>Tell us</a>.<Fragment set:html="<!--/email_off-->" /></p>
+<p class="report"><Fragment set:html="<!--email_off-->" />Something wrong or confusing? <a href={`mailto:hello@stayintab.com?subject=${encodeURIComponent(`StayInTab: ${name}`)}`}>Tell us</a>.<Fragment set:html="<!--/email_off-->" />
+  Read the code it runs: <a href={`${SRC}site/public/sandbox/tools/${screen}.js`} rel="noopener">the tool</a>{crate && <> and <a href={`${SRC}crates/${crate}`} rel="noopener">its engine</a></>}.</p>
 <script>
   // The frame reports its content height; accept messages only from our own frames.
   const frames = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-tool-frame]')];
@@ -158,10 +165,45 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
       hand.take().then((h) => { if (h) { incoming = h; channels.forEach(sendIncoming); } });
     } else hand?.sweep();
   }, 0);
+  // Requests made after you put your own data into the tool (the frame says when: SIT.ownData).
+  // This page's are read here; the frame sends its own. Each is listed with what it is.
+  const watch = document.querySelector<HTMLDetailsElement>('.netwatch');
+  let ownAt = -1;
+  const seen: string[] = [];
+  const what = (u: string) => {
+    let url: URL;
+    try { url = new URL(u, location.href); } catch { return ['', 'unreadable address']; }
+    const same = url.origin === location.origin;
+    const where = same ? url.pathname : url.host + url.pathname;
+    return [where.length > 70 ? where.slice(0, 67) + '…' : where,
+      same && url.pathname.startsWith('/sandbox/') ? 'tool code, downloaded'
+      : url.pathname.startsWith('/cdn-cgi/rum') || url.host.endsWith('cloudflareinsights.com') ? 'cookieless page analytics'
+      : url.pathname.startsWith('/cdn-cgi/challenge-platform') ? 'Cloudflare bot check'
+      : same ? 'site file, downloaded' : 'another site'];
+  };
+  const drawWatch = () => {
+    if (!watch || ownAt < 0) return;
+    const n = seen.length;
+    watch.querySelector('summary')!.textContent = n ? `${n} request${n > 1 ? 's' : ''} since you added your data` : 'No requests since you added your data';
+    watch.classList.toggle('quiet', !n);
+    watch.querySelector('.netlist')!.replaceChildren(...seen.map((u) => { const [w, k] = what(u); return el('div', {}, el('code', {}, w), ` ${k}`); }));
+    watch.hidden = false;
+  };
+  const note = (urls: unknown) => {
+    if (!Array.isArray(urls) || ownAt < 0) return;
+    for (const u of urls.slice(0, 200)) if (typeof u === 'string' && seen.length < 500) seen.push(u);
+    drawWatch();
+  };
+  try {
+    new PerformanceObserver((l) => note(l.getEntries().filter((e) => ownAt >= 0 && e.startTime >= ownAt && /^https?:/.test(e.name)).map((e) => e.name)))
+      .observe({ type: 'resource' });
+  } catch { /* no resource timing: the frame's own list still arrives */ }
   const connect = (f: HTMLIFrameElement) => {
     const ch = new MessageChannel();
     channels.push(ch.port1);
     ch.port1.onmessage = (e) => {
+      if (e.data?.sitOwn === 1 && ownAt < 0) { ownAt = performance.now(); drawWatch(); }
+      if (e.data?.sitNet) note(e.data.sitNet);
       if (e.data?.sitDownload && typeof e.data.sitDownload === 'object') save(f, e.data.sitDownload);
       const m = e.data?.sitStore;
       if (m && typeof m === 'object') {

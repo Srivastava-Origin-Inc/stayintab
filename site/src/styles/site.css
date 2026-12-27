@@ -212,3 +212,29 @@ html.menu-open{overflow:hidden}
 .saved label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 /* Keyboard shortcut hints mean nothing on touch screens. */
 @media (hover:none) and (pointer:coarse){.kbd-hint,form.search kbd{display:none}}
+
+/* Home: drop a file to find a tool for it (DropFile.astro), and recently used tools (Recent.astro) */
+.dropbox{margin:6px 0 0;padding:18px 20px;border:2px dashed var(--line);border-radius:14px;background:var(--soft);transition:border-color .15s,background .15s}
+.dropbox p{margin:0;font-size:16px}
+.dropbox.over{border-color:var(--accent);background:var(--hover)}
+.dropbox button,.recent-clear,.dropfile .more button{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;padding:0;min-height:0;cursor:pointer;text-decoration:underline}
+.picks .what{margin:14px 0 0;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.picks .card.best{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.picks .more{margin:10px 0 0}
+.recent-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:24px}
+.recent-row h2{margin:0 6px 0 0;font-size:16px}
+.recent-list{display:flex;gap:6px;flex-wrap:wrap}
+.recent-list a.chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+.recent-list a.chip:hover{border-color:var(--ink)}
+.recent-list a.chip .tile{width:26px;height:26px;border-radius:999px;font-size:9px}
+.recent-clear{font-size:13px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.dropbox{transition:none}}
+
+/* Tool page: requests made since you added your data (ToolFrame.astro) */
+.netwatch{font-size:13.5px;border:0;padding:0}
+.netwatch summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.netwatch.quiet summary{color:var(--ok)}
+.netwatch[open]{flex-basis:100%}
+.netwatch .netlist{margin:6px 0 0;display:grid;gap:2px}
+.netwatch .netlist code{font-size:12.5px;overflow-wrap:anywhere}
+.netwatch p{margin:6px 0 0;max-width:70ch}

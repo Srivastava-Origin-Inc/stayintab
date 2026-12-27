@@ -1,0 +1,152 @@
+---
+// Home page: drop a file (or choose one) and see the tools that can open it. Picking one hands the
+// file to that tool the same way "Open in" does (WorkStore's sitHandoff: this browser's IndexedDB,
+// taken by the tool at once). Nothing is sent anywhere: the file is only read here, to recognise
+// payments formats from their first bytes.
+import { openers, ANY } from '../data/opens';
+import { bySlug } from '../data/tools';
+import WorkStore from './WorkStore.astro';
+// Files recognised from their contents open in the tool made for them (a focused page where one exists).
+const SNIFFED = ['pain-001-validator', 'camt-053-to-csv', 'pain-002-viewer', 'iso20022-viewer', 'mt103-viewer', 'mt940-to-csv', 'ach-file-viewer', 'cpa-005-file-viewer'];
+const card = (s: string) => ({ s, n: bySlug[s].name, g: bySlug[s].glyph, h: bySlug[s].hub, b: bySlug[s].blurb });
+const data = {
+  open: openers().map((o) => ({ ...o, ...card(o.s) })),
+  any: ANY.map(card),
+  sniffed: Object.fromEntries(SNIFFED.map((s) => [s, card(s)])),
+};
+for (const s of SNIFFED) if (!bySlug[s]) throw new Error(`DropFile: no tool called ${s}`);
+---
+<section class="dropfile" data-open={JSON.stringify(data)}>
+  <div class="dropbox">
+    <p><strong>Have a file?</strong> Drop it here or <button type="button" class="pickfile">choose a file</button> to see which tools open it. It stays on this device.</p>
+    <input type="file" hidden />
+  </div>
+  <div class="picks" hidden>
+    <p class="what" role="status" aria-live="polite"></p>
+    <div class="cards picklist"></div>
+    <p class="more"></p>
+  </div>
+</section>
+<WorkStore />
+<script>
+  type Card = { s: string; n: string; g: string; h: string; b: string };
+  type Open = Card & { a: string; p: number };
+  const root = document.querySelector<HTMLElement>('.dropfile')!;
+  const data: { open: Open[]; any: Card[]; sniffed: Record<string, Card> } = JSON.parse(root.dataset.open!);
+  const box = root.querySelector<HTMLElement>('.dropbox')!;
+  const input = root.querySelector<HTMLInputElement>('input[type=file]')!;
+  const picks = root.querySelector<HTMLElement>('.picks')!;
+  const what = root.querySelector<HTMLElement>('.what')!;
+  const list = root.querySelector<HTMLElement>('.picklist')!;
+  const more = root.querySelector<HTMLElement>('.more')!;
+  const SHOW = 8;
+
+  // Pictures the tools can decode: a tool taking image/* cannot open HEIC or SVG.
+  const PICTURE = /^image\/(png|jpeg|webp|gif|avif|bmp)$/;
+  const ext = (name: string) => (name.toLowerCase().match(/\.[a-z0-9]{1,8}$/) || [''])[0];
+  const takes = (accept: string, f: File) => accept.split(',').some((a) =>
+    a === f.type || (a === 'image/*' ? PICTURE.test(f.type) : a.endsWith('/*') && f.type.startsWith(a.slice(0, -1))) || (a.startsWith('.') && ext(f.name) === a));
+
+  // Payments files are text, often with a .txt name: recognise them from the first bytes.
+  const sniff = async (f: File): Promise<[string, string] | null> => {
+    if (f.size === 0 || (f.type && !/^(text\/|application\/(xml|json))/.test(f.type))) return null;
+    const head = await f.slice(0, 65536).text();
+    const iso = head.match(/urn:iso:std:iso:20022:tech:xsd:([a-z]{4})\.(\d{3})/);
+    if (iso) {
+      const msg = `${iso[1]}.${iso[2]}`;
+      const s = msg === 'pain.001' ? 'pain-001-validator' : msg === 'camt.053' ? 'camt-053-to-csv' : msg === 'pain.002' ? 'pain-002-viewer' : 'iso20022-viewer';
+      return [s, `an ISO 20022 ${msg} file`];
+    }
+    if (/\{2:[IO]103/.test(head) || (/:20:/.test(head) && /:32A:/.test(head) && /:50[AFK]:/.test(head))) return ['mt103-viewer', 'a SWIFT MT103 payment'];
+    if (/:20:/.test(head) && /:25:/.test(head) && /:60[FM]:/.test(head)) return ['mt940-to-csv', 'an MT940 bank statement'];
+    const first = head.split(/\r?\n/, 1)[0];
+    if (/^101[ 0-9]{9}[ 0-9]{10}\d{6}/.test(first)) return ['ach-file-viewer', 'a NACHA ACH file'];
+    if (/^A0{8}1/.test(first)) return ['cpa-005-file-viewer', 'a CPA 005 file'];
+    return null;
+  };
+  // A .txt or .csv that is really a table: commas, semicolons or tabs, the same count on each line.
+  const tabular = async (f: File) => {
+    const lines = (await f.slice(0, 16384).text()).split(/\r?\n/);
+    if (f.size > 16384) lines.pop(); // cut part way through
+    lines.splice(20);
+    if (lines.at(-1) === '') lines.pop();
+    if (lines.length < 2) return false;
+    return [',', ';', '\t'].some((d) => { const n = lines[0].split(d).length; return n > 1 && lines.every((l) => l.split(d).length === n); });
+  };
+
+  const size = (n: number) => n < 1024 ? `${n} bytes` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+  const kind = (f: File) => {
+    const e = ext(f.name).slice(1);
+    return f.type === 'application/pdf' ? 'PDF' : f.type.startsWith('image/') ? `${(e || f.type.slice(6)).toUpperCase()} picture`
+      : f.type.startsWith('video/') ? 'video' : f.type.startsWith('audio/') ? 'audio' : e ? `${e.toUpperCase()} file` : 'file';
+  };
+  const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const cardFor = (c: Card, f: File, best = false) => {
+    const a = document.createElement('a');
+    a.className = best ? 'card best' : 'card';
+    a.href = `/${c.s}/#open`;
+    a.dataset.slug = c.s;
+    const tile = el('span', `tile tile-${c.h} tile-lg${c.g.length > 3 ? ' tile-long' : ''}`, c.g);
+    tile.setAttribute('aria-hidden', 'true');
+    const text = el('div', '');
+    text.append(el('strong', '', c.n), el('span', 'b', c.b));
+    a.append(tile, text);
+    a.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try {
+        const hand = (window as unknown as { sitHandoff: { put: (h: object) => Promise<void> } }).sitHandoff;
+        await hand.put({ name: f.name, type: f.type, bytes: await f.arrayBuffer() });
+        location.href = `/${c.s}/#open`;
+      } catch {
+        what.textContent = `This browser’s storage is not available here, so the file cannot be passed on. Open ${c.n} and choose the file there.`;
+        a.href = `/${c.s}/`;
+        a.replaceWith(a.cloneNode(true));
+      }
+    });
+    return a;
+  };
+
+  const show = async (files: File[]) => {
+    const f = files[0];
+    if (!f) return;
+    const found = await sniff(f).catch(() => null);
+    const isTable = ['.txt', '.csv', '.tsv'].includes(ext(f.name)) && await tabular(f).catch(() => false);
+    const matches = data.open.filter((o) => takes(o.a, f)
+      // Payments viewers: only for files recognised as theirs. CSV tools: only for real tables.
+      && o.h !== 'payments' && (ext(f.name) !== '.txt' || !o.a.includes('text/csv') || isTable));
+    const best = found ? data.sniffed[found[0]] : null;
+    const all: Card[] = [...(best ? [best] : []), ...matches.filter((m) => m.s !== best?.s)];
+    list.replaceChildren(...all.slice(0, SHOW).map((c, i) => cardFor(c, f, !!best && i === 0)));
+    const lead = `${f.name} · ${kind(f)} · ${size(f.size)}`;
+    const many = files.length > 1 ? ' Only the first file is passed on; tools that take several let you add the rest.' : '';
+    what.textContent = best ? `${lead}. This looks like ${found![1]}.${many}`
+      : all.length ? `${lead}. Pick a tool to open it in.${many}`
+      : `${lead}. No tool here opens this kind of file yet. Any file can be hashed or Base64 encoded.`;
+    more.replaceChildren();
+    const rest = all.slice(SHOW);
+    if (rest.length) {
+      const btn = el('button', '', `Show ${rest.length} more`) as HTMLButtonElement;
+      btn.type = 'button';
+      btn.addEventListener('click', () => { list.append(...rest.map((c) => cardFor(c, f))); more.replaceChildren(); });
+      more.append(btn);
+    }
+    if (!all.length) list.append(...data.any.map((c) => cardFor(c, f)));
+    picks.hidden = false;
+    picks.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+
+  root.querySelector('.pickfile')!.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { const l = [...(input.files || [])]; input.value = ''; show(l); });
+  // A file dropped anywhere on the page, not only on the box: the box lights up while one is dragged.
+  const hasFiles = (e: DragEvent) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  let depth = 0;
+  addEventListener('dragenter', (e) => { if (hasFiles(e)) { depth++; box.classList.add('over'); } });
+  addEventListener('dragleave', (e) => { if (hasFiles(e) && --depth <= 0) { depth = 0; box.classList.remove('over'); } });
+  addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+  addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth = 0; box.classList.remove('over');
+    show([...(e.dataTransfer?.files || [])]);
+  });
+</script>
