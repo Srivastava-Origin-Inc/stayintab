@@ -23,6 +23,20 @@
     await wasm_bindgen({ module_or_path: bytes });
     return wasm_bindgen;
   })();
+  // The page's extra modules (pdf.js: data-modules on #app), started once the engine is running
+  // and the tool has drawn, so they do not compete with the engine's download. Code that needs
+  // pdf.js waits for its 'sit-pdfjs' event (SIT.openPdf).
+  // SIT.modules settles once they have all run (or failed to load).
+  let modulesDone;
+  SIT.modules = new Promise((ok) => { modulesDone = ok; });
+  const startModules = () => setTimeout(() => {
+    let list = [];
+    try { list = JSON.parse(document.getElementById('app')?.dataset.modules || '[]'); } catch { /* none */ }
+    Promise.all(list.map((src) => new Promise((ok) => {
+      document.head.append(Object.assign(document.createElement('script'), { type: 'module', src, onload: ok, onerror: ok }));
+    }))).then(() => modulesDone());
+  }, 0);
+  SIT.ready.then(startModules, startModules);
 
   // h('div', {class:'x', onclick: fn}, child, 'text') — text is always set as text, never HTML.
   SIT.h = function h(tag, attrs, ...kids) {

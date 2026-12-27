@@ -83,9 +83,9 @@ Questions? See https://example.com/garden or email garden@example.com.[^1]
   // code for the diagram types used. Strict mode: no scripts or click handlers in diagrams.
   let mermaidP = null;
   const svgCache = new Map(); // diagram source -> {svg} or {error}
-  // The path comes from mermaid-boot.js, a module, which runs after the first render: wait for it.
+  // The path comes from mermaid-boot.js, a module shell.js adds once the engine runs: wait for it.
   // A failed load is not kept, so the next render tries again.
-  const bootReady = () => new Promise((r) => (self.__SIT_MERMAID || document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })));
+  const bootReady = () => (self.__SIT_MERMAID ? Promise.resolve() : SIT.modules);
   const loadMermaid = () => (mermaidP ||= bootReady().then(() => {
     if (!self.__SIT_MERMAID) throw new Error('the diagram engine is not part of this page');
     // A full URL: this script is loaded without CORS, so import() here has no base URL to resolve
