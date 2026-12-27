@@ -2,7 +2,7 @@ import type { Tool, Section } from '../../types.ts';
 
 // Page copy: title, description, intro, steps, FAQ, related tools and frame settings.
 export const tool: Tool = {
-  slug: 'compress-pdf-to-500kb', crate: 'sit-pdf', ui: 'compress-pdf', variantOf: 'compress-pdf', modules: ['/sandbox/pdfjs-boot.mjs'], preset: { target: 500 },
+  slug: 'compress-pdf-to-500kb', crate: 'sit-pdf', ui: 'compress-pdf', variantOf: 'compress-pdf', modules: ['/sandbox/pdfjs-boot.mjs'], worker: true, preset: { target: 500 },
   glyph: '500K', hub: 'pdf', name: 'Compress PDF to 500 KB', h1: 'Compress a PDF to under 500 KB',
   title: 'Compress PDF to 500 KB: Smaller PDFs for Strict Upload Limits',
   description: 'Get a PDF under 500 KB for strict upload forms, at the best quality that fits. Shows the final size and setting. Private: runs in your browser.',

@@ -1,6 +1,8 @@
 ---
 // Home page: the tools you opened last, from this browser's local storage (written by the tool
 // page, see [slug].astro). Only tool page names are kept, never anything put into a tool.
+// The script runs inline, as the page is read, so the row is there at the first paint: added
+// later, it pushed the tools below it down (a layout shift).
 ---
 <section class="recent" hidden>
   <div class="recent-row">
@@ -9,32 +11,37 @@
     <button type="button" class="recent-clear">Clear</button>
   </div>
 </section>
-<script>
-  const root = document.querySelector<HTMLElement>('.recent')!;
-  const rows = root.querySelector<HTMLElement>('.recent-list')!;
-  // The header search already carries every tool's name, glyph and group.
-  const index: { s: string; n: string; g: string; h: string }[] = JSON.parse(document.querySelector<HTMLElement>('form.search')?.dataset.index || '[]');
-  const by = Object.fromEntries(index.map((t) => [t.s, t]));
-  let recent: string[] = [];
-  try { recent = JSON.parse(localStorage.getItem('sit-recent') || '[]'); } catch { /* storage off */ }
-  const list = Array.isArray(recent) ? recent.filter((s) => typeof s === 'string' && by[s]).slice(0, 6) : [];
-  if (list.length) {
-    rows.replaceChildren(...list.map((s) => {
-      const t = by[s];
-      const a = document.createElement('a');
+<script is:inline>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    var rows = root.querySelector('.recent-list');
+    root.querySelector('.recent-clear').addEventListener('click', function () {
+      try { localStorage.removeItem('sit-recent'); } catch (e) { /* storage off */ }
+      root.hidden = true;
+    });
+    var recent = [];
+    try { recent = JSON.parse(localStorage.getItem('sit-recent') || '[]'); } catch (e) { /* storage off */ }
+    if (!Array.isArray(recent) || !recent.length) return;
+    // The header search already carries every tool's name, glyph and group.
+    var form = document.querySelector('form.search');
+    var index = [];
+    try { index = JSON.parse((form && form.dataset.index) || '[]'); } catch (e) { /* none */ }
+    var by = {};
+    index.forEach(function (t) { by[t.s] = t; });
+    var list = recent.filter(function (s) { return typeof s === 'string' && by[s]; }).slice(0, 6);
+    if (!list.length) return;
+    rows.replaceChildren.apply(rows, list.map(function (s) {
+      var t = by[s];
+      var a = document.createElement('a');
       a.className = 'chip';
-      a.href = `/${t.s}/`;
-      const tile = document.createElement('span');
-      tile.className = `tile tile-${t.h} tile-sm${t.g.length > 3 ? ' tile-long' : ''}`;
+      a.href = '/' + t.s + '/';
+      var tile = document.createElement('span');
+      tile.className = 'tile tile-' + t.h + ' tile-sm' + (t.g.length > 3 ? ' tile-long' : '');
       tile.setAttribute('aria-hidden', 'true');
       tile.textContent = t.g;
       a.append(tile, t.n);
       return a;
     }));
     root.hidden = false;
-  }
-  root.querySelector('.recent-clear')!.addEventListener('click', () => {
-    try { localStorage.removeItem('sit-recent'); } catch { /* storage off */ }
-    root.hidden = true;
-  });
+  })();
 </script>

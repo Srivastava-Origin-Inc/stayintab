@@ -26,3 +26,8 @@ sit-image = { path = "../sit-image", default-features = false }
 # Crop, resize, grayscale and PDF to Word: built into sit-pdfpages only, so the engine every other
 # PDF page loads stays smaller.
 pages = ["dep:sit-docx"]
+
+# Build settings read by scripts/build-wasm.sh (see crates/sit-bgai/Cargo.toml): its
+# bytes.js also carries the glue code, so Compress PDF can run this engine in a background worker.
+[package.metadata.stayintab]
+worker-glue = true

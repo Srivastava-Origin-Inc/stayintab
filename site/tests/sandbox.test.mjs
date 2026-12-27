@@ -189,7 +189,7 @@ const tools = {
 };
 
 // Tools whose frame runs an engine in a background worker (worker: true in the tool's src/data/catalog file).
-const workerTools = new Set(['remove-background', 'image-to-text', 'blur-image', 'pixelate-image', 'blur-face', 'passport-photo', 'us-passport-photo', 'canada-passport-photo', 'uk-passport-photo', 'schengen-visa-photo', 'passport-size-photo', 'india-passport-photo', 'pdf-workspace', 'ocr-pdf', 'create-fillable-pdf']); // the PDF ones read scans (OCR)
+const workerTools = new Set(['remove-background', 'image-to-text', 'blur-image', 'pixelate-image', 'blur-face', 'passport-photo', 'us-passport-photo', 'canada-passport-photo', 'uk-passport-photo', 'schengen-visa-photo', 'passport-size-photo', 'india-passport-photo', 'pdf-workspace', 'ocr-pdf', 'create-fillable-pdf', 'compress-pdf', 'compress-pdf-to-200kb', 'compress-pdf-to-500kb', 'compress-pdf-to-1mb', 'compress-pdf-to-2mb', 'compress-pdf-to-4mb', 'compress-pdf-to-5mb']); // the PDF ones read scans (OCR) or compress in the background
 
 // Run inside a tool frame: start a blob: worker that tries to send data out three ways.
 const probeWorker = async () => {
@@ -270,6 +270,30 @@ try {
         const where = await handle.evaluate(() => document.getElementById('app').dataset.engine);
         if (where !== 'worker') { ok = false; errors.push(`text was read on the frame's own thread (${where}), not in the background worker`); }
       } catch { ok = false; errors.push('reading the sample again did not finish'); }
+    }
+
+    // Compress PDF works in the background worker: choosing another level compresses the sample
+    // again, and the frame must keep drawing meanwhile. The sample is small enough to compress
+    // quickly on the frame's own thread too, so that thread's engine is made to refuse: the
+    // result can then only have come from the worker.
+    if (slug === 'compress-pdf') {
+      try {
+        await frame.locator('#app[data-engine]').waitFor({ state: 'attached', timeout: 30000 });
+        await frame.getByText('pictures recompressed').first().waitFor({ timeout: 60000 });
+        await handle.evaluate(async () => { (await SIT.ready).compress = () => { throw new Error('compressed on the frame thread'); }; });
+        await handle.evaluate(() => {
+          self.__gap = 0; self.__busy = false; let last = performance.now();
+          const loop = (t) => { self.__gap = Math.max(self.__gap, t - last); last = t; if (!self.__stop) requestAnimationFrame(loop); };
+          requestAnimationFrame(loop);
+          new MutationObserver(() => { if (/Compressing/.test(document.getElementById('app').innerText)) self.__busy = true; }).observe(document.getElementById('app'), { subtree: true, childList: true, characterData: true });
+        });
+        await frame.getByRole('button', { name: 'Smallest file' }).click();
+        await handle.waitForFunction(() => self.__busy && /pictures recompressed/.test(document.getElementById('app').innerText), null, { timeout: 60000 });
+        const gap = await handle.evaluate(() => { self.__stop = true; return Math.round(self.__gap); });
+        if (gap > 1000) { ok = false; errors.push(`the frame froze for ${gap} ms while compressing`); }
+        const where = await handle.evaluate(() => document.getElementById('app').dataset.engine);
+        if (where !== 'worker') { ok = false; errors.push(`the PDF was compressed on the frame's own thread (${where}), not in the background worker`); }
+      } catch (e) { ok = false; errors.push('compressing the sample again did not finish: ' + String(e).slice(0, 120)); }
     }
 
     // The AI model must run without freezing the frame (a frozen frame shows as a grey block).
