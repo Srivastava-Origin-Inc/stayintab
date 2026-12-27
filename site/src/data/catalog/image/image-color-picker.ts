@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'image-color-picker', crate: 'sit-color', glyph: 'PICK', hub: 'image', name: 'Image colour picker', h1: 'Pick colours from an image',
   title: 'Image Color Picker: HEX and RGB from a Photo, No Upload',
   description: 'Pick any colour from a photo or screenshot as HEX, RGB, HSL or OKLCH, with a magnifier, and get its main colours as a palette. No upload.',
-  blurb: 'Colour codes from any pixel, and a palette.', frameHeight: 1240,
+  blurb: 'Colour codes from any pixel, and a palette.', frameHeight: 1209,
   intro: 'Open a photo, a screenshot or a logo, point at it to magnify the pixels, and click or tap to pick a colour. You get its HEX, RGB, HSL, OKLCH and CMYK values with copy buttons, its closest CSS name, and a list of every colour you pick. The tool also finds the picture’s main colours, with the share of the picture each one covers, ready to copy as a list or as CSS variables. Screenshots can be pasted straight in. The picture is read inside your browser and never uploaded.',
   steps: ['Open, drop or paste a picture. A sample photo is loaded to try.', 'Point at the picture to magnify it; click or tap to pick a colour.', 'Copy the HEX, RGB, HSL or OKLCH value.', 'Use the main colours below for a palette, and copy them as a list or CSS variables.'],
   faq: [

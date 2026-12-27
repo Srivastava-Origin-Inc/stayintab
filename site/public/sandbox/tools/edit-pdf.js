@@ -32,7 +32,7 @@ SIT.mount((app, api) => {
   });
   const hint = h('span', { class: 'sample' });
   const syncTools = () => {
-    toolBtns.forEach((b) => b.classList.toggle('primary', b.dataset.t === tool));
+    toolBtns.forEach((b) => SIT.pressed(b, b.dataset.t === tool));
     hint.textContent = tool === 'image' ? 'Click the page to place the picture again; drag to move, drag the corner to resize.' : TOOLS.find((t) => t[0] === tool)[2] + '.';
     signPanel.hidden = tool !== 'sign';
   };

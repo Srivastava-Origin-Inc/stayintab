@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'WA', hub: 'everyday', name: 'WhatsApp QR code', h1: 'WhatsApp QR code generator',
   title: 'WhatsApp QR Code Generator: Start a Chat by Scanning, Free',
   description: 'Make a QR code that opens a WhatsApp chat with your number, with an optional message already typed. For shops, flyers and cards. Free, no upload.',
-  blurb: 'Scan to start a WhatsApp chat.', frameHeight: 820,
+  blurb: 'Scan to start a WhatsApp chat.', frameHeight: 650,
   intro: 'Print a code that opens a WhatsApp chat with you when scanned: customers do not need to save your number first, and you can have a first message typed for them, such as “I would like to order”. Enter your number with its country code and an optional message, check the preview with your phone, and download it as PNG or SVG for your shop window, menu, flyer or packaging. The code holds a click-to-chat link of the form wa.me/your-number, the format WhatsApp itself documents, so it works with WhatsApp and WhatsApp Business alike.',
   steps: [
     'Type your WhatsApp number with the country code, such as +1 555 0100; spaces and dashes are fine.',

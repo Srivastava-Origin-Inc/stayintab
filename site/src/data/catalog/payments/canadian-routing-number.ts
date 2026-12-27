@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Canadian Routing Number: Transit and Institution Check',
   description: 'Check a Canadian transit and institution number and convert it between the cheque form (12345-003) and the 9-digit electronic form (000312345).',
   blurb: 'Transit + institution, cheque and electronic forms.',
-  frameHeight: 520,
+  frameHeight: 401,
   intro: 'Paste a Canadian routing number in any form people write it: from a cheque (12345-003), with the institution first, or as the nine digits used in electronic payments (000312345). The tool splits it into the 5-digit branch transit number and the 3-digit institution number, names the institution if it is one of the major banks, and gives both forms ready to copy. Canadian routing numbers have no check digit, so the tool checks the format and points out common mix-ups, such as a US routing number pasted by mistake. Nothing is looked up online, and nothing you paste leaves this tab.',
   steps: [
     'Paste the routing number; spaces, dashes and cheque symbols are ignored.',

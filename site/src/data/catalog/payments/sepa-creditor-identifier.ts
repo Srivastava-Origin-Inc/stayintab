@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'SEPA Creditor Identifier (CI) Checker: Check Digits',
   description: 'Check a SEPA Direct Debit creditor identifier such as DE98ZZZ09999999999: country, check digits, business code and national identifier.',
   blurb: 'Check a direct debit creditor ID.',
-  frameHeight: 500,
+  frameHeight: 355,
   intro: 'A SEPA creditor identifier names the company that collects a SEPA Direct Debit. It is printed on every mandate and pre-notification, and is required in the files a creditor sends to its bank. Paste one to check its country code and check digits and to see its parts: the business code and the national identifier. When the check digits do not match, the tool shows the right ones, so a mistyped character is easy to find. It works from the published format only and has no register of creditors, and nothing you paste leaves this tab.',
   steps: [
     'Paste the creditor identifier; spaces are ignored and letters made upper case.',

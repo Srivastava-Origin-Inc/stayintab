@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'online-timer', crate: 'sit-random', glyph: '0:05', hub: 'everyday', name: 'Online timer', h1: 'Online timer with alarm',
   title: 'Online Timer with Alarm: Set Any Time, Free',
   description: 'A free online timer with an alarm: set 1, 5, 10 or 25 minutes or any time you like, with big digits, pause and +1 minute. Stays accurate in a background tab.',
-  blurb: 'Set any time; it beeps when time is up.', frameHeight: 760,
+  blurb: 'Set any time; it beeps when time is up.', frameHeight: 595,
   intro: 'Set a timer for cooking, workouts, study sessions, meetings or a Pomodoro break: press a quick time such as 5 or 25 minutes, or type any length, like 90 s, 1h 30m or 12:30. The countdown shows in large digits with a progress bar, can be paused, resumed or extended by a minute, and sounds a beep alarm when the time is up, repeating until you stop it. The time is worked out from the clock rather than by counting ticks, so it stays exact when you switch to another tab. A stopwatch and a countdown to any date are in the same tool.',
   steps: ['Press a quick time, or type a time such as 10 min, 90 s or 1:30 and press Enter.', 'The timer starts. Press Pause, Resume or +1 min as needed, or the Space bar.', 'When the time is up, the alarm beeps and the display flashes. Press Stop the alarm.', 'Press Reset to run the same time again.'],
   faq: [

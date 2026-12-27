@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'random-number-generator', crate: 'sit-random', glyph: '#?', hub: 'everyday', name: 'Random number generator', h1: 'Random number generator',
   title: 'Random Number Generator: Any Range, No Repeats',
   description: 'Pick random numbers in any range, one or thousands at a time, with or without repeats, sorted or not, and with decimals. Fair, secure random numbers.',
-  blurb: 'Fair numbers in any range, no repeats.', frameHeight: 720,
+  blurb: 'Fair numbers in any range, no repeats.', frameHeight: 463,
   intro: 'Pick a random number between any two values, such as 1 and 10 or 1 and 100, or draw thousands of numbers at once for a raffle, a sample or a game. Choose whether numbers may repeat, sort the results, and add decimal places if you need them. Numbers come from your browser’s cryptographically secure random source, and the tool uses rejection sampling, the method that guarantees every number in the range is exactly as likely as every other. A list of recent results stays on the page, and the numbers are never sent anywhere.',
   steps: ['Type the lowest and highest numbers you want, or press a quick range such as 1–100.', 'Set how many numbers to draw, and whether repeats are allowed.', 'Press Generate. Draw again as often as you like.', 'Copy the numbers or save them as a text file.'],
   faq: [

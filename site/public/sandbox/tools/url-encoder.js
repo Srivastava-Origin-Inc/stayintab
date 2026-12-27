@@ -18,7 +18,7 @@ SIT.mount((app, api) => {
   const tabs = [['parse', 'Parse URL'], ['encode', 'Encode'], ['decode', 'Decode']].map(([m, label]) =>
     h('button', { type: 'button', 'data-mode': m, onclick: () => { if (input.value === SAMPLE[mode]) input.value = SAMPLE[m]; mode = m; sync(); run(); } }, label));
   const sync = () => {
-    tabs.forEach((t) => t.classList.toggle('primary', t.dataset.mode === mode));
+    tabs.forEach((t) => SIT.pressed(t, t.dataset.mode === mode));
     encOpts.hidden = mode !== 'encode';
     decOpts.hidden = mode !== 'decode';
   };

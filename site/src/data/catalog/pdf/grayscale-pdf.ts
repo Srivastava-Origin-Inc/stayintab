@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'grayscale-pdf', crate: 'sit-pdfpages', glyph: 'B&W', hub: 'pdf', name: 'Grayscale PDF', h1: 'Convert a PDF to grayscale (black and white)',
   title: 'Grayscale PDF: Convert a PDF to Black and White',
   description: 'Turn a colour PDF into shades of gray for cheaper black-and-white printing or forms that ask for it. Text stays sharp and searchable. Free, no upload.',
-  blurb: 'Colour to shades of gray; text stays text.', frameHeight: 1150, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Colour to shades of gray; text stays text.', frameHeight: 695, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Make a colour PDF black and white: to print it on a black-and-white printer without surprises, to save colour ink, to meet a submission rule that asks for grayscale, or to check how a document reads without colour. Text, lines, shapes, photos, charts and gradients are all turned into the shade of gray they would print as, while the text stays real text, so it remains sharp, selectable and searchable and the file stays small. The tool checks every page afterwards and tells you if any colour is left; it can turn just those pages into gray pictures. Nothing is uploaded.',
   steps: ['Open the PDF. A colourful sample is converted so you can compare before and after.', 'Read the result: what was converted, and the check that no colour is left.', 'If a page still has colour, turn just that page into a gray picture with one click.', 'Download the grayscale PDF.'],
   faq: [

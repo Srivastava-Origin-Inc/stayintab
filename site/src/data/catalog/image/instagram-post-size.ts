@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'IG', hub: 'image', name: 'Instagram post size', h1: 'Resize photos for Instagram posts (1080 × 1350)',
   title: 'Instagram Post Size 1080x1350: Resize Without Cropping Surprises',
   description: 'Crop and resize photos to Instagram post sizes, 1080 × 1350 portrait or 1080 × 1080 square, so the app does not crop them for you. Free, no upload.',
-  blurb: '1080 × 1350 portrait or 1080 square.', frameHeight: 1000,
+  blurb: '1080 × 1350 portrait or 1080 square.', frameHeight: 927,
   intro: 'Instagram feed posts are 1080 pixels wide, and the tallest shape it allows is 4:5 portrait, 1080 × 1350, which takes up the most space in the feed. Square, 1080 × 1080, is the classic alternative. Upload a photo of another shape and Instagram crops it to fit, often cutting off heads or text. Open the photo here, with the crop already set to 4:5 portrait, choose square from the size list if you prefer, drag the box to frame it, and save a file the app will not need to change. Your photos stay on your device, and the saved copy leaves out the location data phones record.',
   steps: [
     'Open a photo. The crop is set to 1080 × 1350 (4:5).',

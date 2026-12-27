@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'CSV Viewer and CSV to JSON Converter (private)',
   description: 'Open a CSV as a table, check its columns, and convert CSV to JSON or JSON to CSV. Detects commas, semicolons and tabs. Runs locally.',
   blurb: 'View as a table; convert CSV ↔ JSON.',
-  frameHeight: 680,
+  frameHeight: 862,
   intro: 'Open a CSV file to see it as a table with each column’s type and how many cells are filled, and to spot rows with the wrong number of fields. The delimiter (comma, semicolon, tab or pipe) is detected for you. Convert the file to JSON as objects or arrays, optionally turning numbers and true/false into JSON types while keeping IDs such as 00123 as text. Going the other way, an array of JSON objects becomes CSV, with nested objects flattened into columns like address.city. Exports from CRMs, banks and HR systems are exactly the files that should not be uploaded, so this runs locally.',
   steps: [
     'Paste CSV or open a file. The table and column summary appear at once.',

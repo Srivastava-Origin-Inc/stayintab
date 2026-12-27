@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'RRSP', hub: 'calculators', name: 'RRSP calculator', h1: 'RRSP calculator: tax saving and growth',
   title: 'RRSP Calculator 2026: Tax Refund and Growth',
   description: 'See how much tax an RRSP contribution saves in 2026 for your income and province, check it against the $33,810 limit, and project growth to retirement.',
-  blurb: 'RRSP tax saving and growth.', frameHeight: 1600,
+  blurb: 'RRSP tax saving and growth.', frameHeight: 1492,
   intro: 'Find out what an RRSP contribution is worth to you this year. Enter your employment income, your province and the amount you plan to contribute, and the calculator works out the drop in your 2026 income tax using the same Canada Revenue Agency rates as our income tax calculator, which is the refund the contribution generates. It also shows the 2026 RRSP dollar limit of $33,810 and 18% of your income, the two figures behind your contribution limit. Then project how regular contributions could grow until retirement. Because the saving depends on your tax bracket, try different incomes and amounts to see where an RRSP pays off most.',
   steps: ['Choose your province and enter your yearly employment income.', 'Enter the RRSP contribution you plan to deduct for 2026.', 'Read the tax saving and how it compares with the amount contributed.', 'Below, project growth with yearly contributions and a rate you choose.'],
   faq: [

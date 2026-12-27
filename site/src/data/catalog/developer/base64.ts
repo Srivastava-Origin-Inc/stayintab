@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Base64 Encode and Decode, incl. URL-safe (local)',
   description: 'Encode and decode Base64 and Base64url text or files in your browser, with clear errors and UTF-8 support. Nothing is uploaded.',
   blurb: 'Standard and URL-safe, text or files.',
-  frameHeight: 560,
+  frameHeight: 327,
   intro: 'Encode text or a file to Base64, or decode Base64 back to text. Decoding works with standard and URL-safe Base64, with or without = padding, across line breaks, and with data: URLs. If the decoded bytes are not text, you see them as hex and can save them as a file. Base64 often wraps credentials and keys, so the work happens locally in WebAssembly and nothing is sent anywhere.',
   steps: [
     'Choose Encode or Decode.',

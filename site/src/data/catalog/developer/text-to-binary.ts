@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'A→01', hub: 'developer', name: 'Text to binary', h1: 'Text to binary converter, and back',
   title: 'Text to Binary Converter, and Binary to Text (UTF-8)',
   description: 'Turn text into binary, hex or decimal byte codes, or paste codes to read the text. Handles accents and emoji (UTF-8). Runs in your browser.',
-  blurb: 'Text to binary or hex codes, and back.', frameHeight: 600,
+  blurb: 'Text to binary or hex codes, and back.', frameHeight: 444,
   intro: 'Type text to see the bytes that store it, in binary, hexadecimal, decimal or octal, ready to copy. Or switch direction and paste codes, separated by spaces or run together, to read the text they spell. Text is encoded as UTF-8, the encoding of the web, so accented letters, other alphabets and emoji convert correctly, each taking two to four bytes.',
   steps: ['Type or paste text; its codes appear as you type.', 'Copy the binary, hex, decimal or octal codes.', 'To decode, choose “Binary or hex to text”, pick the kind of codes and paste them.', 'Copy the decoded text.'],
   faq: [

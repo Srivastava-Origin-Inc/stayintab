@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'ICO', hub: 'image', name: 'PNG to ICO (favicon)', h1: 'Convert PNG to ICO favicon',
   title: 'PNG to ICO: Favicon Generator with 16, 32, 48 and 256 px',
   description: 'Make a favicon.ico from a PNG logo, with 16, 32, 48 and 256 pixel sizes in one file. Transparency kept, non-square logos centred. No upload.',
-  blurb: 'favicon.ico with several sizes in one file.', frameHeight: 620,
+  blurb: 'favicon.ico with several sizes in one file.', frameHeight: 291,
   intro: 'Create a favicon.ico for a website, or an icon for a Windows shortcut, from a PNG logo. An ICO file holds several sizes at once, so browsers and Windows pick the sharpest one for each place: 16 and 32 pixels for browser tabs, 48 for Windows, 256 for high-resolution screens. Transparent backgrounds are kept, and a logo that is not square is centred on a transparent square instead of being stretched. Put the file in your site’s root folder as favicon.ico.',
   steps: ['Add your PNG logo, ideally 256 pixels or larger. A sample logo is loaded to try.', 'Tick the sizes to include; 16, 32, 48 and 256 are ticked by default.', 'Download the .ico file and upload it to your site as /favicon.ico.'],
   faq: [

@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'ACH File Viewer and Validator (NACHA), Offline',
   description: 'Open a NACHA ACH file to read its batches and entries, and check every count, total, entry hash and routing number. Runs offline in your browser.',
   blurb: 'Read a NACHA file and check its totals.',
-  frameHeight: 820,
+  frameHeight: 1112,
   intro: 'Paste or open a NACHA ACH file, the fixed-width format US banks use for payroll, direct deposits, vendor payments and direct debits. The viewer splits it into batches and entries, explains each transaction code and entry class, and lists addenda, returns and notifications of change in plain words. It then recomputes what the control records declare: entry and addenda counts, the entry hash, total debits and credits, and the block count, and checks every receiving routing number’s check digit. Problems are reported with their line number, so you can fix a file before your bank rejects it. ACH files hold names and account numbers, so this runs entirely in your browser and the file never leaves this tab.',
   steps: [
     'Paste the file, or open it (.ach, .txt or .dat).',

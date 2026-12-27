@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'sql-formatter', crate: 'sit-sql', glyph: 'SQL', hub: 'developer', name: 'SQL formatter', h1: 'SQL formatter and minifier',
   title: 'SQL Formatter and Beautifier: PostgreSQL, MySQL, SQL Server',
   description: 'Format or minify SQL in your browser for PostgreSQL, MySQL and SQL Server. Strings and comments are kept exactly. Nothing is uploaded.',
-  blurb: 'Readable SQL, with strings and comments kept exact.', frameHeight: 620,
+  blurb: 'Readable SQL, with strings and comments kept exact.', frameHeight: 500,
   intro: 'Paste a query, a migration or a whole script and get it laid out with one clause per line, indented joins and lists, and keywords in the case you prefer. Choose PostgreSQL, MySQL, SQL Server or standard SQL so quoting rules are read correctly, or minify to a single line. Queries often carry real table names, customer data in WHERE clauses or credentials in connection snippets, so this formatter runs inside your browser and cannot send anything anywhere. Every result is checked against your SQL before it is shown: only spacing, and keyword case if you ask, may change.',
   steps: ['Paste your SQL, or open a .sql file.', 'Choose the dialect, keyword case and indent.', 'Press Format for readable SQL, or Minify for one line.', 'Copy the result or save it as a .sql file.'],
   faq: [

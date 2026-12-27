@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'ISO 20022 Viewer: pacs.008, pain.001, camt.053 (offline)',
   description: 'Read pacs.008, pain.001, camt.053, pain.002 and other ISO 20022 messages as tables, with totals, IBAN and balance checks. Runs offline in your browser.',
   blurb: 'Read pacs, pain and camt messages as tables.',
-  frameHeight: 760,
+  frameHeight: 859,
   intro: 'Paste an ISO 20022 payment or statement message to read it as tables instead of nested XML. For pacs.008 and pacs.009 credit transfers you get each transaction’s references, amount, parties and agents, and checks that the header count and total match. For pain.001 payment files it checks counts and control sums per payment block, IBAN check digits, BICs, dates and amounts. For camt.053 statements, camt.052 reports and camt.054 notifications you get balances and entries, and a check that opening balance plus booked entries equals the closing balance. pain.002 and pacs.002 status reports show each transaction’s status with its reason code explained. Any other message shows as a tree. Messages often contain customer names and accounts, so this tool runs entirely offline.',
   steps: [
     'Paste a message (with or without a business application header) or open a file. Samples of the common messages are one click away.',

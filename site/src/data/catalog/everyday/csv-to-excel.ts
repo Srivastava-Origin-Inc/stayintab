@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'csv-to-excel', crate: 'sit-sheet', glyph: '→XLS', hub: 'everyday', name: 'CSV to Excel', h1: 'Convert CSV to Excel',
   title: 'CSV to Excel Converter: XLSX with Leading Zeros Kept, No Upload',
   description: 'Turn CSV files into an Excel workbook, one sheet per file. Numbers and dates become values; leading zeros and long IDs are kept. No upload.',
-  blurb: 'CSV files to one xlsx, leading zeros kept.', frameHeight: 820,
+  blurb: 'CSV files to one xlsx, leading zeros kept.', frameHeight: 679,
   intro: 'Open one or more CSV files, or paste CSV text, and download an Excel workbook with a sheet for each file. The separator is detected for you, numbers and ISO dates become real Excel values, and the header row is bold, frozen and has filters. Opening a CSV directly in Excel often damages it: postal codes such as 02134 lose their zero, long card and account numbers turn into 4.1E+15, and accented letters break. This converter keeps leading zeros and long numbers as text, reads UTF-8 correctly, and runs entirely in your browser.',
   steps: ['Open or drop CSV files, or paste CSV text. Sample data is loaded to try.', 'Check the first rows: the separator is detected and shown.', 'Choose whether numbers and dates become Excel values, and whether the first row is a header.', 'Download the .xlsx file.'],
   faq: [

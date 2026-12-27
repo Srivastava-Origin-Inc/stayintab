@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'R→#', hub: 'developer', name: 'RGB to HEX', h1: 'RGB to HEX converter',
   title: 'RGB to HEX Converter: rgb() Values to Hex Color Codes',
   description: 'Convert RGB and RGBA values to hex colour codes, including 8-digit hex with transparency, plus HSL and OKLCH. Copy with one click.',
-  blurb: 'rgb() and rgba() to #hex codes.', frameHeight: 980,
+  blurb: 'rgb() and rgba() to #hex codes.', frameHeight: 877,
   intro: 'Type RGB values the way you have them, rgb(31, 58, 138), rgb(31 58 138), rgba(31, 58, 138, 0.5) or even just 31 58 138 inside rgb(), and get the hex code for CSS, HTML, design tools and brand guides. Transparency becomes an 8-digit hex code. The colour is also shown in HSL, OKLCH and other formats, with shades and a contrast check.',
   steps: ['Type the RGB values, such as rgb(31, 58, 138).', 'Copy the HEX line.', 'Use the shades or contrast checker below if needed.'],
   faq: [

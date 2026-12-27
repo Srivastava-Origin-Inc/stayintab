@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'YAML to JSON and JSON to YAML Converter (local)',
   description: 'Convert YAML to JSON and JSON to YAML in your browser, with YAML 1.2 rules, anchors expanded and clear error positions.',
   blurb: 'Convert both ways, with YAML 1.2 rules.',
-  frameHeight: 600,
+  frameHeight: 397,
   intro: 'Convert Kubernetes manifests, CI pipelines, OpenAPI specs and config files between YAML and JSON. YAML to JSON expands anchors and aliases, turns a multi-document file into a JSON array, and warns about anything JSON cannot represent. JSON to YAML quotes strings that would otherwise change type, such as "yes" or "0123". Config files often hold credentials, so everything runs locally.',
   steps: [
     'Choose YAML → JSON or JSON → YAML.',

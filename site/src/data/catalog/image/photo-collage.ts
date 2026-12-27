@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '⊞', hub: 'image', name: 'Photo collage maker', h1: 'Photo collage maker',
   title: 'Photo Collage Maker: Grid Collage in Seconds, No Upload',
   description: 'Make a photo collage: a neat grid of square, 4:3 or 16:9 cells with gaps and a border, any number of photos, sized for posts or print. No upload.',
-  blurb: 'A neat grid collage from your photos.', frameHeight: 1100,
+  blurb: 'A neat grid collage from your photos.', frameHeight: 1181,
   intro: 'Make a tidy photo collage from a trip, an event or a set of products in a few seconds. Choose how many columns, the shape of each cell, square, 4:3, 3:4 or 16:9, and whether each photo fills its cell or is fitted whole. Add space between the photos and a border, pick the background colour, and set the width: 1080 pixels for a social post, 3000 or more for printing. Reorder photos with the arrows and watch the preview update. Up to 60 photos fit in one collage. Everything is put together in your browser, and your photos are never uploaded.',
   steps: ['Add your photos. Four sample pictures are loaded in a grid to try.', 'Choose the number of columns and the cell shape.', 'Set space, border, background and width; reorder with the arrows.', 'Download the collage as JPEG, PNG or WebP.'],
   faq: [

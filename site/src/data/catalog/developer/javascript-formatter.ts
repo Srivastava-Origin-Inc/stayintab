@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'JS', hub: 'developer', name: 'JavaScript formatter', h1: 'JavaScript formatter and beautifier',
   title: 'JavaScript Formatter and JS Beautifier, with Minify',
   description: 'Beautify minified or messy JavaScript: indented blocks, spaced operators, one statement per line. Or minify it. Every result checked against your code.',
-  blurb: 'Readable JS from minified code, or minified.', frameHeight: 760,
+  blurb: 'Readable JS from minified code, or minified.', frameHeight: 501,
   intro: 'Paste JavaScript, whether a minified bundle, a snippet from the console or a script copied from a page, and get it laid out with indented blocks, one statement per line, spaces around operators and after keywords, and switch cases indented beneath their switch. Short object literals stay on one line. Strings, template literals and regular expressions are never touched; the tool tells a regular expression from a division sign the way JavaScript does. Line breaks that change how JavaScript inserts semicolons are kept exactly as they were, so the formatted code runs the same. Press Minify to remove comments and whitespace instead. Your code is processed in this tab and never uploaded.',
   steps: ['Paste your JavaScript or open a .js file. A sample is loaded.', 'Choose 2 spaces, 4 spaces or tabs.', 'Press Format for readable code, or Minify for compact code.', 'Copy the result or save it as a .js file.'],
   faq: [

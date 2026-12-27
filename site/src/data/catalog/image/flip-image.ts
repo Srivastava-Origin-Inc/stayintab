@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '⇋', hub: 'image', name: 'Flip image', h1: 'Flip an image (mirror)',
   title: 'Flip Image: Mirror Left to Right or Upside Down, No Upload',
   description: 'Mirror a photo left to right or flip it upside down, for selfies, scans and designs. Batch flip, then save as JPG, PNG or WebP. Runs in your browser.',
-  blurb: 'Mirror photos left to right or upside down.', frameHeight: 1000,
+  blurb: 'Mirror photos left to right or upside down.', frameHeight: 904,
   intro: 'Flip a picture horizontally to mirror it, which fixes selfies whose text reads backwards, or vertically to turn it upside down. Flipping is also useful for designs that should face the other way, reflections, and pages scanned the wrong way round. The page opens with a left-to-right flip selected; you can add a vertical flip, turn the picture by quarter turns or straighten it by any angle in the same step. Apply the same change to many pictures at once and download them together. Everything happens in your browser and the pictures are never uploaded.',
   steps: ['Open one or more pictures. A sample photo, already mirrored, is loaded to try.', 'Use the left-to-right Flip to mirror, or the up-and-down Flip to turn upside down.', 'Rotate or straighten too, if needed.', 'Download each picture or all of them as a ZIP.'],
   faq: [

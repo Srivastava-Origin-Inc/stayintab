@@ -11,7 +11,7 @@ SIT.mount((app, api) => {
   const note = h('div');
   const stat = (v, l) => h('div', {}, h('b', {}, v), h('span', {}, l));
   const run = () => {
-    quick.forEach((b) => b.classList.toggle('primary', b.dataset.p === String(num(pct.value))));
+    quick.forEach((b) => SIT.pressed(b, b.dataset.p === String(num(pct.value))));
     const n = Math.max(1, Math.round(num(people.value)) || 1);
     const r = SIT.parse(api.tip(num(bill.value), num(pct.value), n, roundUp.checked));
     if (!r.ok) { big.replaceChildren(msg('bad', r.error)); stats.replaceChildren(); note.replaceChildren(); return; }

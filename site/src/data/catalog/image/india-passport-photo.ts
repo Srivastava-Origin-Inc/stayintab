@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'IN', hub: 'image', name: 'India passport photo', h1: 'Indian passport photo (35 × 45 mm, 630 × 810 px)',
   title: 'Indian Passport Photo 35x45 mm, 630x810 px: Free, No Upload',
   description: 'Make an Indian passport photo at home: 630 × 810 pixels for Passport Seva online, white background, face 80–85% of the photo, and prints at 35 × 45 mm. Free.',
-  blurb: '630 × 810 px, white background, 35 × 45 mm.', frameHeight: 1000,
+  blurb: '630 × 810 px, white background, 35 × 45 mm.', frameHeight: 771,
   intro: 'Indian passport applications now ask for an ICAO-compliant photo: in colour, on a plain white background, showing the head and the top of the shoulders, with the face filling 80 to 85% of the picture. For applications made online through Passport Seva 2.0, including at Indian embassies and consulates abroad, the photo is uploaded as a 630 × 810 pixel image; printed, it is 35 × 45 mm. Open a photo taken against a plain wall and this page sizes your head to those rules, can make the background pure white, and saves the photo at exactly 630 × 810 pixels, recorded to print at 35 × 45 mm, plus a 4 × 6 inch sheet with six prints. The photo is never uploaded anywhere by this page.',
   steps: [
     'Open a recent photo taken straight on, in even light, against a plain wall.',

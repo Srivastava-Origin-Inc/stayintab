@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'watermark-pdf', crate: 'sit-pdf', glyph: 'WMK', hub: 'pdf', name: 'Watermark PDF', h1: 'Add a watermark to a PDF',
   title: 'Watermark PDF: Add CONFIDENTIAL, DRAFT or Any Text, No Upload',
   description: 'Stamp text such as CONFIDENTIAL, DRAFT or COPY across PDF pages, once or tiled, at any angle, colour and transparency. Live preview, no upload.',
-  blurb: 'CONFIDENTIAL, DRAFT or your own text.', frameHeight: 980, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'CONFIDENTIAL, DRAFT or your own text.', frameHeight: 804, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Mark a PDF as CONFIDENTIAL, DRAFT, COPY or SAMPLE, or with your own text, such as “Copy for Example Bank, 12 March”. Watermarks show at a glance that a document is not final or should not be passed on, and a recipient-specific watermark makes a leaked copy traceable. Choose one large diagonal mark or a repeated pattern, and set the angle, colour, transparency and size. Put it on top of the page, or behind the content so text stays perfectly crisp. A preview shows the first page before you download, and the PDF never leaves your device.',
   steps: ['Open the PDF. A sample is loaded to try.', 'Type the watermark text or pick a preset such as DRAFT.', 'Choose once across the page or tiled, then adjust angle, opacity, size and colour.', 'Check the preview and download.'],
   faq: [

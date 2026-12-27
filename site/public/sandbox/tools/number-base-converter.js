@@ -85,7 +85,7 @@ SIT.mount((app, api) => {
   const encodeBox = h('div', {}, text);
   const decodeBox = h('div', {}, h('div', { class: 'bar' }, h('label', { class: 'opt', for: 'codebase' }, 'Codes are in'), codeBase), codes);
   const syncText = () => {
-    for (const t of dirTabs) { const on = t.dataset.dir === dir; t.classList.toggle('primary', on); t.setAttribute('aria-pressed', String(on)); }
+    for (const t of dirTabs) { const on = t.dataset.dir === dir; SIT.pressed(t, on); t.setAttribute('aria-pressed', String(on)); }
     encodeBox.hidden = dir !== 'encode';
     decodeBox.hidden = dir !== 'decode';
   };
@@ -117,7 +117,7 @@ SIT.mount((app, api) => {
   const modeTabs = [['numbers', 'Numbers'], ['text', 'Text']].map(([m, l]) =>
     h('button', { type: 'button', 'data-mode': m, onclick: () => { mode = m; syncMode(); } }, l));
   const syncMode = () => {
-    for (const t of modeTabs) { const on = t.dataset.mode === mode; t.classList.toggle('primary', on); t.setAttribute('aria-pressed', String(on)); }
+    for (const t of modeTabs) { const on = t.dataset.mode === mode; SIT.pressed(t, on); t.setAttribute('aria-pressed', String(on)); }
     numbers.hidden = mode !== 'numbers';
     textSec.hidden = mode !== 'text';
   };

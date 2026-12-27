@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'protect-pdf', crate: 'sit-pdf', glyph: 'LOCK', hub: 'pdf', name: 'Protect PDF', h1: 'Password protect a PDF',
   title: 'Protect PDF with a Password: AES-256, Free, No Upload',
   description: 'Add a password to a PDF with AES-256 encryption, and choose whether people can print, copy or edit it. Your password and file never leave your browser.',
-  blurb: 'AES-256 password, print and copy rules.', frameHeight: 760, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'AES-256 password, print and copy rules.', frameHeight: 431, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Lock a PDF with a password before you email it, store it in a shared folder or upload it somewhere: payslips, tax documents, medical records, contracts, statements. The file is encrypted with AES-256, the strongest method in the PDF standard, so its contents cannot be read without the password; every current PDF reader on computers and phones can open it. You can also choose whether people who open it may print, copy text or edit. Uniquely, your password and document never go to a server: the encryption happens inside this tab, which matters most for exactly the files you want to protect.',
   steps: ['Open the PDF. A sample is loaded to try.', 'Type a password twice. Twelve characters or more, or four random words, is strong.', 'Choose whether people may print, copy text or edit after opening it.', 'Click Protect and download. Send the password separately, for example by text message.'],
   faq: [

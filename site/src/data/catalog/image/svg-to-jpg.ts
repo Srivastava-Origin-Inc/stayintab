@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'SVG', hub: 'image', name: 'SVG to JPG', h1: 'Convert SVG to JPG',
   title: 'SVG to JPG Converter: High Quality, Any Size, No Upload',
   description: 'Convert SVG to JPG at any size, on a white or coloured background, with quality control. Batch convert and download a ZIP. Nothing is uploaded.',
-  blurb: 'JPG from SVG on any background.', frameHeight: 900,
+  blurb: 'JPG from SVG on any background.', frameHeight: 702,
   intro: 'Some websites, forms and older programs accept only JPG pictures. This page converts SVG drawings to JPG at the size you need, drawing each one as a vector at that size so lines and text stay sharp. JPG cannot be transparent, so transparent parts of the SVG are filled with white, or a colour you choose, rather than turning black as they do in some converters. Set the quality to balance file size and detail, convert a batch of files at once, and download them one by one or as a ZIP. Everything happens in your browser, so the files are not uploaded.',
   steps: ['Open or drop SVG files, or paste SVG code. A sample logo is converted to show the result.', 'Choose the size and the background colour.', 'Adjust the quality: 85 to 92 suits most uses.', 'Download each JPG, or all of them as a ZIP.'],
   faq: [

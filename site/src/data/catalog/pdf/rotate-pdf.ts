@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'PDF↻', hub: 'pdf', name: 'Rotate PDF', h1: 'Rotate PDF pages',
   title: 'Rotate PDF: Turn Sideways Pages and Save, Free, No Upload',
   description: 'Rotate one page or every page of a PDF by 90 or 180 degrees and save it that way permanently. Page thumbnails, no quality loss, no upload.',
-  blurb: 'Turn sideways pages, save permanently.', frameHeight: 900,
+  blurb: 'Turn sideways pages, save permanently.', frameHeight: 942,
   intro: 'Scans and phone-made PDFs often come out with pages sideways or upside down. Rotate just the pages that need it, or every page at once, and save the PDF so it opens the right way up for everyone, in every PDF reader. You see each page as a thumbnail, so there is no guessing which page is which. Rotation is stored in the PDF without re-rendering anything, so text stays sharp and selectable. The file stays in your browser.',
   steps: ['Open the PDF. A sample is loaded to try.', 'Click ↻ (right) or ↺ (left) on each sideways page, or use Rotate all.', 'Click Download PDF.'],
   faq: [

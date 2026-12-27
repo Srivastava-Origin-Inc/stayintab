@@ -6,7 +6,7 @@ SIT.mount((app, api) => {
   const out = h('textarea', { id: 'out', class: 'out', spellcheck: 'false', readonly: true, 'aria-label': 'Result' });
   const status = h('div');
   const tabs = [['y2j', 'YAML → JSON'], ['j2y', 'JSON → YAML']].map(([m, t]) => h('button', { type: 'button', 'data-mode': m, onclick: () => { if (mode !== m) { if (out.value) input.value = out.value; mode = m; } sync(); run(); } }, t));
-  const sync = () => tabs.forEach((t) => t.classList.toggle('primary', t.dataset.mode === mode));
+  const sync = () => tabs.forEach((t) => SIT.pressed(t, t.dataset.mode === mode));
   const run = () => {
     const r = SIT.parse(mode === 'y2j' ? api.yaml_to_json(input.value, 2) : api.json_to_yaml(input.value));
     if (!r.ok) { out.value = ''; status.replaceChildren(msg('bad', `${r.line ? `Line ${r.line}${r.column ? `, column ${r.column}` : ''}: ` : ''}${r.error}`)); return; }

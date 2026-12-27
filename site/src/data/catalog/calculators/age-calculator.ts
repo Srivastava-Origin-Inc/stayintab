@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'age-calculator', crate: 'sit-calc', glyph: 'AGE', hub: 'calculators', name: 'Age calculator', h1: 'Age calculator',
   title: 'Age Calculator: Exact Age in Years, Months and Days',
   description: 'Find exact age from a date of birth in years, months and days, plus total months, weeks, days and hours, the weekday you were born and days to the next birthday.',
-  blurb: 'Exact age, weekday born, next birthday.', frameHeight: 640,
+  blurb: 'Exact age, weekday born, next birthday.', frameHeight: 424,
   intro: 'Enter a date of birth to get an exact age in years, months and days, as of today or any other date. You also get the age in total months, weeks, days and hours, the day of the week the person was born, and the date and countdown to the next birthday with the age they will turn. Use it for forms that ask for age on a given date, eligibility cut-offs for school, sports or benefits, retirement planning, a baby’s age in weeks, or just for fun. Dates follow the calendar exactly, including leap years, and nothing you enter leaves this tab.',
   steps: ['Pick or type the date of birth.', 'Leave “Age on” as today, or set another date, such as a deadline on a form.', 'Read the exact age and the totals below it.', 'See the weekday of birth and the countdown to the next birthday.'],
   faq: [

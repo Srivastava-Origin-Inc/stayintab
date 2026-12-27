@@ -20,7 +20,7 @@ SIT.mount((app, api) => {
   view.append(...modes);
   const pageView = h('div');
   const dl = h('button', { type: 'button', class: 'primary', onclick: () => save() }, 'Download filled PDF');
-  const syncMode = () => { modes.forEach((b) => b.classList.toggle('primary', b.dataset.m === mode)); pageView.hidden = mode !== 'page'; list.hidden = mode !== 'list'; if (mode === 'list') drawList(); else drawPage(); };
+  const syncMode = () => { modes.forEach((b) => SIT.pressed(b, b.dataset.m === mode)); pageView.hidden = mode !== 'page'; list.hidden = mode !== 'list'; if (mode === 'list') drawList(); else drawPage(); };
 
   const label = (f) => f.label || f.name.split('.').pop().replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
   const set = (f, v) => { values[f.name] = v; count(); };

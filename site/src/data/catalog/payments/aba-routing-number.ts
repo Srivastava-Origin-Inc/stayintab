@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'ABA Routing Number Checker: Check Digit and Prefix',
   description: 'Check a US ABA routing number’s check digit and see what its first digits mean: Federal Reserve district and kind of institution. Runs in your browser.',
   blurb: 'Check digit and Federal Reserve district.',
-  frameHeight: 520,
+  frameHeight: 395,
   intro: 'Paste a nine-digit US routing number, also called an ABA routing transit number, to check it before setting up a direct deposit, payroll or a payment. The last digit is a check digit worked out from the other eight, so most typing mistakes are caught, and the tool tells you which check digit the other eight call for. It also explains the first two digits, which give the Federal Reserve district and the kind of institution. It has no bank directory, so it does not name the bank, and nothing you paste leaves this tab.',
   steps: [
     'Paste the routing number; spaces and dashes are ignored.',

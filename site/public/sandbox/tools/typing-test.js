@@ -52,7 +52,7 @@ SIT.mount((app, api) => {
   const restart = (k) => {
     first = k; added = 0; target = api.passage(k); typed = ''; startAt = 0; done = false; keystrokes = 0; corrections = 0;
     clearInterval(timer); input.disabled = false; input.value = ''; results.replaceChildren();
-    durChips.querySelectorAll('button').forEach((b) => b.classList.toggle('primary', +b.dataset.s === seconds));
+    durChips.querySelectorAll('button').forEach((b) => SIT.pressed(b, +b.dataset.s === seconds));
     render(); showLive();
     status.replaceChildren(msg('note', 'Start typing to begin. The timer starts with your first key.'));
     textBox.scrollTop = 0;

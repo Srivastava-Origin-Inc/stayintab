@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'J▸P', hub: 'image', name: 'JPG to PNG', h1: 'Convert JPG to PNG',
   title: 'JPG to PNG Converter: Free, Lossless Output, No Upload',
   description: 'Convert JPG photos to lossless PNG for editing, apps that need PNG, or adding transparency later. Batch convert and download as ZIP. No upload.',
-  blurb: 'JPG to lossless PNG for editing.', frameHeight: 620,
+  blurb: 'JPG to lossless PNG for editing.', frameHeight: 268,
   intro: 'Convert JPG or JPEG images to PNG when an app, template or website asks for PNG, or before editing a picture several times, since saving a JPG again and again loses a little quality each time while PNG does not. The PNG holds exactly the pixels of your JPG. It will not restore detail the JPG already lost, but it stops any further loss. Convert many at once; the files stay in your browser.',
   steps: ['Add JPG files, or drop them onto the tool. A sample JPG is loaded to try.', 'Each converts to PNG straight away.', 'Download each PNG, or all as a ZIP.'],
   faq: [

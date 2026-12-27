@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '1MB', hub: 'pdf', name: 'Compress PDF to 1 MB', h1: 'Compress a PDF to under 1 MB',
   title: 'Compress PDF to 1 MB: Fit Upload Limits, Best Quality, No Upload',
   description: 'Shrink a PDF to under 1 MB for portals and email, keeping the best picture quality that fits. Text stays sharp. Runs in your browser, no upload.',
-  blurb: 'Under 1 MB at the best quality that fits.', frameHeight: 700,
+  blurb: 'Under 1 MB at the best quality that fits.', frameHeight: 1068,
   intro: 'A 1 MB limit is one of the most common upload restrictions on government, bank, insurance and job application portals. Scanned documents and PDFs with photos often run to several megabytes. This tool tries its compression settings from gentlest to strongest and keeps the gentlest one that brings your PDF under 1 MB, so pictures are compressed no more than necessary while text, fonts and drawings stay exactly as they were. If a PDF cannot get under 1 MB, usually because its size is mostly text and fonts, it says so and gives you the smallest version possible.',
   steps: ['Open the PDF. A sample with large photos is loaded to try.', 'The 1 MB target is already set; the best fitting setting is found automatically.', 'Check the size and the setting used.', 'Download the compressed PDF.'],
   faq: [

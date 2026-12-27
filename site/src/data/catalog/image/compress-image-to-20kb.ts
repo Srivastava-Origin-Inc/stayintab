@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '20KB', hub: 'image', name: 'Compress image to 20 KB', h1: 'Compress an image to 20 KB',
   title: 'Compress Image to 20 KB: Photo and Signature for Forms, No Upload',
   description: 'Make a photo or signature smaller than 20 KB for online application forms, keeping the best quality that fits. JPG output, batch, no upload.',
-  blurb: 'Under 20 KB for photo and signature uploads.', frameHeight: 900,
+  blurb: 'Under 20 KB for photo and signature uploads.', frameHeight: 706,
   intro: 'Many online application forms, for exams, government jobs, scholarships and identity documents, ask for a photo or signature under 20 KB. This tool finds the best quality that fits under that limit for each picture: it lowers the JPEG quality step by step and only makes the picture smaller in pixels if quality alone is not enough. You see the final size, quality and dimensions before you download, and you can add several pictures at once. Your photo and signature never leave your device, which is exactly how identity documents should be handled.',
   steps: ['Add your photo or signature, or drop it onto the tool.', 'The 20 KB target is already set; each picture is fitted automatically.', 'Check the result, and the size and quality used.', 'Download the JPG.'],
   faq: [

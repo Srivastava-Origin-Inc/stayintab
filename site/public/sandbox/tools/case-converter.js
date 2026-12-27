@@ -14,7 +14,7 @@ SIT.mount((app, api) => {
   const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Case' }, MODES.map(([k, l]) => h('button', { type: 'button', 'data-mode': k, 'aria-pressed': 'false', onclick: () => { mode = k; run(); } }, l)));
   const name = () => MODES.find((m) => m[0] === mode)[1];
   const run = () => {
-    chips.querySelectorAll('button').forEach((b) => { const on = b.dataset.mode === mode; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+    chips.querySelectorAll('button').forEach((b) => { const on = b.dataset.mode === mode; SIT.pressed(b, on); b.setAttribute('aria-pressed', String(on)); });
     const r = SIT.parse(api.change_case(input.value, mode));
     if (!r.ok) { status.replaceChildren(msg('bad', r.error)); return; }
     out.value = r.output;

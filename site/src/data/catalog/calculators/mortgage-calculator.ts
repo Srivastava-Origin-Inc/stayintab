@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'mortgage-calculator', crate: 'sit-calc', glyph: 'MORT', hub: 'calculators', name: 'Mortgage calculator', h1: 'Mortgage calculator (Canada)',
   title: 'Mortgage Calculator Canada: Payments and CMHC Insurance',
   description: 'Canadian mortgage payments with semi-annual compounding, CMHC insurance for less than 20% down, accelerated bi-weekly options, term balance and a yearly schedule.',
-  blurb: 'Canadian payments, CMHC, bi-weekly.', frameHeight: 1200,
+  blurb: 'Canadian payments, CMHC, bi-weekly.', frameHeight: 1155,
   intro: 'Work out mortgage payments the Canadian way. Fixed-rate mortgages in Canada are compounded semi-annually, not monthly, so US calculators overstate the payment slightly; this one uses the Canadian method. Enter the home price, down payment, rate and amortization, and choose monthly, semi-monthly, bi-weekly, weekly or accelerated payments. With less than 20% down it applies the mortgage loan insurance premium and checks the minimum down payment. You see the payment, total interest, the balance left at the end of your term for renewal, and a year-by-year chart of principal and interest. Your figures stay in this tab.',
   steps: ['Enter the home price and your down payment; the percentage down is shown beside it.', 'Enter the interest rate, amortization and payment frequency.', 'Choose the term, usually 5 years, to see what you will still owe at renewal.', 'Try an extra amount per payment, or accelerated bi-weekly, to see how much interest it saves.'],
   faq: [

@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Regex Tester with Match Highlighting and Explanation',
   description: 'Test regular expressions against your text with live highlighting, capture groups, find and replace, and a plain-English explanation of the pattern.',
   blurb: 'Live matches, groups, replace, explanation.',
-  frameHeight: 900,
+  frameHeight: 1220,
   intro: 'Type a regular expression and some text, and every match lights up as you type. A table lists each match with its position and capture groups, named or numbered. Add a replacement to see the text after find and replace, using $1 or $<name> as in JavaScript. Under the results, the pattern is broken into pieces with a plain-English meaning for each, so you can read a pattern someone else wrote. Look-ahead, look-behind and back-references are supported, and a pattern that would backtrack forever is stopped instead of freezing your tab. Log lines and customer data you test against stay in the browser.',
   steps: [
     'Type the pattern between the slashes, or pick one from Common patterns.',

@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'JS↓', hub: 'developer', name: 'JavaScript minifier', h1: 'JavaScript minifier',
   title: 'JavaScript Minifier: Minify JS Safely, Free',
   description: 'Minify JavaScript by removing comments and whitespace, keeping licence comments and every line break that matters. Shows the size saved. No upload.',
-  blurb: 'Smaller JavaScript that runs the same.', frameHeight: 760,
+  blurb: 'Smaller JavaScript that runs the same.', frameHeight: 501,
   intro: 'Make a script smaller before you put it on a page or in a bookmarklet. The minifier removes comments and all whitespace JavaScript does not need, while keeping licence comments that start with /*! or contain @license, and keeping a line break wherever automatic semicolon insertion or a statement such as return depends on it. Spaces are kept only where two tokens would otherwise run together, such as a + +b. Strings, template literals and regular expressions are copied exactly. The result is checked token by token against your code before it is shown, and the size saved is reported. It all runs inside your browser.',
   steps: ['Paste your JavaScript or open a .js file. A sample is loaded.', 'The minified code appears at once, with the size before and after.', 'Copy it or save it as a .js file.', 'Press Format to make minified code readable again.'],
   faq: [

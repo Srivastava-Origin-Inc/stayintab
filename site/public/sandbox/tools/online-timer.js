@@ -110,7 +110,7 @@ SIT.mount((app, api) => {
     h('button', { type: 'button', class: 'tmr-reset', onclick: reset }, 'Reset'), stopBtn);
   const sync = () => {
     stopAlarm();
-    tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('primary', b.dataset.m === mode));
+    tabs.querySelectorAll('button').forEach((b) => SIT.pressed(b, b.dataset.m === mode));
     timerPane.hidden = mode !== 'timer'; swPane.hidden = mode !== 'stopwatch'; cdPane.hidden = mode !== 'countdown';
     tStart.hidden = mode === 'countdown'; controls.querySelector('.tmr-lap').hidden = mode !== 'stopwatch';
     controls.querySelector('.tmr-plus').hidden = mode !== 'timer'; controls.querySelector('.tmr-reset').hidden = mode === 'countdown';

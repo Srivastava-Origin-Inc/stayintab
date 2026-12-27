@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '01→9', hub: 'developer', name: 'Binary to decimal', h1: 'Binary to decimal converter',
   title: 'Binary to Decimal Converter: Exact at Any Length, Free',
   description: 'Convert binary numbers to decimal, and to hex and octal, as you type. Long numbers stay exact; signed 8 to 64-bit values are shown too.',
-  blurb: 'Binary to decimal, hex and octal as you type.', frameHeight: 600,
+  blurb: 'Binary to decimal, hex and octal as you type.', frameHeight: 469,
   intro: 'Paste a binary number, with or without spaces between groups of four, and read its decimal value straight away, with hex and octal beside it. Long numbers stay exact, digit for digit. If the bits come from a program, the converter also shows what they mean as a signed number at 8, 16, 32 and 64 bits, so 1111 1111 reads as 255 unsigned or −1 signed.',
   steps: ['Paste the binary number; spaces between groups are fine.', 'Read the decimal value, with hex and octal below it.', 'Open the fixed-size table to see the value as a signed number.', 'Copy the result you need.'],
   faq: [

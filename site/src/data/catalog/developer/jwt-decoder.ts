@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'JWT Decoder: Read and Verify Tokens (runs locally)',
   description: 'Decode a JSON Web Token’s header and claims, see when it expires, and check HS256/384/512 signatures. The token never leaves your browser.',
   blurb: 'Read claims and expiry; verify HS256 signatures.',
-  frameHeight: 640,
+  frameHeight: 744,
   intro: 'Paste a JSON Web Token to read its header and payload as formatted JSON, with the issued, not-before and expiry times shown as dates and as “3 hours ago”. If the token uses an HMAC algorithm (HS256, HS384 or HS512), paste the secret to check the signature. A JWT is a credential: anyone holding a valid one can act as its owner. That is why this decoder runs in a sandbox that cannot send anything over the network.',
   steps: [
     'Paste a token. A leading “Bearer ” and line breaks are ignored.',

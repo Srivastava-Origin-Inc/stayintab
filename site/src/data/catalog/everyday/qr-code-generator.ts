@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Free QR Code Generator: Links, Wi-Fi, Contacts, No Tracking',
   description: 'Make QR codes for links, Wi-Fi, contacts, email, phone and SMS. Static codes that never expire, PNG or SVG download, no sign-up and no scan tracking.',
   blurb: 'Links, Wi-Fi, contacts. PNG or SVG, never expires.',
-  frameHeight: 760,
+  frameHeight: 650,
   intro: 'Make a QR code for a web link, a Wi-Fi network, a contact card, an email, a phone number or a text message. The code updates as you type and downloads as a sharp PNG for print or an SVG that scales to any size. These are static codes: the text itself is inside the code, not a short link through our server, so they never expire, never stop working if a subscription lapses, and nobody counts or tracks who scans them. You can change colours and the error correction level, and the tool warns you when a colour choice or a small margin would make the code hard to scan. What you type, including Wi-Fi passwords, stays in this tab.',
   steps: [
     'Choose what the code is for: Link, Text, Wi-Fi, Contact, Email, Phone or SMS.',

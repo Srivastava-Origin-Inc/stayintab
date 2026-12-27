@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'WiFi', hub: 'everyday', name: 'Wi-Fi QR code', h1: 'Wi-Fi QR code generator',
   title: 'Wi-Fi QR Code Generator: Guests Join Without Typing, No Upload',
   description: 'Make a QR code that joins your Wi-Fi when scanned: network name, password and security type. Print it for guests. Your password never leaves this tab.',
-  blurb: 'Scan to join the Wi-Fi, no typing.', frameHeight: 820,
+  blurb: 'Scan to join the Wi-Fi, no typing.', frameHeight: 650,
   intro: 'Guests scan it with their phone camera and join your network, without asking for the password or typing it wrong. Enter the network name (SSID) exactly as it appears in the Wi-Fi list, the password, and the security type, usually WPA, and the code updates as you type. Download it as a PNG to print, or as an SVG that stays sharp at any size for a sign or table tent. Built-in cameras on iPhone and Android recognise Wi-Fi codes directly. A Wi-Fi password is exactly what you should not paste into a website: here the code is made in your browser, in a frame that cannot send anything over the network.',
   steps: [
     'Type the network name exactly, including capitals and spaces.',

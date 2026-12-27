@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'organize-pdf', crate: 'sit-pdf', glyph: 'PDF↻', hub: 'pdf', name: 'Organize PDF pages', h1: 'Rotate, reorder and delete PDF pages',
   title: 'Organize PDF: Rotate, Reorder and Delete Pages Free, No Upload',
   description: 'See every page of a PDF as a thumbnail, then rotate sideways pages, drag pages into order and delete the ones you do not need. Runs in your browser.',
-  blurb: 'Rotate, reorder and delete pages visually.', frameHeight: 900, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Rotate, reorder and delete pages visually.', frameHeight: 942, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Fix a PDF page by page while seeing it: every page appears as a thumbnail, so you can rotate scans that came out sideways or upside down, drag pages into the right order, and delete blank pages, duplicates or pages that should not be sent. Rotate or reverse everything at once for a scan fed through upside down. Pages are copied rather than re-rendered, so text stays selectable and image quality does not change. The PDF never leaves your browser.',
   steps: [
     'Open the PDF. A six-page sample is loaded so you can try it first.',

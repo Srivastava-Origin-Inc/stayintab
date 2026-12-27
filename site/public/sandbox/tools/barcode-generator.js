@@ -19,7 +19,7 @@ SIT.mount((app, api) => {
   const dlPng = h('button', { type: 'button', class: 'primary', onclick: async () => last && SIT.save(await png(), fileBase() + '.png', 'image/png') }, 'Download PNG');
   const fileBase = () => `barcode-${kind}-${SIT.fileName(last.text.replace(/\*/g, ''), 'code')}`;
 
-  const sync = () => { tabs.forEach((t) => t.classList.toggle('primary', t.dataset.k === kind)); about.textContent = KINDS.find((x) => x[0] === kind)[3]; };
+  const sync = () => { tabs.forEach((t) => SIT.pressed(t, t.dataset.k === kind)); about.textContent = KINDS.find((x) => x[0] === kind)[3]; };
 
   // Geometry in modules: bars, quiet zones, guard bars that run longer, digits underneath.
   const layout = (r) => {

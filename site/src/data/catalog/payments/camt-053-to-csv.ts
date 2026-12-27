@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'camt', hub: 'payments', name: 'camt.053 to CSV', h1: 'camt.053 to CSV: bank statement XML to a spreadsheet',
   title: 'camt.053 to CSV Converter (camt.052, camt.054), Offline',
   description: 'Convert a camt.053 XML bank statement to CSV for Excel, with every entry, its references and remittance text, and a check that the balances add up.',
-  blurb: 'XML bank statements to a spreadsheet.', frameHeight: 820,
+  blurb: 'XML bank statements to a spreadsheet.', frameHeight: 909,
   intro: 'Banks now send end-of-day statements as camt.053 XML instead of MT940 or PDF. That is better for software and worse for people: a single statement can run to thousands of nested lines. Open the file here and get its entries as a table, then Export CSV for Excel, Google Sheets or an import into your bookkeeping. Each row has the booking date, amount, credit or debit, status, the bank’s reference, the EndToEndId your payer sent and the remittance text, so incoming payments can be matched to invoices. Before you rely on it, the converter checks that the opening balance plus the booked entries equals the closing balance, and that the number of entries matches the statement summary. Intraday camt.052 reports and camt.054 debit and credit notifications convert the same way. Statements reveal every customer and supplier you deal with, so the file is read in your browser and never uploaded.',
   steps: [
     'Open the camt.053 file from your online banking, or paste the XML. A sample is loaded to try.',

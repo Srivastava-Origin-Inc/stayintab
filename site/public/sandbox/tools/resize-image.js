@@ -95,7 +95,7 @@ SIT.mount((app, api) => {
   const ASPECTS = [['Free', null], ['Original', 'orig'], ['1:1', 1], ['4:5', 4 / 5], ['3:2', 3 / 2], ['16:9', 16 / 9], ['9:16', 9 / 16]];
   const aspectBtns = ASPECTS.map(([l, v]) => h('button', { type: 'button', 'data-a': l, onclick: () => { setAspect(v === 'orig' ? rw() / rh() : v, l); preset.value = ''; fitCrop(); outW = crop[2]; placeBox(); sizeFromCrop(); schedule(); } }, l));
   let aspectLabel = 'Free';
-  const setAspect = (v, label) => { aspect = v; aspectLabel = label || 'Free'; aspectBtns.forEach((b) => b.classList.toggle('primary', b.dataset.a === aspectLabel)); };
+  const setAspect = (v, label) => { aspect = v; aspectLabel = label || 'Free'; aspectBtns.forEach((b) => SIT.pressed(b, b.dataset.a === aspectLabel)); };
 
   const PRESETS = [
     ['Instagram square', 1080, 1080], ['Instagram portrait', 1080, 1350], ['Story or Reel', 1080, 1920], ['YouTube thumbnail', 1280, 720],

@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'OCR', hub: 'pdf', name: 'OCR PDF', h1: 'OCR PDF: make a scanned PDF searchable',
   title: 'OCR PDF: Make Scanned PDFs Searchable, Free, No Upload',
   description: 'Turn a scanned PDF into one you can search, select and copy text from. The text is read in your browser; the scan is never uploaded.',
-  blurb: 'Scanned pages you can search and copy.', frameHeight: 1180, modules: ['/sandbox/pdfjs-boot.mjs'], worker: true,
+  blurb: 'Scanned pages you can search and copy.', frameHeight: 1747, modules: ['/sandbox/pdfjs-boot.mjs'], worker: true,
   intro: 'A scanned PDF is a stack of pictures: you cannot search it, select a sentence or copy an account number out of it. OCR PDF reads the text on each scanned page and puts an invisible layer of that text exactly over the words, the way office scanners do, so the page looks the same but Find, select and copy work in any PDF reader. Pages that already have text are left alone. Choose the language of the text for the best reading. The text reader (Tesseract) runs inside your browser, so leases, statements and ID copies are never uploaded to a server; the same workspace can also arrange, sign or compress the file before you download it.',
   steps: ['Add your scanned PDF. A made-up scanned letter is loaded to try.', 'Choose the language of the text.', 'Click Download PDF: each scanned page is read and the searchable PDF is saved.'],
   faq: [

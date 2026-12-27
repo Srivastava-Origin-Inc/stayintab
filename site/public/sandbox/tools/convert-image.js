@@ -73,7 +73,7 @@ SIT.mount((app, api) => {
   };
 
   const sync = () => {
-    tabBtns.forEach((b) => b.classList.toggle('primary', b.dataset.to === to));
+    tabBtns.forEach((b) => SIT.pressed(b, b.dataset.to === to));
     qRow.hidden = !(to === 'jpeg' || (to === 'webp' && !lossless.checked));
     bgRow.hidden = to !== 'jpeg';
     lossRow.hidden = to !== 'webp';

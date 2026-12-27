@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'PDF✕', hub: 'pdf', name: 'Delete PDF pages', h1: 'Delete pages from a PDF',
   title: 'Delete PDF Pages: Remove Pages from a PDF Free, No Upload',
   description: 'Remove blank, duplicate or private pages from a PDF by clicking their thumbnails, then download the shorter PDF. Runs in your browser.',
-  blurb: 'Click the pages to remove, download the rest.', frameHeight: 900,
+  blurb: 'Click the pages to remove, download the rest.', frameHeight: 942,
   intro: 'Take pages out of a PDF before sending it: the blank back sides of a duplex scan, a duplicated page, the cover sheet, or the pages with account numbers that the recipient does not need. Every page is shown as a thumbnail; click ✕ on the ones to remove, check what is left, and download. Pages you keep are copied exactly, with text and quality unchanged. The document never leaves your browser.',
   steps: ['Open the PDF. A sample is loaded to try.', 'Click ✕ on each page to remove. Undo puts it back.', 'Click Download PDF to save the remaining pages.'],
   faq: [

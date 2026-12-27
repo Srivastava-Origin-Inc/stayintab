@@ -27,8 +27,8 @@ SIT.mount((app, api) => {
   const kb = (n) => (n < 1024 ? `${n} bytes` : `${(n / 1024).toFixed(1)} KB`);
 
   const sync = () => {
-    for (const t of langTabs) { const on = t.dataset.lang === lang; t.classList.toggle('primary', on); t.setAttribute('aria-pressed', String(on)); }
-    formatBtn.classList.toggle('primary', mode === 'format'); minifyBtn.classList.toggle('primary', mode === 'minify');
+    for (const t of langTabs) { const on = t.dataset.lang === lang; SIT.pressed(t, on); t.setAttribute('aria-pressed', String(on)); }
+    SIT.pressed(formatBtn, mode === 'format'); SIT.pressed(minifyBtn, mode === 'minify');
     formatBtn.setAttribute('aria-pressed', String(mode === 'format')); minifyBtn.setAttribute('aria-pressed', String(mode === 'minify'));
     inlineOpt.hidden = lang !== 'html';
     commentOpt.hidden = !(lang === 'html' && mode === 'minify');

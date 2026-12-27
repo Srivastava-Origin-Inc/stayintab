@@ -176,7 +176,7 @@ SIT.mount((app, api) => {
 
   // ---------- Showing what will be made ----------
   function sync() {
-    tabs.forEach((t) => { const on = t.dataset.mode === mode; t.classList.toggle('primary', on); t.setAttribute('aria-pressed', String(on)); });
+    tabs.forEach((t) => { const on = t.dataset.mode === mode; SIT.pressed(t, on); t.setAttribute('aria-pressed', String(on)); });
     everyRow.hidden = mode !== 'split';
     spec.disabled = mode === 'split' && byEvery.checked;
     drawFiles();
@@ -187,7 +187,7 @@ SIT.mount((app, api) => {
     if (!partBar.hidden) {
       const n = Math.max(r.parts ? r.parts.length : 1, active + 1);
       partBar.replaceChildren(h('span', { class: 'opt' }, 'Clicked pages go into'),
-        ...Array.from({ length: n }, (_, i) => h('button', { type: 'button', class: i === active ? 'primary' : '', 'aria-pressed': String(i === active), onclick: () => { active = i; sync(); } }, `Part ${i + 1}`)),
+        ...Array.from({ length: n }, (_, i) => h('button', { type: 'button', 'aria-pressed': String(i === active), onclick: () => { active = i; sync(); } }, `Part ${i + 1}`)),
         h('button', { type: 'button', onclick: () => { active = n; sync(); } }, '+ New part'));
     }
     if (r.error) { preview.replaceChildren(msg('bad', r.error)); go.disabled = true; go.textContent = 'Download'; drawBoard([]); return; }

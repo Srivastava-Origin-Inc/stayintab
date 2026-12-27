@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'TFSA', hub: 'calculators', name: 'TFSA calculator', h1: 'TFSA calculator: contribution room and growth',
   title: 'TFSA Calculator 2026: Contribution Room and Growth',
   description: 'Work out your 2026 TFSA contribution room from your year of birth, contributions and withdrawals, and see how tax-free savings could grow over the years.',
-  blurb: 'TFSA room for 2026 and tax-free growth.', frameHeight: 1600,
+  blurb: 'TFSA room for 2026 and tax-free growth.', frameHeight: 1364,
   intro: 'Find out how much you can put in your Tax-Free Savings Account in 2026, and what it could grow to. TFSA room has built up every year since 2009 from the year you turned 18, at limits that have changed over time: $5,000 to $10,000 a year, and $7,000 for 2026. Enter your year of birth, what you have contributed in total and what you withdrew in earlier years, and the calculator adds up your room using the Canada Revenue Agency’s yearly limits. Then project tax-free growth with regular contributions and a rate you choose. Nothing you enter leaves your browser.',
   steps: ['Enter your year of birth.', 'Enter what you have put into all your TFSAs so far, and what you took out before this year.', 'Read your 2026 room, or the amount you are over.', 'Below, project how yearly contributions could grow tax-free.'],
   faq: [

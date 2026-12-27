@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'MD▸H', hub: 'developer', name: 'Markdown to HTML', h1: 'Markdown to HTML converter',
   title: 'Markdown to HTML Converter, GitHub Style',
   description: 'Convert Markdown to clean HTML: tables, task lists, footnotes and heading anchors, as on GitHub. Copy the HTML or save a styled page. Runs in your browser.',
-  blurb: 'Clean HTML from Markdown, ready to paste.', print: true, inlineStyles: true, modules: ['/sandbox/mermaid-boot.js'], frameHeight: 1040,
+  blurb: 'Clean HTML from Markdown, ready to paste.', print: true, inlineStyles: true, modules: ['/sandbox/mermaid-boot.js'], frameHeight: 792,
   intro: 'Turn Markdown into HTML you can paste into a CMS, an email platform, a static site or a documentation tool. The converter follows GitHub-flavoured Markdown and produces plain, semantic HTML: headings with anchor ids, paragraphs, lists, tables with alignment, code blocks with a language class for syntax highlighters, task lists, footnotes and links that open safely with rel="noopener noreferrer". Raw HTML in the source is escaped rather than passed through, which makes the output safe to put on a page that shows other people’s writing. You can also save a complete .html file with simple readable styling. The conversion runs in your browser.',
   steps: ['Paste Markdown or open an .md file. A sample is loaded and converted.', 'Read the HTML in the HTML view, or switch to Preview to see it rendered.', 'Press Copy HTML to paste it elsewhere.', 'Or press Save .html for a complete web page.'],
   faq: [

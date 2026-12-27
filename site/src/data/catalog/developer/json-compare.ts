@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'JSON Compare: Diff Two JSON Files (ignores key order)',
   description: 'Compare two JSON documents by structure, not text. Key order is ignored; every difference is listed with its path. Runs locally.',
   blurb: 'Structural diff with paths; key order ignored.',
-  frameHeight: 680,
+  frameHeight: 611,
   intro: 'Paste two JSON documents to see exactly what differs between them: values that changed, keys added or removed, and values whose type changed, such as a number that became a string. Each difference is listed with its path, like $.order.items[2].qty, so you can find it at once. Key order and number formatting are ignored, because they do not change what the JSON means. Arrays can be compared by position, regardless of order, or by matching objects on an ID field.',
   steps: [
     'Paste the original JSON on the left and the changed JSON on the right.',

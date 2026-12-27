@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'markdown-editor', crate: 'sit-markdown', glyph: 'MD', hub: 'developer', name: 'Markdown editor', h1: 'Markdown editor with live preview',
   title: 'Markdown Editor with Live Preview, Free',
   description: 'Write Markdown with a live preview: tables, task lists, footnotes and alerts, as on GitHub. Copy the HTML or save .md and .html files. Nothing is uploaded.',
-  blurb: 'Write Markdown, see it as you type.', print: true, inlineStyles: true, modules: ['/sandbox/mermaid-boot.js'], frameHeight: 1040,
+  blurb: 'Write Markdown, see it as you type.', print: true, inlineStyles: true, modules: ['/sandbox/mermaid-boot.js'], frameHeight: 1075,
   intro: 'Write a README, release notes, documentation or a note in Markdown and see the formatted result beside it as you type. The editor follows GitHub-flavoured Markdown: tables with aligned columns, task lists with ticks, ~~strikethrough~~, footnotes, alert boxes such as > [!TIP], and plain web addresses that turn into links. A toolbar adds bold, italic, headings, links, lists, quotes, code and tables, and the word count and reading time update as you write. Copy the HTML for a CMS or email, save the Markdown as an .md file, or save a complete .html page with simple styling. Raw HTML in the text is shown as text rather than run, and everything stays in your browser.',
   steps: ['Type or paste Markdown on the left, or open an .md file. A sample plan is loaded.', 'Watch the preview on the right; switch to HTML to see the code.', 'Use the toolbar, or Ctrl+B and Ctrl+I, for formatting.', 'Copy the HTML, save an .md file, or save a complete .html page.'],
   faq: [

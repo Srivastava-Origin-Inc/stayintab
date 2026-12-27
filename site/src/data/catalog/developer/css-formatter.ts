@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'CSS', hub: 'developer', name: 'CSS formatter', h1: 'CSS formatter and beautifier',
   title: 'CSS Formatter: Beautify Minified CSS Online',
   description: 'Turn minified or messy CSS into readable rules: one declaration per line, selectors listed, nested rules indented. Checked against your CSS. No upload.',
-  blurb: 'Readable CSS from minified or messy code.', frameHeight: 720,
+  blurb: 'Readable CSS from minified or messy code.', frameHeight: 501,
   intro: 'Unpack a minified stylesheet, or tidy CSS that grew without a style guide. The formatter puts each rule’s declarations on their own lines with a space after the colon, lists each selector of a group on its own line, adds the optional semicolon after the last declaration, and indents rules inside @media, @supports and nested CSS. Values are left as written, apart from a space after commas, so colours, url() addresses and calc() expressions are unchanged. Comments stay where they were. Before showing the result, the tool checks that it contains exactly the same CSS as your input, and all of it happens in your browser.',
   steps: ['Paste minified or messy CSS, or open a .css file. A sample is loaded.', 'Choose 2 spaces, 4 spaces or tabs.', 'Read or copy the formatted CSS.', 'Press Minify to compress it again when you are done.'],
   faq: [

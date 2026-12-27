@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'H↓', hub: 'developer', name: 'HTML minifier', h1: 'HTML minifier',
   title: 'HTML Minifier: Compress HTML Safely, Free',
   description: 'Minify HTML by removing whitespace browsers do not show and comments, and minify inline CSS and JavaScript too. Shows the size saved. Nothing is uploaded.',
-  blurb: 'Smaller HTML that renders the same.', frameHeight: 760,
+  blurb: 'Smaller HTML that renders the same.', frameHeight: 501,
   intro: 'Shrink an HTML page, an email template or a fragment before you publish it. The minifier removes whitespace between block-level elements and inside <head>, where browsers ignore it, turns runs of spaces and line breaks into a single space elsewhere, drops comments, and minifies the CSS inside <style> and the JavaScript inside <script>. Text, attributes and the content of <pre> and <textarea> are kept exactly, and the result is compared with your HTML before it is shown, so the page renders the same. The size before and after is shown. Everything runs in your browser.',
   steps: ['Paste your HTML or open an .html file. A sample page is loaded.', 'Leave Remove comments and “Also <script> and <style>” ticked for the smallest result.', 'Check the size saved under the result.', 'Copy the minified HTML or save it.'],
   faq: [

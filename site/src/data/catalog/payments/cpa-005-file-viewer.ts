@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'CPA 005 File Viewer and Validator: Canadian EFT, Offline',
   description: 'Open a CPA 005 (1464-byte AFT) direct deposit or debit file to read every payment and check record counts, dates, transit numbers and trailer totals.',
   blurb: 'Read a Canadian EFT file and check its totals.',
-  frameHeight: 760,
+  frameHeight: 719,
   intro: 'Canadian payroll systems and accounting software produce CPA 005 files, the Payments Canada standard for automated funds transfer (AFT), to pay employees and suppliers by direct deposit or collect pre-authorised debits. The format is fixed-width with 1464-character records and up to six payments per record, so it is hard to read by eye and easy to break by hand. Paste or open a file here to list every payment with its payee, institution and transit, account, amount and due date. The viewer checks the record counts, that the originator ID and file creation number agree on every record, the Julian dates, the 0IIITTTTT institution and transit numbers, and that the trailer’s total values and numbers of credits and debits match the payments. Export the payments as CSV for approval. Payroll files hold everyone’s bank details, so the file is read in your browser and never uploaded.',
   steps: [
     'Paste the file, or open it. A sample payroll file is loaded to try.',

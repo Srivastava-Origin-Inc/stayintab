@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Canadian Address to ISO 20022 Structured Address',
   description: 'Turn a Canadian mailing address into ISO 20022 structured fields: building number, street, unit, town, province and postal code.',
   blurb: 'Split a Canadian address into ISO 20022 fields.',
-  frameHeight: 600,
+  frameHeight: 839,
   intro: 'Payment messages increasingly need structured addresses rather than free-text lines. Paste a Canadian address the way people write it, such as “5-123 Main St, Toronto ON M5V 1A1”, and get the separate ISO 20022 fields with the XML ready to paste. It recognises units, suites, bureaux, PO boxes, French and English province names, and checks that the postal code fits the province. It uses format rules only, not an address database, so it cannot confirm an address exists.',
   steps: [
     'Paste an address on one line with commas, or on several lines.',

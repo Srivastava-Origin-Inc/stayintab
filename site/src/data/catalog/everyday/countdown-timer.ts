@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'DAYS', hub: 'everyday', name: 'Countdown timer', h1: 'Countdown to a date and time',
   title: 'Countdown Timer to Any Date: Days, Hours, Minutes',
   description: 'Count down the days, hours, minutes and seconds to any date and time: a holiday, birthday, deadline or New Year. Name the event; it beeps when it arrives.',
-  blurb: 'Days, hours and minutes to any date.', frameHeight: 680,
+  blurb: 'Days, hours and minutes to any date.', frameHeight: 490,
   intro: 'See exactly how long is left until a date that matters: a holiday, a birthday, a wedding, an exam, a launch or a deadline. Choose the date and time, give the event a name, and the countdown shows the days, hours, minutes and seconds remaining, updating every second in your own time zone. When the moment arrives, it beeps and the display flashes; after that it counts the time since. It opens counting down to the next New Year. For a countdown of minutes rather than days, use the timer in the same tool.',
   steps: ['Type the event’s name, such as Summer holiday.', 'Choose the date and time it starts. The countdown begins straight away.', 'Leave the tab open to hear the beep when the time arrives.', 'Switch to Timer for a countdown of a set number of minutes.'],
   faq: [

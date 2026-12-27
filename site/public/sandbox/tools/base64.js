@@ -16,7 +16,7 @@ SIT.mount((app, api) => {
     if (mode === 'encode') { if (out.value) SIT.save(out.value, SIT.fileName(fileName, 'encoded') + '.b64.txt'); }
     else if (lastBytes) SIT.save(lastBytes, 'decoded.bin', 'application/octet-stream');
   } }, 'Save');
-  const sync = () => { tabs.forEach((t) => t.classList.toggle('primary', t.dataset.mode === mode)); encOpts.hidden = mode !== 'encode'; saveBtn.textContent = mode === 'encode' ? 'Save' : 'Save bytes'; };
+  const sync = () => { tabs.forEach((t) => SIT.pressed(t, t.dataset.mode === mode)); encOpts.hidden = mode !== 'encode'; saveBtn.textContent = mode === 'encode' ? 'Save' : 'Save bytes'; };
   const run = () => {
     lastBytes = null;
     fileName = null;

@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'AA', hub: 'developer', name: 'Contrast checker', h1: 'Colour contrast checker (WCAG)',
   title: 'Color Contrast Checker: WCAG 2.2 AA and AAA, with Fixes',
   description: 'Check whether text colour on a background passes WCAG 2.2 AA and AAA for normal and large text, and get the nearest passing colour if it fails.',
-  blurb: 'WCAG AA/AAA check with suggested fixes.', frameHeight: 980,
+  blurb: 'WCAG AA/AAA check with suggested fixes.', frameHeight: 887,
   intro: 'Check that text is readable for everyone, including people with low vision or colour blindness. Enter a text colour and a background in any format and see the contrast ratio, a live preview, and a pass or fail for each WCAG 2.2 requirement: normal and large text at AA and AAA, and user-interface parts. When a pair fails, the checker suggests the nearest text colour that passes, keeping the same hue, so a brand colour stays recognisable.',
   steps: ['Enter the text colour and the background colour, or pick them.', 'Read the ratio and the pass or fail chips.', 'If it fails, click a suggested colour to try it.'],
   faq: [

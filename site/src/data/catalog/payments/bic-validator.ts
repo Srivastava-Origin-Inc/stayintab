@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'BIC / SWIFT Code Format Checker (offline)',
   description: 'Check that a BIC (SWIFT code) is well formed: length, country code, location and branch, with test-BIC and primary-office flags.',
   blurb: 'Check BIC length, country, location and branch.',
-  frameHeight: 480,
+  frameHeight: 404,
   intro: 'Paste a BIC, often called a SWIFT code, to check its format and see its parts: the party prefix, the ISO country code, the location code and the optional branch code. The tool converts between the 8- and 11-character forms and flags test BICs, passive participants and reserved branch codes. It works from the published format rules only and has no BIC directory, so it cannot tell you which institution a code belongs to or whether the code has been issued.',
   steps: [
     'Paste a BIC; spaces are ignored and letters are made upper case.',

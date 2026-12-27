@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Resize and Crop Images Online, Free and Private',
   description: 'Resize images to exact pixels or a percentage, crop to 1:1, 4:5 or 16:9, rotate and flip, with presets for Instagram, YouTube and more. No upload.',
   blurb: 'Exact pixels, crop shapes, rotate, social sizes.',
-  frameHeight: 1000,
+  frameHeight: 927,
   intro: 'Change the size of a picture, crop it to the shape you need, rotate it or flip it, and save it as JPEG, PNG or WebP. Drag the crop box over the part you want to keep, or pick a shape such as square, 4:5 portrait or 16:9 widescreen. Choose the size in pixels, as a percentage, or from presets for Instagram posts and stories, YouTube thumbnails, LinkedIn and Facebook banners, profile photos and passport photos. Shrinking uses Lanczos resampling, the method photo editors use, so edges and text stay sharp. The picture never leaves your device.',
   steps: [
     'Open an image. A made-up sample photo is loaded so you can try it first.',

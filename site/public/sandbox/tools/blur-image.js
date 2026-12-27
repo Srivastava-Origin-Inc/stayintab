@@ -41,7 +41,7 @@ SIT.mount((app, api) => {
     mode, strength: +strength.value, color: fillColour.value, invert: invert.checked,
   });
   const sync = () => {
-    modeBtns.forEach((b) => b.classList.toggle('primary', b.dataset.m === mode));
+    modeBtns.forEach((b) => SIT.pressed(b, b.dataset.m === mode));
     fillColour.hidden = mode !== 'fill';
     strength.parentElement && (strength.disabled = mode === 'fill');
     strOut.textContent = mode === 'fill' ? '' : strength.value;

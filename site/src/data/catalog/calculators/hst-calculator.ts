@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'HST', hub: 'calculators', name: 'HST calculator', h1: 'HST calculator (Ontario 13%)',
   title: 'HST Calculator Ontario: Add or Remove 13% HST',
   description: 'Add 13% Ontario HST to a price or remove it from a total, with the amount of tax to the cent. Also covers 14% and 15% HST in the Atlantic provinces.',
-  blurb: 'Add or remove 13% HST.', frameHeight: 1050,
+  blurb: 'Add or remove 13% HST.', frameHeight: 898,
   intro: 'Add Ontario’s 13% HST to a price, or work out the price before HST from a total that includes it. The harmonized sales tax combines the 5% federal GST and an 8% Ontario portion into one tax charged on most goods and services. Type an amount and the calculator shows the HST and the total, rounded to the cent. To remove HST it divides by 1.13, which is the step people most often get wrong: taking 13% off a total does not give the price before tax. Switch the province to use the 15% HST in New Brunswick, Newfoundland and Labrador and Prince Edward Island, or 14% in Nova Scotia.',
   steps: ['Ontario 13% HST is already selected.', 'Choose whether to add HST to a price or take it out of a total.', 'Type the amount.', 'Read the HST and the total; copy the breakdown for an invoice.'],
   faq: [

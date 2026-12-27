@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'crop-pdf', crate: 'sit-pdfpages', glyph: 'CROP', hub: 'pdf', name: 'Crop PDF', h1: 'Crop PDF pages',
   title: 'Crop PDF: Trim Margins or Cut Pages to Size, No Upload',
   description: 'Crop PDF pages by dragging a box, typing margins in mm, or trimming white margins automatically. All pages, odd, even or a range. No upload needed.',
-  blurb: 'Trim margins, or keep just part of the page.', frameHeight: 1300, modules: ['/sandbox/pdfjs-boot.mjs'],
+  blurb: 'Trim margins, or keep just part of the page.', frameHeight: 1151, modules: ['/sandbox/pdfjs-boot.mjs'],
   intro: 'Cut away what you do not need from PDF pages: wide white margins on a scanned book or slides, printer marks, a header strip, or everything except the receipt in the corner of a scan. Drag the box on the page, type how many millimetres to remove from each edge, or let the tool trim the white margins of every page by itself. Apply the crop to all pages, this page, odd or even pages, or a range such as 2-5. Text stays sharp and selectable because nothing is redrawn: the PDF simply shows less of each page. Everything happens in your browser.',
   steps: ['Open the PDF. A sample with its white margins already trimmed is loaded.', 'Drag the corners of the box, type margins in millimetres, or press Trim white margins.', 'Choose which pages to crop: all, this page only, odd, even or a list.', 'Press Crop and download, then check the result shown under the button.'],
   faq: [

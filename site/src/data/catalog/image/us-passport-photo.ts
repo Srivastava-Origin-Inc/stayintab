@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'US', hub: 'image', name: 'US passport photo', h1: 'US passport photo (2 × 2 inches)',
   title: 'US Passport Photo 2x2: Make It at Home, No Upload',
   description: 'Make a 2 × 2 inch US passport or visa photo at home: head sized to 1–1⅜ inches, white background, 600 × 600 pixel file and a 4 × 6 print sheet. Free, private.',
-  blurb: '2 × 2 in, white background, 600 × 600 file.', frameHeight: 1000,
+  blurb: '2 × 2 in, white background, 600 × 600 file.', frameHeight: 648,
   intro: 'A US passport photo is a 2 by 2 inch square with your head, from chin to the top of the head, between 1 and 1⅜ inches tall, on a white or off-white background. The same size is used for US visas and the diversity visa lottery. Open a photo taken against a plain light wall and this page sizes and centres your head to those numbers, can turn the background white, and gives you a 600 × 600 pixel file, the size the State Department’s digital image rules call for, plus a 4 × 6 inch sheet with six copies to print at a drugstore photo counter. The photo never leaves your device.',
   steps: [
     'Open a recent photo of yourself, taken straight on in even light.',

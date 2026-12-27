@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'PIX', hub: 'image', name: 'Pixelate image', h1: 'Pixelate part of an image',
   title: 'Pixelate Image: Censor Faces and Text Online, No Upload',
   description: 'Pixelate faces, licence plates, names or any area of a photo with adjustable block size, or the whole picture. Works in your browser, no upload.',
-  blurb: 'Mosaic over faces, plates and text.', frameHeight: 1100, worker: true,
+  blurb: 'Mosaic over faces, plates and text.', frameHeight: 1015, worker: true,
   intro: 'Pixelating replaces an area with large blocks of colour, the familiar mosaic used on the news to hide faces, plates and private text. It makes clear that something was deliberately hidden, which suits screenshots of conversations, photos of documents and pictures of people who did not agree to be shown. Drag over each area, or press Find faces to locate faces with a model that runs on your device, and choose the block size with the strength slider. You can also pixelate everything except one area. The result is saved as a new picture without the original pixels, and nothing is uploaded.',
   steps: ['Open a picture. A sample photo with its caption pixelated is loaded to try.', 'Drag over each area to hide, or press Find faces.', 'Set the strength: larger blocks hide more.', 'Download the picture.'],
   faq: [

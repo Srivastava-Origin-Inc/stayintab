@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'RF Creditor Reference Generator and Checker (ISO 11649)',
   description: 'Create an ISO 11649 RF payment reference from an invoice number, or check one’s check digits. Grouped for printing. Runs in your browser.',
   blurb: 'Make or check RF invoice references.',
-  frameHeight: 620,
+  frameHeight: 539,
   intro: 'An RF creditor reference, such as RF18 5390 0754 7034, is a payment reference with check digits, defined in ISO 11649. Put one on an invoice and the payer’s bank can check it as it is typed, so the payment arrives with a reference your accounts system can match. Create one from your own invoice, customer or order number, or paste one to check that it was copied correctly; the tool shows the right check digits when they do not match. Nothing you type leaves this tab.',
   steps: [
     'To check a reference, paste it in the first box: spaces are ignored and letters made upper case.',

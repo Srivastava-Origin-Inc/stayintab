@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Image Converter: PNG to JPG, WebP to JPG, HEIC, ICO, No Upload',
   description: 'Convert images between JPG, PNG and WebP, or make a favicon ICO. Works with HEIC in Safari, AVIF, GIF and BMP. Batch convert, ZIP download, no upload.',
   blurb: 'PNG, JPG, WebP, ICO. Batch convert, no upload.',
-  frameHeight: 620,
+  frameHeight: 306,
   intro: 'Change images from one format to another: WebP to JPG for apps that do not accept WebP, PNG to JPG to make screenshots smaller, JPG to PNG for editing, anything to WebP for a website, or a PNG logo to an ICO favicon with several sizes inside. It reads anything your browser can show, including AVIF, GIF and BMP, and iPhone HEIC photos in Safari. Convert many files at once and download them one by one or together as a ZIP. Transparent areas become the background colour you choose when converting to JPG, which has no transparency. Files stay in your browser.',
   steps: [
     'Choose the format to convert to: JPG, PNG, WebP or ICO.',

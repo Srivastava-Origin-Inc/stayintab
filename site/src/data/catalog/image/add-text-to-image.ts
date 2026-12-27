@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'add-text-to-image', crate: 'sit-image', glyph: 'Aa', hub: 'image', name: 'Add text to image', h1: 'Add text to a photo',
   title: 'Add Text to Photo: Captions and Watermarks, No Upload',
   description: 'Put a caption, title or credit on a photo in any colour, size and angle, with an outline that reads on any background. Batch photos. No upload.',
-  blurb: 'Captions, titles and credits on photos.', frameHeight: 1100,
+  blurb: 'Captions, titles and credits on photos.', frameHeight: 1240,
   intro: 'Put words on a picture: a title on a photo, a caption for a post, a date, a price on a product shot, or your name or website as a credit. Type the text, choose the font, size, colour and angle, and add an outline, a soft shadow or a box behind it so it stays readable on busy or bright photos. Place it in any corner or the centre with one click, or drag it on the preview to exactly the right spot. Open many photos at once and they all get the same text, sized to each picture’s width, so a batch of different sizes looks consistent. Your photos are edited in your browser and never uploaded.',
   steps: ['Open one or more photos. A sample photo with a title is loaded to try.', 'Type the text; choose the font, colour and outline.', 'Set the size and angle, then click a position or drag the text on the preview.', 'Download each photo, or all of them as a ZIP.'],
   faq: [

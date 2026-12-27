@@ -1114,6 +1114,41 @@ try {
   await frame.getByRole('button', { name: 'Remove Mumbai' }).click();
   const tzLeft = await frame.locator('.tzcard:not(.tzadd)').evaluateAll((c) => c.map((x) => x.innerText.split('\n')[0]));
   check('Time zones: the × on a card removes that place only, and your own zone has none', !tzLeft.includes('Mumbai') && tzLeft.includes('Pacific Time') && (await frame.locator('.tzcard').first().locator('.tzx').count()) === 0, JSON.stringify(tzLeft));
+  // ---------- Shared: sample text, chosen tabs, dropping a file, the report line ----------
+  const sbx = () => page.frames().find((x) => x.url().includes('/sandbox/'));
+  await page.goto(`${BASE}/word-counter/`);
+  await frame.locator('#text').waitFor();
+  await frame.locator('#text').click();
+  await page.keyboard.type('hello brave world');
+  check('Sample text: typing after the first click replaces the sample, not adds to it', (await frame.locator('#text').inputValue()) === 'hello brave world', await frame.locator('#text').inputValue());
+  await frame.locator('#text').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' again');
+  check('Sample text: your own text is edited as usual', (await frame.locator('#text').inputValue()) === 'hello brave world again', await frame.locator('#text').inputValue());
+  check('Report line: a space between "Tell us." and "Read the code"', /Tell us\. Read the code/.test(await page.locator('p.report').innerText()), await page.locator('p.report').innerText());
+  await page.goto(`${BASE}/find-and-replace/`);
+  await frame.locator('#find').waitFor();
+  await frame.locator('#find').click();
+  await page.keyboard.type('apples');
+  check('Find and replace: your own Find clears the sample Replace (a new line)', (await frame.locator('#find').inputValue()) === 'apples' && (await frame.locator('#repl').inputValue()) === '', await frame.locator('#repl').inputValue());
+  const dropOn = (name, type, body) => sbx().evaluate(([n, t, b]) => {
+    const dt = new DataTransfer(); dt.items.add(new File([b], n, { type: t }));
+    const app = document.getElementById('app');
+    app.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    app.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  }, [name, type, body]);
+  await dropOn('mine.txt', 'text/plain', 'dropped text here');
+  await frame.locator('#in').evaluate((t) => new Promise((ok) => { const go = () => (t.value === 'dropped text here' ? ok() : setTimeout(go, 50)); go(); setTimeout(ok, 3000); }));
+  check('Dropping a file: a single-file tool opens a dropped file it accepts', (await frame.locator('#in').inputValue()) === 'dropped text here', await frame.locator('#in').inputValue());
+  await dropOn('picture.png', 'image/png', 'x');
+  check('Dropping a file: one it does not accept is named and refused', /picture\.png is not a file this tool opens/.test(await text()), (await text()).slice(0, 200));
+  await page.goto(`${BASE}/dice-roller/`);
+  await frame.locator('button[aria-pressed=true]').first().waitFor();
+  const tabLook = await sbx().evaluate(() => {
+    const sel = document.querySelector('button[aria-pressed=true]'), go = document.querySelector('button.primary');
+    return { selPrimary: sel.classList.contains('primary'), selBg: getComputedStyle(sel).backgroundColor, goBg: getComputedStyle(go).backgroundColor };
+  });
+  check('Tabs: the chosen tab is styled apart from the main action button', !tabLook.selPrimary && tabLook.selBg !== tabLook.goBg, JSON.stringify(tabLook));
 
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();

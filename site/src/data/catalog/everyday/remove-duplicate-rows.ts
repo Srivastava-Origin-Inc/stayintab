@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'remove-duplicate-rows', crate: 'sit-csv', ui: 'csv-tools', preset: { mode: 'dedupe' }, glyph: 'DUP', hub: 'everyday', name: 'Remove duplicate rows', h1: 'Remove duplicate rows from a CSV',
   title: 'Remove Duplicate Rows from CSV: by Column, Free, No Upload',
   description: 'Remove duplicate rows from a CSV file by all columns or the ones you choose, ignoring case and spaces if you like. See every group of copies. No upload.',
-  blurb: 'By all columns or the ones you pick.', frameHeight: 900,
+  blurb: 'By all columns or the ones you pick.', frameHeight: 620,
   intro: 'Paste or open a CSV file, such as a mailing list, a contact export or a product list, and remove the rows that are copies of another. Choose which columns must match: all of them, or only email, for example, so two entries for the same address count as one even if the names differ. Upper and lower case and stray spaces can be ignored, and you choose whether the first or the last copy is kept. Every group of copies is listed with its line numbers before you download. The list never leaves your browser.',
   steps: ['Paste or open the CSV. A sample contact list is loaded to try.', 'Untick the columns that do not have to match, such as name, to find duplicates by email alone.', 'Choose whether to ignore case and spaces, and which copy to keep.', 'Check the groups of copies, then download the cleaned CSV.'],
   faq: [

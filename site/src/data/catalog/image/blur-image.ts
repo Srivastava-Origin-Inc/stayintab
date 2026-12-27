@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'blur-image', crate: 'sit-image', glyph: 'BLUR', hub: 'image', name: 'Blur image', h1: 'Blur part of an image',
   title: 'Blur Image: Hide Faces, Plates and Text, No Upload',
   description: 'Blur, pixelate or black out faces, number plates, names and screens in a photo. Find faces automatically on your device. Nothing is uploaded.',
-  blurb: 'Blur faces, plates and private details.', frameHeight: 1100, worker: true,
+  blurb: 'Blur faces, plates and private details.', frameHeight: 1015, worker: true,
   intro: 'Hide what should not be shared before a photo goes online: faces of children and passers-by, car number plates, house numbers, names on badges and letters, or what is on a screen. Drag over each area to blur, pixelate or cover it with a solid box, or press Find faces to have every face located for you by a small model that runs on your device. Adjust the strength, use ovals for faces, or blur everything except the subject for a background blur effect. The saved picture is created from scratch with the areas changed, so the hidden details cannot be restored from it. Unlike online blur tools, the photo never leaves your browser.',
   steps: ['Open a photo. A sample photo with its caption blurred is loaded to try.', 'Press Find faces, or drag on the picture to mark each area; drag boxes to move or resize them.', 'Choose Blur, Pixelate or Solid box, and the strength.', 'Download the picture.'],
   faq: [

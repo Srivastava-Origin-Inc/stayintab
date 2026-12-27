@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'remove-duplicate-lines', crate: 'sit-textkit', glyph: 'DUP', hub: 'everyday', name: 'Remove duplicate lines', h1: 'Remove duplicate lines from text',
   title: 'Remove Duplicate Lines from a List, Keep the Order',
   description: 'Delete repeated lines from a list or text and keep the original order. Ignore case and extra spaces, keep the first or last copy, and see what repeated.',
-  blurb: 'Keep one copy of each line, in order.', frameHeight: 760,
+  blurb: 'Keep one copy of each line, in order.', frameHeight: 691,
   intro: 'Paste a list, such as email addresses, product codes, keywords or URLs, and remove every line that appears more than once, keeping the first copy and the original order. Choose whether “Alex@Example.com” and “alex@example.com” count as the same, ignore stray spaces, or keep the last copy instead of the first. You can also do the opposite: keep only the lines that appear once, or list just the lines that repeat. A summary shows how many lines were removed and which ones repeated most. Everything runs in your browser, so mailing lists and customer data are never uploaded.',
   steps: ['Paste your lines. A sample email list with repeats is loaded to start.', 'Choose what to keep: one copy of each line, only lines that appear once, or only lines that repeat.', 'Set Ignore case and Ignore extra spaces to match how strict the comparison should be.', 'Copy the result or save it, and check the table of lines that repeated.'],
   faq: [

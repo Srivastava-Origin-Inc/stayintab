@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'P▸J', hub: 'image', name: 'PNG to JPG', h1: 'Convert PNG to JPG',
   title: 'PNG to JPG Converter: Smaller Files, Free, No Upload',
   description: 'Convert PNG images and screenshots to JPG to make them much smaller for email and uploads. Set quality and background colour. Runs in your browser.',
-  blurb: 'Make PNGs smaller as JPG.', frameHeight: 620,
+  blurb: 'Make PNGs smaller as JPG.', frameHeight: 306,
   intro: 'PNG files, especially screenshots of photos and pictures exported from design apps, can be several megabytes. Converting them to JPG usually makes them five to ten times smaller, which helps when an email bounces or a form limits file size. Choose the quality and the colour that replaces transparent areas, convert one file or a whole batch, and download. Your images stay on your device.',
   steps: ['Add PNG files, or drop them onto the tool. A sample PNG is loaded to try.', 'Pick the JPG quality and the background colour for transparency.', 'Download each JPG, or all as a ZIP.'],
   faq: [

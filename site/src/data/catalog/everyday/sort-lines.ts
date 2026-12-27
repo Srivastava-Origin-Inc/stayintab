@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'sort-lines', crate: 'sit-textkit', glyph: 'A→Z', hub: 'everyday', name: 'Sort lines', h1: 'Sort lines of text',
   title: 'Sort Lines: A to Z, by Number, Length or Random',
   description: 'Sort a list of lines alphabetically, Z to A, by number, by length, in reverse or at random. Can also drop empty lines and duplicates. Runs in your browser.',
-  blurb: 'A to Z, by number, by length, or shuffled.', frameHeight: 720,
+  blurb: 'A to Z, by number, by length, or shuffled.', frameHeight: 501,
   intro: 'Paste a list with one item per line and sort it in the order you need: alphabetically from A to Z or Z to A, by the number in each line, from shortest to longest, in reverse, or shuffled at random. Sorting is natural, so “item 2” comes before “item 10”, and accented letters sort with their plain letter, so “Éclair” sits among the E words rather than after Z. You can trim stray spaces, drop empty lines and remove duplicates in the same step. Everything happens in your browser, so lists of names, emails or customer data stay on your device.',
   steps: ['Paste your list, one item per line. A sample list of cities is loaded to start.', 'Choose the order: A to Z, Z to A, by number, by length, reverse or shuffle.', 'Tick the options you want: ignore case, trim spaces, remove empty lines, remove duplicates.', 'Copy the sorted list or save it as a text file.'],
   faq: [

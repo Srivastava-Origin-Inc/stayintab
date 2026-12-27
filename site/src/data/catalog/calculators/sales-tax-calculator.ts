@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'sales-tax-calculator', crate: 'sit-calc', glyph: 'GST', hub: 'calculators', name: 'Sales tax calculator', h1: 'Sales tax calculator (GST, HST, PST, QST)',
   title: 'Sales Tax Calculator Canada: GST, HST, PST and QST',
   description: 'Add GST, HST, PST or QST to a price, or take the tax out of a total, for any Canadian province or territory, with each tax shown separately to the cent.',
-  blurb: 'GST, HST, PST and QST, both ways.', frameHeight: 1050,
+  blurb: 'GST, HST, PST and QST, both ways.', frameHeight: 898,
   intro: 'Work out Canadian sales tax on a price, or find the price before tax inside a total. Choose a province or territory and the calculator applies the right combination: GST alone in Alberta and the territories, HST in Ontario and the Atlantic provinces, or GST plus a separate provincial tax in British Columbia, Manitoba, Saskatchewan and Quebec. Each tax is shown on its own line, rounded to the cent as a till would, so you can write an invoice, check a receipt or price a product. A table of every province’s rates is included. The rates come from the Canada Revenue Agency.',
   steps: ['Choose Add tax to a price, or Take tax out of a total.', 'Choose the province or territory where the sale takes place.', 'Type the amount.', 'Read the tax lines and the total, and copy the breakdown if you need it.'],
   faq: [
