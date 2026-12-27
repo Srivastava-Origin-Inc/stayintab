@@ -7,6 +7,10 @@ It includes or is built with the following third-party works, each under its own
 Licence texts are kept beside the files they cover, or come with the package named.
 
 Bundled in the site
+- winner-cheer.wav, adapted from “Small Crowd Applause” by Yannick Lemieux.
+  https://soundbible.com/1964-Small-Crowd-Applause.html
+  Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
+  Edited, layered, adjusted levels and converted to mono PCM.
 - PDF.js (pdfjs-dist), Mozilla Foundation, Apache License 2.0.
 - Tesseract OCR engine (tesseract.js-core), Apache License 2.0.
 - Tesseract language data (tessdata_best, via the @tesseract.js-data packages), Apache License

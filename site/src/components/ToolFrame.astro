@@ -34,7 +34,8 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
   src={`/sandbox/${slug}/?v=${BUILD}`}
   title={`${name} tool`}
   sandbox={print ? "allow-scripts allow-downloads allow-modals" : "allow-scripts allow-downloads"}
-  allow="clipboard-write"
+  allow="clipboard-write; fullscreen"
+  allowfullscreen
   data-camera={camera ? '' : undefined}
   referrerpolicy="no-referrer"
   loading="eager"

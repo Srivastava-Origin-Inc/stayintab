@@ -140,6 +140,14 @@ check('only the Markdown tools may print or use inline styles; no frame may reac
   assert.deepEqual(open, []);
 });
 
+check('each sandbox has one app root and loads its engine once', () => {
+  for (const slug of slugs) {
+    const frame = read(`sandbox/${slug}/index.html`);
+    assert.equal(frame.match(/\sid="app"/g)?.length, 1, `${slug}: app root`);
+    assert.equal(frame.match(/<script\b[^>]*\bsrc="[^"]*\/engine\.js[?"]/g)?.length, 1, `${slug}: engine script`);
+  }
+});
+
 check('every module a tool frame loads is served with CORS (the frames have an opaque origin)', () => {
   // Local preview adds CORS headers to everything, so only this check sees a missing rule.
   const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
