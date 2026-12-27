@@ -106,11 +106,15 @@ for (const s of SNIFFED) if (!bySlug[s]) throw new Error(`DropFile: no tool call
     return a;
   };
 
+  // Reading a file takes a moment: if another is dropped meanwhile, only the latest is shown.
+  let latest = 0;
   const show = async (files: File[]) => {
     const f = files[0];
     if (!f) return;
+    const mine = ++latest;
     const found = await sniff(f).catch(() => null);
     const isTable = ['.txt', '.csv', '.tsv'].includes(ext(f.name)) && await tabular(f).catch(() => false);
+    if (mine !== latest) return;
     const matches = data.open.filter((o) => takes(o.a, f)
       // Payments viewers: only for files recognised as theirs. CSV tools: only for real tables.
       && o.h !== 'payments' && (ext(f.name) !== '.txt' || !o.a.includes('text/csv') || isTable));

@@ -20,7 +20,10 @@ export const ANY = ['hash-generator', 'base64'];
 
 const accepts = (screen: string): string[] => {
   const src = readFileSync(join(process.cwd(), 'public/sandbox/tools', `${screen}.js`), 'utf8');
-  return [...src.matchAll(/files?Button\(\s*'[^']*'\s*,\s*'([^']+)'/g)].map((m) => m[1]);
+  const found = [...src.matchAll(/files?Button\(\s*'[^']*'\s*,\s*'([^']+)'/g)].map((m) => m[1]);
+  // A button whose label or types are not written out as plain strings would be missed here.
+  if (found.length !== (src.match(/files?Button\(/g) || []).length) throw new Error(`opens.ts: cannot read every file button's types in ${screen}.js`);
+  return found;
 };
 
 export interface Opener { s: string; a: string; h: string; p: number }

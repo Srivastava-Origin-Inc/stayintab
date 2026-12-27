@@ -24,7 +24,7 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
   <span class="badge">Runs locally</span>
   <!-- Filled in once you put your own data into the tool: every request made from then on. -->
   <details class="netwatch" hidden><summary></summary><div class="netlist"></div>
-    <p>Listed from your browser’s own record of this page’s requests (resource timing), the tool frame’s included. The tool frame is blocked from sending anything; downloads of tool code from stayintab.com can appear, and so can the page’s cookieless analytics, which never sees what is in the tool.</p>
+    <p>Listed from your browser’s own record of this page’s requests (resource timing), the tool frame’s included. The tool frame is blocked from sending anything; downloads of tool code from stayintab.com can appear, and so can the page’s cookieless analytics, which never sees what is in the tool. Engines some tools run in a background worker are under the same block, but what they load is not listed.</p>
   </details>
 </div>
 <iframe

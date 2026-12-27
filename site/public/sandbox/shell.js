@@ -143,17 +143,20 @@
     await settled();
     if (!pendingOpen) return;
     const f = pendingOpen;
-    const o = openers.filter((x) => takes(x.accept, f)).sort((a, b) => b.many - a.many)[0];
+    // A button on screen first (a tool with several panels keeps the others' buttons hidden), then
+    // one that takes several files.
+    const shown = (x) => !x.el || (x.el.isConnected && x.el.getClientRects().length > 0);
+    const o = openers.filter((x) => takes(x.accept, f)).sort((a, b) => shown(b) - shown(a) || b.many - a.many)[0];
     if (!o) return; // no button yet (the tool is still starting) or none for this type
     pendingOpen = null;
     SIT.ownData();
     o.fn(f);
   };
-  const addOpener = (accept, many, fn) => { openers.push({ accept, many, fn }); setTimeout(deliverOpen, 0); };
+  const addOpener = (accept, many, fn) => { const o = { accept, many, fn, el: null }; openers.push(o); setTimeout(deliverOpen, 0); return o; };
 
   // Returns a button that opens a local file and calls onFile({name, text, bytes}).
   SIT.fileButton = (label, accept, onFile, asBytes) => {
-    addOpener(accept, 0, (f) => onFile(asBytes ? { name: f.name, bytes: f.bytes } : { name: f.name, text: new TextDecoder().decode(f.bytes) }));
+    const opener = addOpener(accept, 0, (f) => onFile(asBytes ? { name: f.name, bytes: f.bytes } : { name: f.name, text: new TextDecoder().decode(f.bytes) }));
     const input = SIT.h('input', { type: 'file', accept, hidden: true });
     input.addEventListener('change', async () => {
       const f = input.files && input.files[0];
@@ -166,13 +169,14 @@
       onFile(res);
     });
     const btn = SIT.h('button', { type: 'button', onclick: () => input.click() }, label);
+    opener.el = btn;
     return SIT.h('span', {}, btn, input);
   };
 
   // Several local files: a button plus drag-and-drop onto the tool. onFiles gets
   // [{name, type, size, bytes}] in the order chosen.
   SIT.filesButton = (label, accept, onFiles) => {
-    addOpener(accept, 1, (f) => onFiles([{ name: f.name, type: f.type, size: f.bytes.length, bytes: f.bytes }]));
+    const opener = addOpener(accept, 1, (f) => onFiles([{ name: f.name, type: f.type, size: f.bytes.length, bytes: f.bytes }]));
     const input = SIT.h('input', { type: 'file', accept, multiple: true, hidden: true });
     const read = async (list) => {
       const out = [];
@@ -186,6 +190,7 @@
     app.addEventListener('dragleave', (e) => { if (e.target === app) app.classList.remove('drop'); });
     app.addEventListener('drop', (e) => { e.preventDefault(); app.classList.remove('drop'); read([...(e.dataTransfer?.files || [])]); });
     const btn = SIT.h('button', { type: 'button', class: 'primary', onclick: () => input.click() }, label);
+    opener.el = btn;
     return SIT.h('span', {}, btn, input);
   };
 

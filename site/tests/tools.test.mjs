@@ -925,12 +925,19 @@ try {
   check('Home drop: plain text gets text tools, no CSV or payments tools', hp.cards.includes('case-converter') && !hp.cards.some((c) => /csv|mt940|ach|cpa|mt103/.test(c)), JSON.stringify(hp));
   hp = await homePick('table.txt', 'text/plain', 'a,b,c\n1,2,3\n4,5,6\n');
   check('Home drop: a table saved as .txt also gets the CSV tools', hp.cards.includes('csv-json') && hp.cards.includes('csv-to-excel'), JSON.stringify(hp));
+  // A tool with several panels takes the file into the panel on screen, not a hidden one.
+  await homePick('rows.csv', 'text/csv', 'email,name\na@example.com,Ann\na@example.com,Ann\n');
+  await page.locator('.picklist .card[data-slug=remove-duplicate-rows]').click();
+  await page.waitForURL(/\/remove-duplicate-rows\/$/);
+  await frame.getByText('rows.csv').waitFor({ timeout: 15000 }).catch(() => {});
+  await frame.getByText('1 group of copies').waitFor({ timeout: 5000 }).catch(() => {});
+  check('Home drop: Remove duplicate rows opens the file in its own box (not the hidden Merge panel)', (await frame.locator('#app').innerText()).includes('rows.csv') && (await frame.locator('#app').innerText()).includes('1 group of copies'), (await frame.locator('#app').innerText()).slice(0, 300));
   hp = await homePick('photo.heic', 'image/heic', 'x');
   check('Home drop: a file no tool opens says so and offers hash and Base64', /No tool here opens/.test(hp.what) && hp.cards.join() === 'hash-generator,base64', JSON.stringify(hp));
   hp = await homePick('report.pdf', 'application/pdf', '%PDF-1.4');
   check('Home drop: a PDF shows the most used PDF tools first and the rest behind Show more', hp.cards.length === 8 && hp.cards[0] === 'pdf-workspace' && hp.cards.includes('merge-pdf') && /Show \d+ more/.test(await page.locator('.picks .more').textContent()), JSON.stringify(hp));
   const recent = await page.locator('.recent-list a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
-  check('Recently used: the tools opened last, newest first', recent[0] === '/mt940-to-csv/' && recent.includes('/compress-pdf/') && await page.locator('.recent').isVisible(), JSON.stringify(recent));
+  check('Recently used: the tools opened last, newest first', recent[0] === '/remove-duplicate-rows/' && recent[1] === '/mt940-to-csv/' && recent.includes('/compress-pdf/') && await page.locator('.recent').isVisible(), JSON.stringify(recent));
   await page.locator('.recent-clear').click();
   check('Recently used: Clear empties and hides the list', !(await page.locator('.recent').isVisible()) && (await page.evaluate(() => localStorage.getItem('sit-recent'))) === null);
   await page.goto(`${BASE}/json-formatter/`);
