@@ -13,7 +13,7 @@ SIT.mount((app, api) => {
   const [sPara, dPara] = stat('paragraphs');
   const [sRead, dRead] = stat('reading time');
   const [sSpeak, dSpeak] = stat('speaking time');
-  const statsBox = h('div', { class: 'stats', role: 'status', 'aria-live': 'polite' }, dWords, dChars, dSent, dPara, dRead, dSpeak);
+  const statsBox = h('div', { class: 'stats wcstats', role: 'status', 'aria-live': 'polite' }, dWords, dChars, dSent, dPara, dRead, dSpeak);
 
   const details = h('dl', { class: 'kv' });
   const read = h('div');
@@ -57,11 +57,11 @@ SIT.mount((app, api) => {
 
   app.append(
     statsBox,
-    ta,
+    // Clear sits in the box's corner, where people look for it.
+    h('div', { class: 'tawrap' }, ta, h('button', { type: 'button', class: 'taclear', onclick: () => { setText(''); SIT.ownData(); ta.focus(); } }, 'Clear')),
     h('p', { class: 'sample' }, SIT.sampleHint('Made-up sample text. Replace it with your own.')),
     h('div', { class: 'bar', style: 'margin-top:8px' },
       h('button', { type: 'button', class: 'primary', onclick: (e) => SIT.copy(ta.value, e.target) }, 'Copy text'),
-      h('button', { type: 'button', onclick: () => { setText(''); SIT.ownData(); ta.focus(); } }, 'Clear'),
       caseBtn('upper', 'UPPER CASE'), caseBtn('lower', 'lower case'), caseBtn('title', 'Title Case'), caseBtn('sentence', 'Sentence case')),
     h('div', { class: 'two', style: 'margin-top:8px' },
       h('div', {}, h('h4', {}, 'Details'), details, h('h4', {}, 'Readability'), read),

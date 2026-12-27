@@ -369,7 +369,13 @@ try {
   await frame.getByText('Your PDF: 5 pages from 2 files.').waitFor({ timeout: 30000 });
   const wsCount = async () => (await frame.locator('.ws-thumb').count());
   const sumText = async () => (await frame.locator('.ws-sum').textContent()) || '';
+  // All five thumbnails in the Pages panel before the first change, and the change seen before the next.
+  await frame.locator('.ws-thumb').nth(4).waitFor();
+  const before5 = await wsCount();
   await frame.getByRole('button', { name: 'Remove page 5' }).click();
+  await frame.locator('.ws-thumb').nth(4).waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  const after5 = await wsCount();
+  check('Workspace: removing a page takes it out of the panel', before5 === 5 && after5 === 4, `${before5} → ${after5}; ${await sumText()}`);
   await frame.getByRole('button', { name: 'Move page 4 earlier' }).click();
   await frame.getByRole('button', { name: 'Move page 3 earlier' }).click();
   await frame.getByRole('button', { name: 'Turn page 4 right' }).click();
@@ -632,9 +638,16 @@ try {
   await frame.getByRole('checkbox', { name: 'Keep my work in this browser' }).check();
   await frame.getByText(/Saved in this browser at/).waitFor();
   await page.reload();
-  await frame.getByRole('button', { name: 'Continue where I left off' }).click({ timeout: 30000 });
-  await frame.getByText('Your saved work is back.').waitFor();
-  check('Workspace: kept work comes back after a reload, with its changes', (await frame.locator('.ws-thumb').count()) === 4 && (await sumText()).includes('header · footer'), await sumText());
+  // Restoring answers with either "Your saved work is back" or an error; wait for one of them and
+  // report which. A click that lands as the row moves (the frame is still settling after the
+  // reload) leaves the button there with no answer: press it again once.
+  const contBtn = frame.getByRole('button', { name: 'Continue where I left off' });
+  const restoreAnswer = frame.locator('.msg.ok, .msg.bad').filter({ hasText: /saved work is back|storage|missing|engine/i });
+  await contBtn.click({ timeout: 30000 });
+  await restoreAnswer.first().waitFor({ timeout: 10000 }).catch(async () => { if (await contBtn.isVisible()) await contBtn.click(); });
+  await restoreAnswer.first().waitFor({ timeout: 30000 }).catch(() => {});
+  const restoreText = await restoreAnswer.first().textContent({ timeout: 1000 }).catch(() => 'no answer from Continue where I left off');
+  check('Workspace: kept work comes back after a reload, with its changes', /saved work is back/.test(restoreText) && (await frame.locator('.ws-thumb').count()) === 4 && (await sumText()).includes('header · footer'), `${restoreText} | ${await sumText()}`);
   await frame.getByRole('button', { name: 'Clear saved work' }).click();
   await frame.getByText('Saved work removed from this browser.').waitFor();
   await page.reload();
@@ -832,16 +845,24 @@ try {
   check('LinkedIn banner page: opens with the 1584 × 396 size set', (await frame.locator('#w').inputValue()) === '1584' && (await frame.locator('#h').inputValue()) === '396', `${await frame.locator('#w').inputValue()} × ${await frame.locator('#h').inputValue()}`);
 
   // ---------- QR code pages ----------
+  // What the code contains is under "Style and options", folded away until opened.
+  const qrOpts = async () => { await frame.locator('.qropts summary').click(); };
   await page.goto(`${BASE}/wifi-qr-code/`);
+  await frame.locator('.qrbox img').waitFor();
+  check('QR pages: styling and the encoded text start folded away under the code', (await frame.locator('.qropts').evaluate((d) => !d.open)) && !(await frame.getByText('WIFI:T:WPA;S:Cafe-Guest;').isVisible()));
+  await qrOpts();
   await frame.getByText('WIFI:T:WPA;S:Cafe-Guest;').waitFor();
   check('Wi-Fi QR page: opens on Wi-Fi, with the network and password in the code', /WIFI:T:WPA;S:Cafe-Guest;P:sample-pass-2026;/.test(await frame.locator('#app').innerText()), await frame.locator('#app').innerText());
   await page.goto(`${BASE}/whatsapp-qr-code/`);
   await frame.locator('#wanum').waitFor();
+  await qrOpts();
   await frame.locator('#wanum').fill('+44 (0)20 7946 0000');
   check('WhatsApp QR page: the number becomes international digits only (the (0) dropped), and the message is encoded', (await frame.locator('#app').innerText()).includes('https://wa.me/442079460000?text=Hi!%20I%20would%20like%20to%20book%20a%20table.'), await frame.locator('#app').innerText());
   await frame.locator('#wanum').fill('020 7946 0000');
   check('WhatsApp QR page: a number without a country code is flagged', /Start the number with \+ and the country code/.test(await frame.locator('#app').innerText()));
   await page.goto(`${BASE}/vcard-qr-code/`);
+  await frame.locator('.qrbox img').waitFor();
+  await qrOpts();
   await frame.getByText('BEGIN:VCARD').waitFor();
   check('vCard QR page: opens on Contact, with a vCard in the code', /BEGIN:VCARD[\s\S]*Example Bakery/.test(await frame.locator('#app').innerText()));
 
@@ -883,6 +904,12 @@ try {
   const discPdf = pdfText(await readFile(await discDl.path()));
   check('Invoice generator: a discount prints as a negative amount the PDF fonts can show', discPdf.includes('(-$100.00)') && !discPdf.includes('?$'), (discPdf.match(/\([^)]*100\.00\)/g) || []).join(' '));
   await frame.locator('#discount').fill('');
+  // Start blank is offered until you type anything (then it could clear your own words).
+  await page.goto(`${BASE}/invoice-generator/`);
+  await frame.getByText('Total due (CAD)').waitFor();
+  await frame.getByRole('button', { name: 'Start blank' }).click();
+  const blankText = await frame.locator('#app').innerText();
+  check('Invoice generator: Start blank clears the made-up details and lines, keeping one empty line', !/Example Studio|Sample Client|Website design/.test(await frame.locator('#app').evaluate((a) => [...a.querySelectorAll('input, textarea')].map((i) => i.value).join(' '))) && (await frame.locator('.invtable tbody tr').count()) === 1 && (await frame.getByRole('button', { name: 'Start blank' }).count()) === 0, blankText.slice(0, 200));
   check('Invoice generator: the PDF is named after the invoice and carries the total', invDl.suggestedFilename() === 'invoice-INV-0001.pdf' && invPdf.startsWith('%PDF') && invPdf.includes('(Total due \\(CAD\\))') && invPdf.includes('($2,756.64)'), invDl.suggestedFilename());
 
   // ---------- Continue in another tool ("Open in") ----------

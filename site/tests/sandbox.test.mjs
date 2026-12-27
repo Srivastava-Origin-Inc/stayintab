@@ -235,6 +235,8 @@ try {
     const frame = page.frameLocator('iframe[data-tool-frame]');
     let ok = true;
     try {
+      // QR tools fold the encoded text and version under "Style and options": open it, as a person would.
+      if (slug.includes('qr-code')) await frame.locator('.qropts > summary').click({ timeout: 8000 });
       await frame.locator('#app').getByText(expected, { exact: false }).first().waitFor({ timeout: 8000 });
     } catch { ok = false; errors.push(`expected text not found: ${expected}`); }
 

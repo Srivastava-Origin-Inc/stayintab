@@ -89,8 +89,11 @@ ul.find{margin:6px 0;padding-left:20px;font-size:14px}
 .files button{min-height:32px;padding:3px 9px;font-size:13px}
 .files input[type=text]{width:120px;min-height:32px;padding:3px 8px;font-size:14px;font-family:var(--mono)}
 .files img{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
-.qr{display:grid;gap:16px}
-@media(min-width:720px){.qr{grid-template-columns:minmax(0,1fr) 300px;align-items:start}}
+.qr{display:grid;gap:16px;grid-template-areas:"f" "b" "o"}
+.qrfields{grid-area:f}.qrbox{grid-area:b}.qropts{grid-area:o}
+@media(min-width:720px){.qr{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"f b" "o b";align-items:start}}
+.qropts summary{cursor:pointer;font-weight:600;padding:6px 0}
+.qropts[open] summary{margin-bottom:8px}
 .qrbox{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
 .qrbox img{width:100%;max-width:272px;height:auto;image-rendering:pixelated;display:block;margin:0 auto 10px}
 .fields{display:grid;gap:8px;margin-bottom:10px}
@@ -367,7 +370,7 @@ td span.del{background:var(--del);border-radius:3px;padding:0 3px;text-decoratio
 button.rnd-go{min-width:120px;font-size:17px;min-height:46px}
 .wheelwrap{display:grid;gap:16px;align-items:start}
 @media(min-width:720px){.wheelwrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
-.wheelbox{max-width:480px;width:100%;margin:0 auto}
+.wheelbox{max-width:480px;width:100%;margin:0 auto;text-align:center}
 canvas.wheel{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
 .dice{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;min-height:76px}
 .die{width:72px;height:72px;border-radius:14px;background:var(--field);border:2px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;gap:2px;box-shadow:0 2px 0 var(--line)}
@@ -563,3 +566,35 @@ input[type=datetime-local]{font:inherit;font-size:16px;border:1px solid var(--li
 
 .styletogs{display:inline-flex;gap:4px}
 .styletog{min-width:38px;padding:7px 0;font-size:16px}
+
+/* Fancy text: each style is one row that copies itself when pressed. */
+.fancyrow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:4px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 4px;font-weight:400}
+.fancyrow:hover,.fancyrow:focus-visible{background:var(--field)}
+.fancyname{font-size:13px;color:var(--muted)}
+.fancyout{font-size:20px;overflow-wrap:anywhere;color:var(--ink)}
+.fancycopy{font-size:13px;font-weight:600;color:var(--accent)}
+@media(max-width:600px){.fancyrow{grid-template-columns:minmax(0,1fr) auto}.fancyname{grid-column:1 / -1}}
+/* Word counter: on a phone the counts take two compact rows, so the text box starts high up. */
+@media(max-width:600px){.wcstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.wcstats div{padding:4px 8px}.wcstats b{font-size:17px}.wcstats span{font-size:11px}}
+.tawrap{position:relative}
+.tawrap textarea{padding-right:72px}
+.taclear{position:absolute;top:6px;right:6px;min-height:0;padding:3px 10px;font-size:13px;font-weight:500}
+/* Invoice lines: numbers line up under their headings; on a phone each line is a card. */
+.invtable th.num,.invtable td.num{text-align:right}
+.invtable td{vertical-align:middle}
+.invtable td.desc{width:55%}
+.invtable td.rm{width:36px;position:relative}
+.invtable .tzx{position:static}
+.nowrap{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+@media(max-width:600px){
+  .invscroll{overflow:visible;border:0;background:none}
+  .invtable thead{display:none}
+  .invtable,.invtable tbody{display:block}
+  .invtable tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 8px;position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 40px 10px 10px;margin:0 0 8px;background:var(--field)}
+  .invtable td{display:block;padding:0;border:0;text-align:left}
+  .invtable td.desc{grid-column:1 / -1;width:auto}
+  .invtable td[data-label]::before{content:attr(data-label);display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+  .invtable td.num input{width:100% !important}
+  .invtable td.amt{align-self:end;padding-bottom:9px;font-weight:600;text-align:right}
+  .invtable td.rm{position:absolute;top:6px;right:4px;width:auto}
+}

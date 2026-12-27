@@ -103,10 +103,13 @@
   const portWait = [];
   let storeSeq = 0;
   SIT.storeReady = (ms) => (port ? Promise.resolve(true) : parent === self ? Promise.resolve(false) : new Promise((ok) => { portWait.push(ok); setTimeout(() => ok(!!port), ms); }));
+  // A request the page never answers (its storage stuck) fails after a while rather than leaving
+  // the tool waiting with nothing on screen.
   SIT.store = (op, key, value) => new Promise((ok, bad) => {
     if (!port) { bad(new Error('Saving in this browser is not available here.')); return; }
     const id = ++storeSeq;
-    storeWait.set(id, { ok, bad });
+    const timer = setTimeout(() => { if (storeWait.delete(id)) bad(new Error('This browser’s storage did not answer. Reload the page and try again.')); }, 15000);
+    storeWait.set(id, { ok: (v) => { clearTimeout(timer); ok(v); }, bad: (e) => { clearTimeout(timer); bad(e); } });
     port.postMessage({ sitStore: { id, op, key, value } });
   });
   SIT.save = (text, name, type) => {

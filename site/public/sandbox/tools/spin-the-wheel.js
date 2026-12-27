@@ -24,14 +24,20 @@ SIT.mount((app, api) => {
       g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.closePath();
       g.fillStyle = COLOURS[(n % COLOURS.length === 1 && i === n - 1) ? 4 : i % COLOURS.length]; g.fill();
       g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.stroke();
-      g.save(); g.rotate((a0 + a1) / 2); g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+      // Labels read outwards; on the left half of the wheel that would be upside down, so they
+      // are turned half a turn and read inwards there instead.
+      const mid = (a0 + a1) / 2, onScreen = (((angle + mid) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const flip = onScreen > Math.PI / 2 && onScreen < Math.PI * 1.5;
+      g.save(); g.rotate(flip ? mid + Math.PI : mid); g.textAlign = flip ? 'left' : 'right'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
       const size = Math.max(12, Math.min(34, (R * 2.6) / Math.max(n, 6)));
       g.font = `600 ${size}px system-ui, sans-serif`;
       let t = list[i]; while (g.measureText(t).width > R - 70 && t.length > 2) t = t.slice(0, -2) + '…';
-      g.fillText(t, R - 18, 0); g.restore();
+      g.fillText(t, flip ? -(R - 18) : R - 18, 0); g.restore();
     }
     g.restore();
-    g.beginPath(); g.arc(W / 2, W / 2, 34, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#0f1730'; g.stroke();
+    g.beginPath(); g.arc(W / 2, W / 2, 46, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#0f1730'; g.stroke();
+    // Tapping the wheel spins it: say so in the middle.
+    g.fillStyle = '#0f1730'; g.font = '800 22px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SPIN', W / 2, W / 2 + 1);
     // The pointer, at the right-hand side.
     g.beginPath(); g.moveTo(W - 4, W / 2 - 22); g.lineTo(W - 4, W / 2 + 22); g.lineTo(W - 46, W / 2); g.closePath(); g.fillStyle = '#0f1730'; g.fill();
     status.replaceChildren(msg('note', `${n} ${names ? 'name' : 'entr'}${n === 1 ? (names ? '' : 'y') : (names ? 's' : 'ies')} on the wheel, each with an equal chance.`));
@@ -72,13 +78,15 @@ SIT.mount((app, api) => {
   canvas.addEventListener('click', () => spin());
   app.append(
     h('div', { class: 'wheelwrap' },
-      h('div', { class: 'wheelbox' }, canvas),
+      // The button and the winner right under the wheel, so on a phone the wheel is still on
+      // screen while it spins; the list comes after.
+      h('div', { class: 'wheelbox' }, canvas, h('div', { class: 'bar', style: 'justify-content:center;margin:10px 0 0' }, spinBtn), winner),
       h('div', {},
         h('label', { for: 'entries', class: 'opt' }, names ? 'Names, one per line' : 'Entries, one per line'),
         input,
         h('div', { class: 'bar' }, h('label', { class: 'opt', for: 'remove' }, removeWin, ' Remove the winner after each spin'), h('button', { type: 'button', onclick: shuffle }, 'Shuffle list')),
         h('p', { class: 'sample' }, SIT.sampleHint(names ? 'Sample names are loaded. Type or paste your own.' : 'A sample list is loaded. Type or paste your own.')))),
-    h('div', { class: 'bar' }, spinBtn), winner, status,
+    status,
     h('h4', {}, 'Results'), history,
     h('p', { class: 'sample' }, 'The winner is chosen first, fairly, from your browser’s secure random numbers; the spin only shows it. Every entry has exactly the same chance, wherever it sits on the wheel.'));
   draw();

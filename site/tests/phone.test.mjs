@@ -70,6 +70,28 @@ try {
     if (o > 1) wideOther.push(`${path} +${o}px`);
   }
   check(`about, privacy and ${others.length - 3} comparison pages: no sideways scrolling`, wideOther.length === 0, wideOther.join('\n   '));
+
+  // Result before options: on a phone the thing you came for comes right after your input.
+  const inTool = async (slug, fn) => {
+    await home.goto(`${BASE}/${slug}/`);
+    const fr = home.frame({ url: (u) => u.pathname === `/sandbox/${slug}/` });
+    await fr.waitForSelector('#app > *', { timeout: 20000 });
+    await home.waitForTimeout(500);
+    return fr.evaluate(fn);
+  };
+  const top = (sel) => `(document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect().top ?? -1)`;
+  const qr = await inTool('wifi-qr-code', new Function(`return { code: ${top('.qrbox img')}, opts: ${top('.qropts')}, open: document.querySelector('.qropts')?.open, eccHidden: !document.querySelector('#ecc')?.checkVisibility?.() };`));
+  check('phone: the QR code comes right after the details, styling folded away below it', qr.code > 0 && qr.code < 450 && qr.opts > qr.code && qr.open === false, JSON.stringify(qr));
+  const wheel = await inTool('spin-the-wheel', new Function(`const w = document.querySelector('canvas.wheel').getBoundingClientRect(); return { wheelBottom: w.bottom, spin: ${top('.rnd-go')}, list: ${top('#entries')} };`));
+  check('phone: Spin is right under the wheel, before the list', wheel.spin > 0 && wheel.spin - wheel.wheelBottom < 40 && wheel.list > wheel.spin, JSON.stringify(wheel));
+  const inv = await inTool('invoice-generator', () => {
+    const tr = document.querySelector('.invtable tbody tr'), r = tr.getBoundingClientRect();
+    const amt = tr.querySelector('td.amt').getBoundingClientRect(), rm = tr.querySelector('td.rm button').getBoundingClientRect();
+    return { cardRight: r.right, amtRight: amt.right, rmRight: rm.right, vw: document.documentElement.clientWidth, desc: tr.querySelector('td.desc input').getBoundingClientRect().width };
+  });
+  check('phone: invoice lines are cards, with the amount and × in view and a full-width description', inv.amtRight <= inv.vw && inv.rmRight <= inv.vw && inv.desc > 250, JSON.stringify(inv));
+  const fancy = await inTool('fancy-text-generator', () => { const rows = [...document.querySelectorAll('.fancyrow')]; return { rows: rows.length, tallest: Math.max(...rows.slice(0, 5).map((r) => r.getBoundingClientRect().height)) }; });
+  check('phone: fancy text rows are short, one tap each', fancy.rows > 20 && fancy.tallest < 90, JSON.stringify(fancy));
   await browser.close();
 } finally {
   server.kill();

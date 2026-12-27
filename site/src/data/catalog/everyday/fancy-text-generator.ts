@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '𝒜𝒶', hub: 'everyday', name: 'Fancy text generator', h1: 'Fancy text generator: bold, italic and script letters to copy',
   title: 'Fancy Text Generator: Bold, Script, Cursive, Copy and Paste',
   description: 'Turn text into bold, italic, script, gothic, bubble, small caps and upside-down letters you can copy into bios, posts and names. 21 styles, instant.',
-  blurb: 'Bold, script and bubble letters to paste.', frameHeight: 1609,
+  blurb: 'Bold, script and bubble letters to paste.', frameHeight: 1314,
   intro: 'Type something and see it in 21 styles at once: bold, italic, bold italic, script and bold script, gothic (fraktur), double-struck, sans-serif in four weights, monospace, circled and squared letters, fullwidth, small caps, upside down, strikethrough and underline. Press Copy next to the one you like and paste it into an Instagram or TikTok bio, a post, a username or a message. It works because each style is made of real Unicode characters, the letter-like symbols mathematicians and typesetters use, not a font, so the look travels with the text wherever it is pasted.',
   steps: [
     'Type or paste your text.',

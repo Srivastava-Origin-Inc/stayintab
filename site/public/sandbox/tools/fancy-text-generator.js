@@ -66,10 +66,16 @@ SIT.mount((app) => {
     const text = input.value;
     list.replaceChildren(...STYLES.map(([name, f]) => {
       const out = f(text);
-      return h('div', { class: 'bar', style: 'border-bottom:1px solid var(--line);padding:8px 0;align-items:center' },
-        h('span', { class: 'sample', style: 'width:150px;flex:none' }, name),
-        h('span', { style: 'flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere', 'data-style': name }, out),
-        h('button', { type: 'button', onclick: (e) => SIT.copy(out, e.target) }, 'Copy'));
+      // The whole row copies its style: an easy target on a phone. On narrow screens the style's
+      // name sits above the text instead of in a column beside it (shell.css .fancyrow).
+      const tag = h('span', { class: 'fancycopy', 'aria-hidden': 'true' }, 'Copy');
+      return h('button', { type: 'button', class: 'fancyrow', 'aria-label': `Copy ${name}: ${out}`, onclick: async () => {
+        try { await navigator.clipboard.writeText(out); tag.textContent = 'Copied'; } catch { tag.textContent = 'Select and copy'; }
+        setTimeout(() => { tag.textContent = 'Copy'; }, 1200);
+      } },
+        h('span', { class: 'fancyname' }, name),
+        h('span', { class: 'fancyout', 'data-style': name }, out),
+        tag);
     }));
   };
   input.addEventListener('input', () => { SIT.ownData(); render(); });

@@ -69,10 +69,11 @@ SIT.mount((app, api) => {
   };
 
   const addRow = (d = '', q = '1', p = '') => {
-    const cell = (v, label, w, num) => h('td', {}, h('input', { type: 'text', value: v, 'aria-label': label, inputmode: num ? 'decimal' : 'text', style: `width:${w};${num ? 'text-align:right' : ''}` }));
-    const amt = h('td', { class: 'num' });
-    const tr = h('tr', {}, cell(d, 'Description', '100%'), cell(q, 'Quantity', '60px', true), cell(p, 'Unit price', '90px', true), amt,
-      h('td', {}, h('button', { type: 'button', 'aria-label': 'Remove line', onclick: () => { tr.remove(); update(); } }, '✕')));
+    // data-label names each cell in the phone layout, where a line is a card (shell.css .invtable).
+    const cell = (v, label, w, num, short) => h('td', { class: num ? 'num' : 'desc', 'data-label': short }, h('input', { type: 'text', value: v, 'aria-label': label, inputmode: num ? 'decimal' : 'text', style: `width:${w};${num ? 'text-align:right' : ''}` }));
+    const amt = h('td', { class: 'num amt', 'data-label': 'Amount' });
+    const tr = h('tr', {}, cell(d, 'Description', '100%', false, 'Description'), cell(q, 'Quantity', '60px', true, 'Qty'), cell(p, 'Unit price', '90px', true, 'Unit price'), amt,
+      h('td', { class: 'rm' }, h('button', { type: 'button', class: 'tzx', title: 'Remove line', 'aria-label': 'Remove line', onclick: () => { tr.remove(); update(); } }, '×')));
     tr.addEventListener('input', update);
     itemsBody.append(tr);
   };
@@ -236,15 +237,22 @@ SIT.mount((app, api) => {
   [currency, paper].forEach((el) => el.addEventListener('change', update));
   app.addEventListener('input', () => SIT.ownData(), { once: true });
 
+  // Clears the made-up details in one go: your business, the client, the lines and the tax,
+  // keeping the currency, dates and invoice number.
+  const blankBtn = h('button', { type: 'button', onclick: () => {
+    from.value = ''; fromTax.value = ''; to.value = ''; notes.value = ''; taxLabel.value = ''; taxRate.value = ''; discount.value = '';
+    itemsBody.replaceChildren(); addRow(); SIT.ownData(); blankBtn.remove(); update(); from.focus();
+  } }, 'Start blank');
+  app.addEventListener('input', () => blankBtn.remove(), { once: true });
   const two = (a, b) => h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:8px 0' }, a, b);
   app.append(
-    h('p', { class: 'sample' }, SIT.sampleHint('A made-up sample invoice is filled in. Replace it with your own details.')),
+    h('div', { class: 'bar' }, h('span', { class: 'sample' }, SIT.sampleHint('A made-up sample invoice is filled in. Replace it with your own details, or')), blankBtn),
     two(lab('From (your business)', from), lab('Bill to', to)),
     two(lab('Your tax or business number (optional)', fromTax), h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px' }, lab('Invoice no.', number), lab('Date', date), lab('Due', due))),
-    h('div', { class: 'scroll' }, h('table', { style: 'width:100%' },
-      h('thead', {}, h('tr', {}, ['Description', 'Qty', 'Unit price', 'Amount', ''].map((x, i) => h('th', { style: i && i < 4 ? 'text-align:right' : '' }, x)))), itemsBody)),
+    h('div', { class: 'scroll invscroll' }, h('table', { class: 'invtable', style: 'width:100%' },
+      h('thead', {}, h('tr', {}, ['Description', 'Qty', 'Unit price', 'Amount', ''].map((x, i) => h('th', { class: i && i < 4 ? 'num' : '' }, x)))), itemsBody)),
     h('div', { class: 'bar' }, h('button', { type: 'button', onclick: () => { addRow(); update(); itemsBody.lastElementChild.querySelector('input').focus(); } }, '+ Add line')),
-    h('div', { class: 'bar' }, h('span', { class: 'opt' }, 'Currency'), currency, h('span', { class: 'opt' }, 'Tax'), taxLabel, taxRate, h('span', { class: 'opt' }, '%'), h('span', { class: 'opt' }, 'Discount'), discount),
+    h('div', { class: 'bar' }, h('span', { class: 'opt' }, 'Currency'), currency, h('span', { class: 'nowrap' }, h('span', { class: 'opt' }, 'Tax'), taxLabel, taxRate, h('span', { class: 'opt' }, '%')), h('span', { class: 'nowrap' }, h('span', { class: 'opt' }, 'Discount'), discount)),
     h('div', { style: 'max-width:360px;margin-left:auto;margin-top:6px' }, totalsOut),
     lab('Notes and payment details', notes),
     h('div', { class: 'bar' }, paper, dl),

@@ -88,7 +88,18 @@ SIT.mount((app, api) => {
   const name = () => 'qr-' + kind;
   const dlPng = h('button', { type: 'button', class: 'primary', onclick: async () => { if (last) SIT.save(await png(), name() + '.png', 'image/png'); } }, 'Download PNG');
   const dlSvg = h('button', { type: 'button', onclick: () => { if (last) SIT.save(last.svg, name() + '.svg', 'image/svg+xml'); } }, 'Download SVG');
-  const cp = h('button', { type: 'button', onclick: (e) => last && SIT.copy(last.payload, e.target) }, 'Copy text');
+  const cp = h('button', { type: 'button', onclick: (e) => last && SIT.copy(last.payload, e.target) }, 'Copy encoded text');
+  // The picture itself, to paste into a document or chat. The PNG is made inside the clipboard
+  // item so Safari, which needs the write to start during the click, accepts it.
+  const cpImg = h('button', { type: 'button', onclick: async (e) => {
+    const btn = e.currentTarget, label = btn.textContent;
+    if (!last) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png().then((b) => new Blob([b], { type: 'image/png' })) })]);
+      btn.textContent = 'Copied';
+    } catch { btn.textContent = 'Use Download PNG'; }
+    setTimeout(() => { btn.textContent = label; }, 1600);
+  } }, 'Copy image');
 
   function run() {
     let r;
@@ -102,7 +113,7 @@ SIT.mount((app, api) => {
       facts.textContent = '';
       payload.textContent = '';
       notes.replaceChildren(msg('bad', r.error));
-      dlPng.disabled = dlSvg.disabled = cp.disabled = true;
+      dlPng.disabled = dlSvg.disabled = cp.disabled = cpImg.disabled = true;
       return;
     }
     if (kind === 'whatsapp' && !/^\s*(\+|00)/.test(F.wanum.value)) r.warnings = [...(r.warnings || []), 'Start the number with + and the country code (such as +1 or +44). Without it, WhatsApp cannot tell which country the number is in.'];
@@ -112,19 +123,22 @@ SIT.mount((app, api) => {
     facts.textContent = `Version ${r.version} · ${r.modules} × ${r.modules} modules · ${r.bytes} bytes · level ${r.ecc}`;
     payload.textContent = r.payload;
     notes.replaceChildren(...r.warnings.map((w) => msg('note', w)));
-    dlPng.disabled = dlSvg.disabled = cp.disabled = false;
+    dlPng.disabled = dlSvg.disabled = cp.disabled = cpImg.disabled = false;
   }
 
   app.append(
     h('div', { class: 'bar' }, tabs),
+    // Your details, then the code (beside them on wide screens, right after them on phones),
+    // then the styling and technical details, folded away until wanted.
     h('div', { class: 'qr' },
-      h('div', {},
-        h('div', {}, Object.values(groups)),
-        h('div', { class: 'bar' }, ecc, margin),
+      h('div', { class: 'qrfields' }, h('div', {}, Object.values(groups)), notes),
+      h('div', { class: 'qrbox' }, img,
+        h('div', { class: 'bar', style: 'justify-content:center;margin-top:10px' }, dlPng, dlSvg),
+        h('div', { class: 'bar', style: 'justify-content:center' }, cpImg, cp)),
+      h('details', { class: 'qropts' }, h('summary', {}, 'Style and options'),
+        h('div', { class: 'bar' }, ecc, margin, px),
         h('div', { class: 'bar' }, h('label', { class: 'opt' }, fg, 'Code'), h('label', { class: 'opt' }, bg, 'Background')),
-        notes,
-        h('h4', {}, 'What the code contains'), payload),
-      h('div', { class: 'qrbox' }, img, facts, h('div', { class: 'bar', style: 'justify-content:center;margin-top:10px' }, dlPng, dlSvg), h('div', { class: 'bar', style: 'justify-content:center' }, px, cp))),
+        h('h4', {}, 'What the code contains'), payload, facts)),
     h('p', { class: 'sample' }, 'The example details are made up. Codes are static: they hold the text itself, never a redirect through us, so they keep working forever and nobody tracks scans.'));
   sync();
   run();
