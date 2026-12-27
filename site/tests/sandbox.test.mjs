@@ -273,11 +273,14 @@ try {
     }
 
     // Compress PDF works in the background worker: choosing another level compresses the sample
-    // again, and the frame must keep drawing meanwhile.
+    // again, and the frame must keep drawing meanwhile. The sample is small enough to compress
+    // quickly on the frame's own thread too, so that thread's engine is made to refuse: the
+    // result can then only have come from the worker.
     if (slug === 'compress-pdf') {
       try {
         await frame.locator('#app[data-engine]').waitFor({ state: 'attached', timeout: 30000 });
         await frame.getByText('pictures recompressed').first().waitFor({ timeout: 60000 });
+        await handle.evaluate(async () => { (await SIT.ready).compress = () => { throw new Error('compressed on the frame thread'); }; });
         await handle.evaluate(() => {
           self.__gap = 0; self.__busy = false; let last = performance.now();
           const loop = (t) => { self.__gap = Math.max(self.__gap, t - last); last = t; if (!self.__stop) requestAnimationFrame(loop); };

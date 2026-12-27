@@ -683,7 +683,10 @@ onmessage = async (e) => {
     try {
       await SIT.ready;
       const eng = await startWorker(self.__SIT_GLUE, self.__SIT_WASM, 'wasm_bindgen', exportsList,
-        () => { mainWorker = SIT.ready.then((api) => ({ inWorker: false, calls: asAsync(api, exportsList) })); },
+        () => {
+          document.getElementById('app').dataset.engine = 'page';
+          mainWorker = SIT.ready.then((api) => ({ inWorker: false, calls: asAsync(api, exportsList) }));
+        },
         'The engine stopped. Try again.');
       document.getElementById('app').dataset.engine = 'worker';
       return eng;
