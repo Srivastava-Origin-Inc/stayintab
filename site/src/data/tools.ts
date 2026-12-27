@@ -42,7 +42,7 @@ export const hubs: Record<Hub, { path: string; name: string; h1: string; intro: 
     path: '/everyday-tools/',
     name: 'Everyday tools',
     h1: 'Everyday tools, private by design',
-    intro: 'QR codes, a QR scanner, barcodes and a word counter that work entirely in your browser. What you type stays in this tab.',
+    intro: 'Text and spreadsheet tools, QR codes and barcodes, timers and random pickers, invoices and an MP3 cutter, all working in your browser. What you type stays in this tab.',
   },
   calculators: {
     path: '/calculators/',

@@ -28,7 +28,7 @@ SIT.mount((app, api) => {
   app.append(
     h('div', { class: 'bar' }, order, h('button', { type: 'button', class: 'primary', onclick: run }, order.value === 'shuffle' ? 'Shuffle again' : 'Sort'), ciL, trimL, blankL, uniqL),
     h('p', { class: 'sample' }, SIT.sampleHint('A sample list is loaded. Paste your own, one item per line.')),
-    h('div', { class: 'two' }, input, out),
+    h('div', { class: 'two' }, SIT.captioned('Your lines', input), SIT.captioned('Result', out)),
     status,
     h('div', { class: 'bar' },
       h('button', { type: 'button', class: 'primary', onclick: (e) => SIT.copy(out.value, e.target) }, 'Copy result'),

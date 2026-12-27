@@ -31,7 +31,7 @@ SIT.mount((app, api) => {
     h('div', { class: 'bar' }, mode),
     h('div', { class: 'bar' }, ciL, spL, lastL, blankL),
     h('p', { class: 'sample' }, SIT.sampleHint('A sample email list is loaded. Paste your own lines over it.')),
-    h('div', { class: 'two' }, input, out),
+    h('div', { class: 'two' }, SIT.captioned('Your lines', input), SIT.captioned('Result', out)),
     status,
     h('div', { class: 'bar' },
       h('button', { type: 'button', class: 'primary', onclick: (e) => SIT.copy(out.value, e.target) }, 'Copy result'),

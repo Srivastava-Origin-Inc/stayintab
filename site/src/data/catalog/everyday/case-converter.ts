@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'case-converter', crate: 'sit-textkit', glyph: 'Aa→', hub: 'everyday', name: 'Case converter', h1: 'Case converter: change text to any case',
   title: 'Case Converter: Title Case, UPPER, lower, camelCase',
   description: 'Change text to Title Case, Sentence case, UPPER or lower case, or camelCase, snake_case and kebab-case for code. Converts as you type, in your browser.',
-  blurb: 'Title, sentence, upper, lower and code cases.', frameHeight: 528,
+  blurb: 'Title, sentence, upper, lower and code cases.', frameHeight: 557,
   intro: 'Paste text and change its case in one click: Title Case for headlines and headings, Sentence case for text typed with Caps Lock on, UPPER or lower case, or the naming styles programmers use, such as camelCase, PascalCase, snake_case, kebab-case and CONSTANT_CASE. Title Case follows the usual style-guide rules, keeping short words like “of” and “the” lower case and leaving names like iPhone and NASA as written. The conversion runs in your browser as WebAssembly, so nothing you paste is uploaded, and it handles accented letters and other alphabets correctly.',
   steps: ['Paste or type your text in the box on the left. A sample headline is loaded to start.', 'Choose a case. The converted text appears on the right as you type.', 'Copy the result, save it as a text file, or use it as the new input to convert again.', 'For code names, put one name per line: each line is converted separately.'],
   faq: [

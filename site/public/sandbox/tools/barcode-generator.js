@@ -6,13 +6,19 @@ SIT.mount((app, api) => {
     ['code128', 'Code 128', 'SIT-2026-0042', 'Shipping labels, asset tags, inventory: letters, digits and symbols.'],
     ['code39', 'Code 39', 'ASSET-0042', 'Older industrial and ID-badge systems: A–Z, 0–9 and - . $ / + % space.']];
   let kind = 'ean13';
-  const tabs = KINDS.map(([k, l]) => h('button', { type: 'button', 'data-k': k, onclick: () => { kind = k; data.value = KINDS.find((x) => x[0] === k)[2]; sync(); draw(); } }, l));
+  const tabs = KINDS.map(([k, l]) => h('button', { type: 'button', 'data-k': k, onclick: () => {
+    kind = k;
+    // Keep what you typed; only a sample (or an empty box) becomes the new type's sample.
+    if (!data.value.trim() || KINDS.some((x) => x[2] === data.value)) data.value = KINDS.find((x) => x[0] === k)[2];
+    sync(); draw();
+  } }, l));
   const data = h('input', { type: 'text', id: 'data', value: KINDS[0][2], spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Barcode content', style: 'flex:1;min-width:220px;font-family:var(--mono);font-size:18px' });
   const about = h('p', { class: 'sample' });
   const height = h('select', { id: 'height', 'aria-label': 'Bar height' }, [[40, 'Short bars'], [70, 'Standard bars'], [110, 'Tall bars']].map(([v, l]) => h('option', { value: String(v), selected: v === 70 }, l)));
   const scale = h('select', { id: 'scale', 'aria-label': 'PNG size' }, [[2, 'PNG small'], [4, 'PNG medium'], [8, 'PNG large (print)']].map(([v, l]) => h('option', { value: String(v), selected: v === 4 }, l)));
   const withText = h('input', { type: 'checkbox', id: 'text', checked: true });
   const img = h('img', { class: 'barcode', alt: 'Barcode preview' });
+  const box = h('div', { class: 'barcodebox' }, img);
   const status = h('div');
   let last = null;
   const dlSvg = h('button', { type: 'button', onclick: () => last && SIT.save(last.svg, fileBase() + '.svg', 'image/svg+xml') }, 'Download SVG');
@@ -65,6 +71,7 @@ SIT.mount((app, api) => {
 
   const draw = () => {
     const r = SIT.parse(api.encode(kind, data.value));
+    box.hidden = !r.ok;
     if (!r.ok) { last = null; img.removeAttribute('src'); dlSvg.disabled = dlPng.disabled = true; status.replaceChildren(msg('bad', r.error)); return; }
     last = { ...r, svg: '' }; last.svg = svgOf(r);
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(last.svg);
@@ -80,7 +87,7 @@ SIT.mount((app, api) => {
     h('div', { class: 'bar' }, data),
     h('div', { class: 'bar' }, height, h('label', { class: 'opt' }, withText, 'Show the numbers')),
     status,
-    h('div', { class: 'barcodebox' }, img),
+    box,
     h('div', { class: 'bar', style: 'margin-top:10px' }, dlPng, scale, dlSvg),
     h('p', { class: 'sample' }, 'For products sold in shops, the number itself must come from GS1, the organisation that issues barcode numbers; a made-up EAN or UPC may clash with a real product. The sample numbers are public examples. Test your printed barcode with a phone scanner app before printing many.'));
   sync(); draw();

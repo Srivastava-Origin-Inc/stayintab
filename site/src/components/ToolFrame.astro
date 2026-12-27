@@ -197,12 +197,33 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
     new PerformanceObserver((l) => note(l.getEntries().filter((e) => ownAt >= 0 && e.startTime >= ownAt && /^https?:/.test(e.name)).map((e) => e.name)))
       .observe({ type: 'resource' });
   } catch { /* no resource timing: the frame's own list still arrives */ }
+  // Keys a tool answers to (SIT.keys in shell.js), pressed while nothing on this page has focus:
+  // passed to the tool in view, and focus moves into it so the next keys go straight there.
+  const keyed = new Map<HTMLIFrameElement, { port: MessagePort; keys: string[] }>();
+  const baseTitle = document.title;
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.defaultPrevented || e.key.length !== 1) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && a !== document.documentElement) return;
+    for (const [f, { port, keys }] of keyed) {
+      const r = f.getBoundingClientRect();
+      if (r.bottom < 80 || r.top > innerHeight - 80) continue;
+      if (!keys.some((x) => (x === '*' ? e.key.trim() && e.key !== '/' : x.toLowerCase() === e.key.toLowerCase()))) continue;
+      e.preventDefault();
+      f.focus({ preventScroll: true });
+      port.postMessage({ sitKey: e.key });
+      return;
+    }
+  });
   const connect = (f: HTMLIFrameElement) => {
     const ch = new MessageChannel();
     channels.push(ch.port1);
     ch.port1.onmessage = (e) => {
       if (e.data?.sitOwn === 1 && ownAt < 0) { ownAt = performance.now(); drawWatch(); }
       if (e.data?.sitNet) note(e.data.sitNet);
+      if (typeof e.data?.sitLink === 'string' && /^https?:\/\//i.test(e.data.sitLink)) window.open(e.data.sitLink, '_blank', 'noopener,noreferrer');
+      if (Array.isArray(e.data?.sitKeys)) keyed.set(f, { port: ch.port1, keys: e.data.sitKeys.filter((k: unknown) => typeof k === 'string').slice(0, 20) });
+      if (e.data && 'sitTitle' in e.data) document.title = typeof e.data.sitTitle === 'string' && e.data.sitTitle ? `${e.data.sitTitle} · ${baseTitle}` : baseTitle;
       if (e.data?.sitDownload && typeof e.data.sitDownload === 'object') save(f, e.data.sitDownload);
       const m = e.data?.sitStore;
       if (m && typeof m === 'object') {

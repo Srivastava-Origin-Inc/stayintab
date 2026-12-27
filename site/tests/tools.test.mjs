@@ -121,6 +121,7 @@ try {
     && await frame.getByRole('button', { name: 'Download CSV' }).isDisabled() && await frame.getByRole('button', { name: 'Copy CSV' }).isDisabled());
   await frame.locator('input[type=file]').setInputFiles(xlsxPath);
   await frame.getByText(`sit-${process.pid}.xlsx`).waitFor();
+  await frame.locator('#bom').uncheck();
   const back = await download(() => frame.getByRole('button', { name: 'Download CSV' }).click());
   const expected = 'id,name,amount,when,zip,card\r\n1,Doe; J,12.5,2026-12-20,02134,4111111111111111\r\n2,Émile,0.1,2026-01-02,10001,340000000000009\r\n';
   check('round trip: CSV → Excel → CSV gives the same values', back.bytes.toString('utf8') === expected, JSON.stringify(back.bytes.toString('utf8')));
@@ -1176,6 +1177,82 @@ try {
     return { selPrimary: sel.classList.contains('primary'), selBg: getComputedStyle(sel).backgroundColor, goBg: getComputedStyle(go).backgroundColor };
   });
   check('Tabs: the chosen tab is styled apart from the main action button', !tabLook.selPrimary && tabLook.selBg !== tabLook.goBg, JSON.stringify(tabLook));
+
+  // ---------- Batch 3: everyday tools ----------
+  // Keys pressed on the page around the tool reach it, and the time shows in the tab's title.
+  await page.goto(`${BASE}/stopwatch/`);
+  await frame.getByText('Stopwatch ready').waitFor();
+  await page.locator('h1').click();
+  await page.keyboard.press(' ');
+  await frame.getByRole('button', { name: 'Stop', exact: true }).waitFor({ timeout: 5000 }).catch(() => {});
+  const swRunning = await frame.getByRole('button', { name: 'Stop', exact: true }).count();
+  await page.waitForTimeout(1200);
+  await page.keyboard.press('l');
+  await frame.locator('.results tbody tr').first().waitFor({ timeout: 3000 }).catch(() => {});
+  const title = await page.title();
+  check('Stopwatch: Space and L pressed on the page start it and record a lap; the tab title shows the time',
+    swRunning === 1 && (await frame.locator('.results tbody tr').count()) === 1 && /^\d\d:\d\d · /.test(title), `${swRunning} ${title}`);
+  check('Stopwatch: no sound settings, which mean nothing here', !(await frame.getByText('Sound when time is up').isVisible()));
+  await page.keyboard.press(' ');
+  await page.waitForFunction(() => !/^\d\d:\d\d · /.test(document.title), null, { timeout: 3000 }).catch(() => {});
+  check('Stopwatch: stopping it puts the tab title back', !/^\d\d:\d\d · /.test(await page.title()), await page.title());
+  await page.goto(`${BASE}/online-timer/`);
+  await frame.locator('#dur').fill('0');
+  await frame.locator('#dur').press('Enter');
+  check('Timer: zero is refused with a reason', /longer than 0/.test(await text()), (await text()).slice(0, 200));
+
+  await page.goto(`${BASE}/typing-test/`);
+  await frame.getByText('Start typing to begin').waitFor();
+  await page.locator('h1').click();
+  await page.keyboard.type('Th', { delay: 150 });
+  await frame.getByText('Keep going').waitFor({ timeout: 5000 }).catch(() => {});
+  check('Typing test: typing straight away, before clicking the box, starts the test', (await frame.locator('#typing').inputValue()) === 'Th', await frame.locator('#typing').inputValue());
+
+  await page.goto(`${BASE}/flip-a-coin/`);
+  await frame.locator('.coin').waitFor();
+  const coinStart = { face: await frame.locator('.coin').innerText(), results: await frame.getByRole('heading', { name: 'Results' }).isVisible(), reset: await frame.getByRole('button', { name: 'Reset the count' }).isVisible() };
+  check('Coin: before the first flip, nothing looks like a result', coinStart.face === "?" && !coinStart.results && !coinStart.reset, JSON.stringify(coinStart));
+  await frame.locator('.coin').click();
+  const face = await frame.locator('.coin').innerText();
+  check('Coin: tapping the coin flips it, and it says Heads or Tails', /^(Heads|Tails)$/.test(face) && await frame.getByRole('button', { name: 'Reset the count' }).isVisible(), face);
+  await frame.getByRole('button', { name: 'Roll dice' }).click();
+  check('Dice: the coin’s results are not listed under the dice', (await frame.locator('.rnd-history li:visible').count()) === 0);
+  await frame.locator('.dice').click();
+  await frame.getByRole('button', { name: 'Flip a coin' }).click();
+  check('Coin: switching to the dice and back keeps the coin’s results', (await frame.locator('.rnd-history li:visible').count()) === 1);
+
+  await page.goto(`${BASE}/barcode-generator/`);
+  await frame.locator('#data').fill('123456789012');
+  await frame.getByRole('button', { name: 'Code 128' }).click();
+  check('Barcode: changing the type keeps what you typed', (await frame.locator('#data').inputValue()) === '123456789012');
+  await frame.getByRole('button', { name: 'EAN-8' }).click();
+  check('Barcode: a number the type cannot take shows no broken picture', !(await frame.locator('img.barcode').isVisible()) && /EAN-8|digits/i.test(await text()));
+
+  await page.goto(`${BASE}/merge-csv/`);
+  await frame.locator('.files .fn').first().waitFor();
+  const csvFile = (name, body) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(body) });
+  await frame.locator('input[type=file][multiple]').setInputFiles(csvFile('one.csv', 'a,b\r\n1,2\r\n'));
+  await frame.getByText('one.csv is in').waitFor();
+  await frame.locator('input[type=file][multiple]').setInputFiles(csvFile('two.csv', 'a,b\r\n3,4\r\n'));
+  await frame.getByText('2 files →').waitFor({ timeout: 5000 }).catch(() => {});
+  const names = await frame.locator('.files .fn').allInnerTexts();
+  check('Merge CSV: files picked one at a time are added, and the sample goes', names.join() === 'one.csv,two.csv', names.join());
+  await frame.getByRole('button', { name: 'Remove one.csv' }).click();
+  check('Merge CSV: × takes one file out', (await frame.locator('.files .fn').allInnerTexts()).join() === 'two.csv');
+
+  await page.goto(`${BASE}/qr-scanner/`);
+  await frame.getByText('QR code found').waitFor();
+  check('QR scanner: a Wi-Fi code offers Copy password, and the sample says it is an example',
+    await frame.getByRole('button', { name: 'Copy password' }).isVisible() && /Example: 1 QR code found/.test(await text()));
+
+  await page.goto(`${BASE}/mp3-cutter/`);
+  await frame.locator('#start').fill('0:01.0'); await frame.locator('#start').dispatchEvent('change');
+  await frame.getByRole('button', { name: 'Start later by 0.1 seconds' }).click();
+  check('MP3 cutter: +0.1 moves the start a tenth of a second', (await frame.locator('#start').inputValue()) === '0:01.1', await frame.locator('#start').inputValue());
+
+  await page.goto(`${BASE}/everyday-tools/`);
+  const groups = await page.locator('.hubgroup h2').allInnerTexts();
+  check('Everyday hub: tools are grouped, and Stopwatch has its own card', groups.length >= 5 && await page.locator('.hubgroup a.card[href="/stopwatch/"]').count() === 1, groups.join(' | '));
 
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();

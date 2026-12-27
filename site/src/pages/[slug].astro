@@ -129,6 +129,8 @@ import { ORG } from '../data/org';
 <script>
   // The Guide menu (top right of the tool's title) and its sections below the tool. One section open
   // at a time; they start hidden="until-found" so find-in-page can still reach them.
+  // On a phone the description under the title shows two lines; a tap shows the rest (site.css).
+  document.querySelector('.toolhead .lede')?.addEventListener('click', (e) => (e.currentTarget as HTMLElement).classList.toggle('open'));
   const btn = document.querySelector<HTMLButtonElement>('.guide-btn')!;
   const list = document.getElementById('guide-list')!;
   const items = [...list.querySelectorAll<HTMLAnchorElement>('a[data-panel]')];

@@ -6,6 +6,7 @@ SIT.mount((app, api) => {
   const input = h('textarea', { id: 'entries', spellcheck: 'false', 'aria-label': names ? 'Names, one per line' : 'Entries, one per line', style: 'min-height:200px;font-family:inherit;font-size:15px' }, sample);
   const canvas = h('canvas', { class: 'wheel', width: '640', height: '640', role: 'img', 'aria-label': 'The wheel' });
   const winner = h('div', { class: 'rnd-result', 'aria-live': 'polite' }, ' ');
+  const undoBox = h('div', { class: 'bar', style: 'justify-content:center;margin:0' });
   const status = h('div');
   const removeWin = h('input', { type: 'checkbox', id: 'remove', checked: names });
   const history = h('ol', { class: 'rnd-history' });
@@ -65,7 +66,17 @@ SIT.mount((app, api) => {
       winner.classList.remove('pop'); void winner.offsetWidth; winner.classList.add('pop');
       history.prepend(h('li', {}, list[i]));
       while (history.children.length > 20) history.lastChild.remove();
-      if (removeWin.checked) { const all = input.value.split('\n'); const k = all.findIndex((s) => s.trim() === list[i]); if (k >= 0) { all.splice(k, 1); input.value = all.join('\n'); } draw(); }
+      undoBox.replaceChildren();
+      if (removeWin.checked) {
+        const before = input.value, all = before.split('\n'), k = all.findIndex((s) => s.trim() === list[i]);
+        if (k >= 0) {
+          all.splice(k, 1); input.value = all.join('\n');
+          // Say so, with a way back, rather than letting the name vanish from the list unnoticed.
+          const undo = h('button', { type: 'button', onclick: () => { input.value = before; undoBox.replaceChildren(); draw(); } }, 'Undo');
+          undoBox.replaceChildren(h('span', { class: 'sample' }, `${list[i]} removed from the list. `), undo);
+        }
+        draw();
+      }
     };
     requestAnimationFrame(step);
   };
@@ -74,13 +85,13 @@ SIT.mount((app, api) => {
     let r; for (let s = list.length * 16 + 64; ; s *= 2) { r = SIT.parse(api.shuffled(list.length, bytes(s))); if (!r.more) break; }
     input.value = r.order.map((k) => list[k]).join('\n'); draw();
   };
-  input.addEventListener('input', draw);
+  input.addEventListener('input', () => { undoBox.replaceChildren(); draw(); });
   canvas.addEventListener('click', () => spin());
   app.append(
     h('div', { class: 'wheelwrap' },
       // The button and the winner right under the wheel, so on a phone the wheel is still on
       // screen while it spins; the list comes after.
-      h('div', { class: 'wheelbox' }, canvas, h('div', { class: 'bar', style: 'justify-content:center;margin:10px 0 0' }, spinBtn), winner),
+      h('div', { class: 'wheelbox' }, canvas, h('div', { class: 'bar', style: 'justify-content:center;margin:10px 0 0' }, spinBtn), winner, undoBox),
       h('div', {},
         h('label', { for: 'entries', class: 'opt' }, names ? 'Names, one per line' : 'Entries, one per line'),
         input,

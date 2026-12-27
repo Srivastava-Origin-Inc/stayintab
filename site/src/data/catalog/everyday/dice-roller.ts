@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'dice-roller', crate: 'sit-random', glyph: 'd6', hub: 'everyday', name: 'Dice roller', h1: 'Dice roller: roll virtual dice',
   title: 'Dice Roller: Roll d6, d20 and More Online',
   description: 'Roll one to ten virtual dice: d4, d6, d8, d10, d12, d20 or d100, with the total added up. Fair, secure random rolls and a history of results.',
-  blurb: 'Roll d4 to d100, totals added up.', frameHeight: 451,
+  blurb: 'Roll d4 to d100, totals added up.', frameHeight: 504,
   intro: 'Roll virtual dice for board games, role-playing games, classroom maths or quick decisions. Choose one to ten dice and the kind of die, from four-sided to a hundred-sided d100, and press Roll: six-sided dice show their dots, the others show the number, and the total is added up for you. Every face is equally likely, because each roll uses your browser’s secure random numbers and rejection sampling rather than a predictable shortcut. Recent rolls are listed so you can check the history, and a coin flip is one tab away. Nothing leaves your device.',
   steps: ['Choose how many dice and how many sides. Two six-sided dice are set to start.', 'Press Roll. The dice and their total appear.', 'Roll again as often as you need; the last 15 rolls are listed.', 'Switch to Flip a coin for heads or tails.'],
   faq: [

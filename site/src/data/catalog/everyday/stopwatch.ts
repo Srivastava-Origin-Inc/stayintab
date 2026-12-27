@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: 'LAP', hub: 'everyday', name: 'Stopwatch', h1: 'Online stopwatch with laps',
   title: 'Online Stopwatch with Lap Times, Big Digits',
   description: 'A free online stopwatch with lap and split times to a tenth of a second, big digits and keyboard shortcuts. Keeps exact time even in a background tab.',
-  blurb: 'Lap and split times, to a tenth of a second.', frameHeight: 485,
+  blurb: 'Lap and split times, to a tenth of a second.', frameHeight: 473,
   intro: 'Time runs, laps, speeches, experiments, presentations or how long a task really takes. Press Start, then Lap to record each split: the table shows every lap time and the running total to a tenth of a second, with the newest lap first. Stop and resume as often as you like, and reset when you are done. The stopwatch reads the clock rather than counting ticks, so it stays exact if you switch tabs or your computer is busy, and the keyboard shortcuts (Space to start and stop, L for a lap, R to reset) let you time without looking. A timer and a countdown are in the same tool.',
   steps: ['Press Start, or the Space bar.', 'Press Lap, or L, at the end of each lap or split.', 'Press Stop to pause; press Resume to carry on from the same time.', 'Press Reset, or R, to clear the time and laps.'],
   faq: [

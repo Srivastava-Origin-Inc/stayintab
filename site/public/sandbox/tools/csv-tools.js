@@ -79,27 +79,34 @@ SIT.mount((app, api) => {
     { name: 'february.csv', text: 'customer,date,amount,coupon\r\nLee Jordan,2026-02-02,1200,WINTER\r\nSam Okafor,2026-01-09,89.99,\r\n' },
   ];
   let mergeSample = true;
+  const clearBtn = h('button', { type: 'button', hidden: true, onclick: () => { mergeFiles = []; runMerge(); } }, 'Clear');
   const mergeList = h('div');
   const mergeOut = h('div');
   let mergedCsv = '';
   const runMerge = () => {
     const opts = { source_column: val('m-src').checked, dedupe: val('m-dedupe').checked };
-    const r = parse(api.merge(JSON.stringify(mergeFiles), JSON.stringify(opts)));
     mergedCsv = '';
+    clearBtn.hidden = mergeSample || !mergeFiles.length;
+    if (!mergeFiles.length) { mergeList.replaceChildren(); mergeOut.replaceChildren(msg('note', 'Add two or more CSV files to merge them.')); return; }
+    const r = parse(api.merge(JSON.stringify(mergeFiles), JSON.stringify(opts)));
     mergeList.replaceChildren(h('ul', { class: 'files' }, mergeFiles.map((f, i) => h('li', {},
       h('span', { class: 'fn' }, f.name, mergeSample ? h('span', { class: 'tag', style: 'background:var(--ok-bg);color:var(--ok)' }, 'sample') : null),
-      r.ok && r.files[i] ? h('span', { class: 'meta' }, `${r.files[i].rows.toLocaleString()} rows${r.files[i].missing.length ? ` · no ${r.files[i].missing.join(', ')} column` : ''}`) : null))));
+      r.ok && r.files[i] ? h('span', { class: 'meta' }, `${r.files[i].rows.toLocaleString()} rows${r.files[i].missing.length ? ` · no ${r.files[i].missing.join(', ')} column` : ''}`) : null,
+      mergeSample ? null : h('button', { type: 'button', class: 'tzx', style: 'position:static', 'aria-label': `Remove ${f.name}`, title: 'Remove', onclick: () => { mergeFiles.splice(i, 1); runMerge(); } }, '×')))));
     if (!r.ok) { mergeOut.replaceChildren(msg('bad', r.error)); return; }
+    if (mergeFiles.length === 1) { mergeOut.replaceChildren(msg('note', `${mergeFiles[0].name} is in. Add another CSV file to merge with it.`)); return; }
     mergedCsv = r.csv;
     mergeOut.replaceChildren(
       msg('ok', `${mergeFiles.length} files → ${r.rows.toLocaleString()} rows, ${r.header.length || '—'} columns${r.removed ? `; ${r.removed} duplicate row${r.removed === 1 ? '' : 's'} removed` : ''}. Columns are matched by name, in any order; a file without a column leaves it empty.`),
       table(r.header.length ? r.header : null, r.preview));
   };
   const mergeSec = h('section', {},
-    h('div', { class: 'bar' }, SIT.filesButton('Open CSV files', '.csv,.tsv,.txt,text/csv,text/plain', (files) => {
-      mergeFiles = files.map((f) => ({ name: f.name, text: new TextDecoder().decode(f.bytes) }));
+    // Files are added to the list, so they can be picked one at a time; the sample goes first.
+    h('div', { class: 'bar' }, SIT.filesButton('Add CSV files', '.csv,.tsv,.txt,text/csv,text/plain', (files) => {
+      if (mergeSample) mergeFiles = [];
+      mergeFiles.push(...files.map((f) => ({ name: f.name, text: new TextDecoder().decode(f.bytes) })));
       mergeSample = false; runMerge();
-    }), h('span', { class: 'sample' }, 'Choose two or more files, or drop them here.')),
+    }), clearBtn, h('span', { class: 'sample' }, 'Add two or more files, one at a time or together, or drop them here.')),
     mergeList,
     h('div', { class: 'bar' }, check('m-src', 'Add a column with each row’s file name', true), check('m-dedupe', 'Remove duplicate rows')),
     mergeOut,

@@ -6,7 +6,7 @@ SIT.mount((app, api) => {
 
   const delim = h('select', { id: 'delim', 'aria-label': 'Separator' },
     [[',', 'Comma ,'], [';', 'Semicolon ;'], ['tab', 'Tab'], ['|', 'Pipe |']].map(([v, l]) => h('option', { value: v }, l)));
-  const bom = h('input', { type: 'checkbox', id: 'bom' });
+  const bom = h('input', { type: 'checkbox', id: 'bom', checked: true });
   const head = h('div');
   const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Sheets' });
   const preview = h('div');
@@ -63,6 +63,11 @@ SIT.mount((app, api) => {
   };
 
   const load = (f, sample) => {
+    // A CSV is already what this tool makes: say where the other direction is.
+    if (!sample && /\.(csv|tsv|txt)$/i.test(f.name)) {
+      status.replaceChildren(msg('note', `${f.name} is already a CSV file. To turn it into an Excel file, use the CSV to Excel tool.`));
+      return;
+    }
     book = { name: f.name, bytes: f.bytes, sample };
     index = 0;
     head.replaceChildren(h('dl', { class: 'kv' },
@@ -79,7 +84,7 @@ SIT.mount((app, api) => {
     h('div', { class: 'bar' }, SIT.filesButton('Open a spreadsheet', '.xlsx,.xlsm,.xlsb,.xls,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet', (files) => load(files[0], false)),
       h('span', { class: 'sample' }, 'or drop it here. ', SIT.sampleHint('A made-up workbook with two sheets is loaded to try.'))),
     head, chips, preview, status,
-    h('div', { class: 'bar' }, h('label', { class: 'opt', for: 'delim' }, 'Separator'), delim, h('label', { class: 'opt' }, bom, ' Add a BOM so Excel reads accents correctly')),
+    h('div', { class: 'bar' }, h('label', { class: 'opt', for: 'delim' }, 'Separator'), delim, h('label', { class: 'opt', title: 'Starts the file with a byte-order mark (BOM), which tells Excel the text is UTF-8' }, bom, ' Excel-friendly (keeps accents)')),
     h('div', { class: 'bar' }, dl, copyBtn, zipBtn),
     h('p', { class: 'sample' }, 'Reads Excel (.xlsx, .xlsm, .xlsb, .xls) and OpenDocument (.ods) files. Use Semicolon for Excel in countries that write decimals with a comma. The file is read in this tab and never uploaded.'));
 

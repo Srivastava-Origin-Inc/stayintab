@@ -19,13 +19,14 @@ SIT.mount((app, api) => {
     if (!r.ok) { status.replaceChildren(msg('bad', r.error)); return; }
     out.value = r.output;
     const n = [...input.value].length;
+    if (!n) { status.replaceChildren(msg('note', 'Type or paste text to convert.')); return; }
     status.replaceChildren(msg('ok', `Converted to ${name()} · ${n.toLocaleString()} character${n === 1 ? '' : 's'}.`));
   };
   input.addEventListener('input', run);
   app.append(
     chips,
     h('p', { class: 'sample' }, SIT.sampleHint('A sample is loaded. Paste your own text over it.')),
-    h('div', { class: 'two' }, input, out),
+    h('div', { class: 'two' }, SIT.captioned('Your text', input), SIT.captioned('Result', out)),
     status,
     h('div', { class: 'bar' },
       h('button', { type: 'button', class: 'primary', onclick: (e) => SIT.copy(out.value, e.target) }, 'Copy result'),

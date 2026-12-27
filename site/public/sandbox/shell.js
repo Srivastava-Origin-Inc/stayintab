@@ -88,6 +88,8 @@
         deliverOpen();
         return;
       }
+      const k = ev.data && ev.data.sitKey;
+      if (typeof k === 'string') { if (keyFn) keyFn(k); return; }
       const r = ev.data && ev.data.sitStoreReply;
       const p = r && storeWait.get(r.id);
       if (!p) return;
@@ -97,6 +99,34 @@
     for (const m of waiting.splice(0)) port.postMessage(m, m.sitDownload ? [m.sitDownload.bytes] : []);
     for (const f of portWait.splice(0)) f(true);
   });
+  // A box with a visible caption above it ("Your text", "Result"), which is also its name.
+  SIT.captioned = (text, el) => { el.removeAttribute('aria-label'); return SIT.h('div', { class: 'cap' }, SIT.h('label', { for: el.id }, text), el); };
+  // Messages to the page; held until it hands over the channel.
+  const tellPage = (m) => { if (port) port.postMessage(m); else if (parent !== self) waiting.push(m); };
+  // Open a web address in a new tab. Frames cannot open windows, so the page does it, and only
+  // for http and https addresses, after a tap in the tool.
+  SIT.openLink = (url) => { if (/^https?:\/\//i.test(url)) tellPage({ sitLink: String(url) }); };
+  // Keys a tool answers to: [' ', 'l'] and so on, or '*' for any character. They work when pressed
+  // in the frame outside a text box (Space on a focused button presses that button instead), and on
+  // the page around the frame: it passes them in and moves focus here (ToolFrame.astro).
+  let keyFn = null;
+  const keyWanted = (list, k) => k.length === 1 && list.some((x) => (x === '*' ? k.trim() && k !== '/' : x.toLowerCase() === k.toLowerCase()));
+  SIT.keys = (list, fn) => {
+    keyFn = fn;
+    addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.defaultPrevented) return;
+      const t = e.target;
+      if (t.closest?.('input, select, textarea, [contenteditable]')) return;
+      if (e.key === ' ' && t.closest?.('button, a, summary')) return;
+      if (!keyWanted(list, e.key)) return;
+      e.preventDefault();
+      fn(e.key);
+    });
+    tellPage({ sitKeys: list });
+  };
+  // A short status for the browser tab's title (a timer's time left), or null to put it back.
+  let lastTitle;
+  SIT.tabTitle = (t) => { const v = t ? String(t).slice(0, 40) : null; if (v !== lastTitle) { lastTitle = v; tellPage({ sitTitle: v }); } };
   // Saving work in this browser: the page that holds this frame keeps it in its own storage
   // (IndexedDB) for this tool, over the same private channel. Frames cannot use storage themselves.
   const storeWait = new Map();
@@ -276,7 +306,7 @@
     }
     if (owned || parent === self) return;
     owned = true;
-    const tell = (m) => { if (port) port.postMessage(m); else waiting.push(m); };
+    const tell = tellPage;
     const from = performance.now();
     tell({ sitOwn: 1 });
     try {

@@ -11,7 +11,7 @@ SIT.mount((app, api) => {
   // What a QR's text means, for a readable summary.
   const describe = (t) => {
     const rows = [];
-    let kind = 'Text', warn = null;
+    let kind = 'Text', warn = null, wifiPass = '';
     if (/^https?:\/\//i.test(t)) {
       kind = 'Web link';
       try {
@@ -23,6 +23,7 @@ SIT.mount((app, api) => {
     } else if (/^WIFI:/i.test(t)) {
       kind = 'Wi-Fi network';
       const field = (k) => { const m = t.match(new RegExp(`[:;]${k}:((?:\\\\.|[^;])*)`, 'i')); return m ? m[1].replace(/\\(.)/g, '$1') : ''; };
+      wifiPass = field('P');
       rows.push(['Network', field('S')], ['Password', field('P') || '(none)'], ['Security', field('T') || 'none'], ['Hidden', /;H:true/i.test(t) ? 'yes' : 'no']);
     } else if (/^BEGIN:VCARD/i.test(t)) {
       kind = 'Contact card';
@@ -38,7 +39,7 @@ SIT.mount((app, api) => {
     } else if (/^tel:/i.test(t)) { kind = 'Phone number'; rows.push(['Number', t.slice(4)]); }
     else if (/^SMSTO:/i.test(t)) { kind = 'Text message'; const [, n, ...m] = t.split(':'); rows.push(['To', n], ['Message', m.join(':')]); }
     else if (/^(upi|bitcoin|ethereum|lightning):/i.test(t)) { kind = 'Payment request'; rows.push(['Details', t]); }
-    return { kind, rows, warn };
+    return { kind, rows, warn, wifiPass };
   };
 
   const scan = async (f, sample) => {
@@ -48,10 +49,10 @@ SIT.mount((app, api) => {
     try { img = await SIT.decodeImage(f.bytes, f.type || ''); } catch (e) { status.replaceChildren(msg('bad', e.message)); return; }
     label.replaceChildren(f.name, sample ? h('span', { class: 'tag', style: 'background:var(--ok-bg);color:var(--ok)' }, 'sample') : '', h('span', { class: 'sample' }, ` ${img.w} × ${img.h}`));
     await SIT.tick();
-    try { show(await read(img), img); } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
+    try { show(await read(img), img, sample); } catch (e) { status.replaceChildren(msg('bad', SIT.err(e))); }
   };
   const read = async (img) => SIT.parse(api.scan(img.rgba, img.w, img.h));
-  const show = (r, img) => {
+  const show = (r, img, sample) => {
     view.width = img.w; view.height = img.h;
     const g = view.getContext('2d'); g.drawImage(img.bitmap, 0, 0);
     if (!r.ok) { status.replaceChildren(msg('bad', r.error)); return; }
@@ -61,7 +62,7 @@ SIT.mount((app, api) => {
     }
     g.lineWidth = Math.max(4, img.w / 150); g.strokeStyle = '#00c853';
     for (const c of r.codes) { g.beginPath(); c.corners.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); }
-    status.replaceChildren(msg('ok', `${r.codes.length} QR code${r.codes.length === 1 ? '' : 's'} found.`));
+    status.replaceChildren(msg('ok', `${sample ? 'Example: ' : ''}${r.codes.length} QR code${r.codes.length === 1 ? '' : 's'} found${sample ? ' in the sample picture' : ''}.`));
     results.replaceChildren(...r.codes.map((c) => {
       const d = describe(c.text);
       const link = d.kind === 'Web link';
@@ -69,7 +70,11 @@ SIT.mount((app, api) => {
         h('div', { class: 'big' }, d.kind),
         d.rows.length ? h('dl', { class: 'kv' }, d.rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])) : null,
         h('pre', { class: 'scroll mono', style: 'padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:200px' }, c.text),
-        h('div', { class: 'bar' }, h('button', { type: 'button', class: 'primary', onclick: (e) => SIT.copy(c.text, e.target) }, 'Copy text')),
+        h('div', { class: 'bar' },
+          // The link opens in a new tab from the page around the tool, after you have seen where it goes.
+          link ? h('button', { type: 'button', class: 'primary', onclick: () => SIT.openLink(c.text) }, 'Open link') : null,
+          d.wifiPass ? h('button', { type: 'button', class: 'primary', onclick: (e) => SIT.copy(d.wifiPass, e.target) }, 'Copy password') : null,
+          h('button', { type: 'button', class: link || d.wifiPass ? '' : 'primary', onclick: (e) => SIT.copy(c.text, e.target) }, link ? 'Copy link' : 'Copy text')),
         d.warn ? msg('bad', d.warn) : null,
         link ? msg('note', 'Check the website name above before you visit it: QR codes on posters, parking meters and parcels are sometimes swapped to send people to look-alike sites.') : null);
     }));
@@ -85,7 +90,7 @@ SIT.mount((app, api) => {
   const drop = (files) => files[0] && scan(files[0], false);
 
   app.append(
-    h('div', { class: 'bar' }, SIT.filesButton('Open a photo or screenshot', 'image/*', drop), h('span', { class: 'sample' }, 'or drop it here, or paste a screenshot'), label),
+    h('div', { class: 'bar' }, SIT.filesButton('Open a photo or screenshot', 'image/*', drop), h('span', { class: 'sample finehint' }, 'or drop it here, or paste a screenshot'), label),
     status,
     results,
     h('div', { class: 'stagewrap' }, view),

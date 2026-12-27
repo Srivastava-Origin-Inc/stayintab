@@ -7,7 +7,14 @@ SIT.mount((app, api) => {
   const audioCtx = () => (ctx ||= new (window.AudioContext || window.webkitAudioContext)());
 
   const wave = h('canvas', { id: 'wave', height: '140', style: 'width:100%;height:140px;border:1px solid var(--line);border-radius:6px;touch-action:none;cursor:ew-resize;background:var(--field)', 'aria-label': 'Waveform. Drag to choose the part to keep.' });
-  const time = (id, label) => h('input', { type: 'text', id, inputmode: 'decimal', 'aria-label': label, style: 'width:100px;font-family:var(--mono)' });
+  const time = (id, label) => h('input', { type: 'text', id, inputmode: 'decimal', 'aria-label': label, style: 'width:90px;font-family:var(--mono)' });
+  // −/+ a tenth of a second on one edge, for fine trimming without dragging.
+  const nudge = (which, d) => h('button', { type: 'button', class: 'nudge', 'aria-label': `${which === 'start' ? 'Start' : 'End'} ${d < 0 ? 'earlier' : 'later'} by 0.1 seconds`, onclick: () => {
+    if (!src) return;
+    const dur = src.audio.duration;
+    if (which === 'start') start = Math.max(0, Math.min(end, start + d)); else end = Math.min(dur, Math.max(start, end + d));
+    sync();
+  } }, d < 0 ? '−0.1' : '+0.1');
   const startIn = time('start', 'Start (minutes:seconds)'), endIn = time('end', 'End (minutes:seconds)');
   const lenOut = h('span', { class: 'opt' });
   const fadeIn = h('input', { type: 'checkbox', id: 'fadein' }), fadeOut = h('input', { type: 'checkbox', id: 'fadeout' });
@@ -49,8 +56,14 @@ SIT.mount((app, api) => {
       g.fillStyle = i >= x0 && i <= x1 ? '#c2185b' : '#9aa3ad';
       g.fillRect(i, H / 2 - v, 1, Math.max(1, v * 2));
     }
+    // Each edge is a bar with a round knob top and bottom, big enough to see and grab.
+    // Canvas pixels per CSS pixel, across and down (they differ), so the knobs come out round.
+    const k = wave.width / Math.max(1, wave.clientWidth), ky = H / Math.max(1, wave.clientHeight);
     g.fillStyle = '#c2185b';
-    for (const x of [x0, x1]) g.fillRect(Math.round(x) - 2, 0, 4, H);
+    for (const x of [x0, x1]) {
+      g.fillRect(Math.round(x) - 1.5 * k, 0, 3 * k, H);
+      for (const y of [12 * ky, H - 12 * ky]) { g.beginPath(); g.ellipse(Math.min(W - 11 * k, Math.max(11 * k, x)), y, 11 * k, 11 * ky, 0, 0, 2 * Math.PI); g.fill(); }
+    }
     if (playing) { const px = ((playing.at + (audioCtx().currentTime - playing.t0)) / dur) * W; g.fillStyle = '#1f3a8a'; g.fillRect(px, 0, 2, H); }
   };
   const sync = (fromInputs) => {
@@ -68,14 +81,16 @@ SIT.mount((app, api) => {
     draw();
   };
 
-  // Drag on the waveform: near a handle moves it; elsewhere starts a new selection.
+  // Drag on the waveform: within 22 px of an edge moves that edge. Elsewhere a mouse starts a new
+  // selection; a finger moves the nearer edge, since a missed tap should not lose the selection.
   let drag = null;
   const at = (e) => { const r = wave.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * src.audio.duration; };
   wave.addEventListener('pointerdown', (e) => {
     if (!src) return;
-    const t = at(e), tol = src.audio.duration * 0.02;
-    drag = Math.abs(t - start) < tol ? 'start' : Math.abs(t - end) < tol ? 'end' : 'new';
-    if (drag === 'new') { start = end = t; drag = 'end'; }
+    const t = at(e), tol = (22 / Math.max(1, wave.getBoundingClientRect().width)) * src.audio.duration;
+    const ds = Math.abs(t - start), de = Math.abs(t - end);
+    drag = Math.min(ds, de) < tol || e.pointerType !== 'mouse' ? (ds < de || (ds === de && t < start) ? 'start' : 'end') : 'new';
+    if (drag === 'new') { start = end = t; drag = 'end'; } else if (drag === 'start') start = t; else end = t;
     wave.setPointerCapture(e.pointerId); sync();
   });
   wave.addEventListener('pointermove', (e) => { if (!drag) return; const t = at(e); if (drag === 'start') start = t; else end = t; if (end < start) { [start, end] = [end, start]; drag = drag === 'start' ? 'end' : 'start'; } sync(); });
@@ -152,7 +167,8 @@ SIT.mount((app, api) => {
       src = { name: f.name || 'audio', bytes: f.bytes, audio, mp3: mp3.ok ? mp3 : null, sample };
       start = 0; end = audio.duration; peaks = null;
       fadeRow.hidden = !!src.mp3; tagRow.hidden = !(src.mp3 && src.mp3.tags);
-      info.textContent = src.mp3
+      openBtn?.classList.toggle('primary', !!sample);
+      info.textContent = sample ? 'The sample is a WAV, so it is saved as WAV. An MP3 you open is cut as it is, never converted, so it sounds exactly like the original.' : src.mp3
         ? `MP3, ${Math.round(src.mp3.bitrate / 1000)} kbit/s${src.mp3.vbr ? ' (variable)' : ''}, ${src.mp3.rate / 1000} kHz. Cut without re-encoding: the result sounds exactly like the original. Cuts fall on MP3 frame boundaries, every ${Math.round(src.mp3.frame_seconds * 1000)} ms.`
         : `${audio.numberOfChannels === 1 ? 'Mono' : 'Stereo'}, ${audio.sampleRate / 1000} kHz. Saved as WAV, uncompressed, with optional fades.`;
       status.replaceChildren();
@@ -163,16 +179,20 @@ SIT.mount((app, api) => {
     }
   };
 
+  const opener = SIT.fileButton('Open audio or video', 'audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm', (f) => open(f, false), true);
+  // Open is the main button until your own file is in; then Cut and download is.
+  const openBtn = opener.matches?.('button') ? opener : opener.querySelector?.('button');
   app.append(
-    h('div', { class: 'bar' }, SIT.fileButton('Open audio or video', 'audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm', (f) => open(f, false), true),
+    h('div', { class: 'bar' }, opener,
       h('span', { class: 'sample' }, SIT.sampleHint('A made-up sample tune is loaded to try.'))),
     info,
     wave,
-    h('div', { class: 'bar' }, h('span', { class: 'opt' }, 'From'), startIn, h('span', { class: 'opt' }, 'to'), endIn, lenOut),
+    h('div', { class: 'bar' }, h('span', { class: 'nowrap' }, h('span', { class: 'opt' }, 'From '), nudge('start', -0.1), startIn, nudge('start', 0.1)),
+      h('span', { class: 'nowrap' }, h('span', { class: 'opt' }, 'to '), nudge('end', -0.1), endIn, nudge('end', 0.1)), lenOut),
     h('div', { class: 'bar' }, play, fadeRow, tagRow),
     h('div', { class: 'bar' }, save),
     status,
-    h('p', { class: 'sample' }, 'Drag across the waveform to choose the part to keep, or drag its edges. The file is read and cut inside this tab; it is never uploaded.'));
+    h('p', { class: 'sample' }, 'Drag across the waveform to choose the part to keep, or drag its edges; −0.1 and +0.1 move an edge a tenth of a second. The file is read and cut inside this tab; it is never uploaded.'));
 
   // A made-up sample: a short tune, synthesised here and saved as WAV, then opened like a file.
   const sampleTune = () => {

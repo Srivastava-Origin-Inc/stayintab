@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'typing-test', crate: 'sit-random', glyph: 'WPM', hub: 'everyday', name: 'Typing test', h1: 'Typing speed test',
   title: 'Typing Speed Test: Words per Minute and Accuracy',
   description: 'Test your typing speed in words per minute, with accuracy, in 30 seconds, 1 or 2 minutes. Mistakes are highlighted as you type. Thirty texts to practise.',
-  blurb: 'Your words per minute and accuracy.', frameHeight: 475,
+  blurb: 'Your words per minute and accuracy.', frameHeight: 463,
   intro: 'Find out how fast you type. Choose 30 seconds, 1 minute or 2 minutes and start typing the text shown; the timer starts with your first key. Each character turns dark when it is right and red when it is wrong, with the cursor showing where you are, and your speed and accuracy update as you go. At the end you get your net words per minute, which takes uncorrected mistakes into account, along with gross speed, accuracy and the number of corrections. There are thirty original plain-English texts to practise with, and nothing you type is recorded or sent anywhere.',
   steps: ['Choose the length of the test. One minute is set to start.', 'Click the text and start typing it. The timer starts with your first key.', 'Fix mistakes with Backspace if you like; uncorrected ones lower your net speed.', 'Read your result, then try a new text or the same one again.'],
   faq: [

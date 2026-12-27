@@ -174,3 +174,15 @@ export const hubGuides: Record<Hub, HubGuide> = {
     ],
   },
 };
+
+// Hubs whose tools are shown in groups, in this order (HubPage.astro). The single-job pages listed
+// here (Stopwatch, Flip a coin) get a card of their own, since many people search for them by name.
+export const hubGroups: Partial<Record<Hub, { name: string; slugs: string[] }[]>> = {
+  everyday: [
+    { name: 'Text', slugs: ['word-counter', 'case-converter', 'find-and-replace', 'sort-lines', 'remove-duplicate-lines', 'fancy-text-generator', 'lorem-ipsum-generator', 'typing-test'] },
+    { name: 'Spreadsheets', slugs: ['csv-to-excel', 'excel-to-csv', 'compare-csv', 'merge-csv', 'remove-duplicate-rows'] },
+    { name: 'QR codes and barcodes', slugs: ['qr-code-generator', 'wifi-qr-code', 'qr-scanner', 'barcode-generator'] },
+    { name: 'Timers and random picks', slugs: ['online-timer', 'stopwatch', 'countdown-timer', 'spin-the-wheel', 'random-number-generator', 'dice-roller', 'flip-a-coin'] },
+    { name: 'Documents and audio', slugs: ['invoice-generator', 'mp3-cutter'] },
+  ],
+};

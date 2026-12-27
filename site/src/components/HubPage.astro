@@ -3,13 +3,23 @@
 import Base from '../layouts/Base.astro';
 import Tile from './Tile.astro';
 import { mainTools, tools, hubs, bySlug, type Hub } from '../data/tools';
-import { hubGuides } from '../data/hub-guides';
+import { hubGuides, hubGroups } from '../data/hub-guides';
 import { alternatives } from '../data/alternatives';
 interface Props { hub: Hub }
 const key = Astro.props.hub;
 const hub = hubs[key];
 const list = mainTools().filter((t) => t.hub === key);
-const pairs = tools.filter((t) => t.hub === key && t.variantOf);
+// A hub with many kinds of tool shows them in groups; a popular single-job page (Stopwatch) gets a
+// card in its group too. Main tools left out of every group still get a card under "More".
+const groupDefs = hubGroups[key];
+const grouped = groupDefs && (() => {
+  for (const g of groupDefs) for (const s of g.slugs) if (!bySlug[s] || bySlug[s].hub !== key) throw new Error(`hub-groups, ${key}: no ${key} tool called ${s}`);
+  const placed = new Set(groupDefs.flatMap((g) => g.slugs));
+  const rest = list.filter((t) => !placed.has(t.slug));
+  return [...groupDefs.map((g) => ({ name: g.name, tools: g.slugs.map((s) => bySlug[s]) })), ...(rest.length ? [{ name: 'More', tools: rest }] : [])];
+})();
+const carded = new Set(grouped ? grouped.flatMap((g) => g.tools.map((t) => t.slug)) : []);
+const pairs = tools.filter((t) => t.hub === key && t.variantOf && !carded.has(t.slug));
 const guide = hubGuides[key];
 const compared = alternatives.filter((a) => a.hub === key);
 for (const c of guide.choose) if (!bySlug[c.slug]) throw new Error(`hub-guides.ts, ${key}: no tool called ${c.slug}`);
@@ -21,9 +31,18 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', i
   <p class="crumbs"><a href="/">Home</a> › {hub.name}</p>
   <h1>{hub.h1}</h1>
   <p class="lede">{hub.intro}</p>
+  {grouped ? grouped.map((g) => (
+    <section class="hubgroup">
+      <h2>{g.name}</h2>
+      <div class="cards">
+        {g.tools.map((t) => <a class="card" href={`/${t.slug}/`}><Tile tool={t} size="lg" /><div><strong>{t.name}</strong><span class="b">{t.blurb}</span></div></a>)}
+      </div>
+    </section>
+  )) : (
   <div class="cards">
     {list.map((t) => <a class="card" href={`/${t.slug}/`}><Tile tool={t} size="lg" /><div><strong>{t.name}</strong><span class="b">{t.blurb}</span></div></a>)}
   </div>
+  )}
   {pairs.length > 0 && (
     <section class="pairs">
       <h2>Pages for one specific job</h2>

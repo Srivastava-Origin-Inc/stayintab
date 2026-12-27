@@ -7,7 +7,15 @@ SIT.mount((app, api) => {
   const textBox = h('div', { class: 'typ-text', 'aria-hidden': 'true' });
   const input = h('textarea', { class: 'typ-input', id: 'typing', 'aria-label': 'Type the text shown', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', rows: '1' });
   input.setAttribute('autocorrect', 'off');
-  const stage = h('div', { class: 'typ-stage', onclick: () => input.focus() }, textBox, input);
+  const hint = h('span', { class: 'typ-hint', 'aria-hidden': 'true' }, 'Click here, or just start typing');
+  const stage = h('div', { class: 'typ-stage', onclick: () => input.focus() }, textBox, input, hint);
+  // Typing before clicking the box still counts: the first key brings focus to it.
+  SIT.keys(['*'], (k) => {
+    if (done || input.disabled) return;
+    input.focus();
+    input.value += k;
+    input.dispatchEvent(new Event('input'));
+  });
   const live = h('div', { class: 'stats typ-live' });
   const status = h('div');
   const results = h('div');
@@ -51,7 +59,7 @@ SIT.mount((app, api) => {
   const pickNew = () => { let r; for (let b = 64; ; b *= 2) { r = SIT.parse(api.pick_one(nPass - 1, crypto.getRandomValues(new Uint8Array(b)))); if (!r.more) break; } return (first + 1 + r.index) % nPass; };
   const restart = (k) => {
     first = k; added = 0; target = api.passage(k); typed = ''; startAt = 0; done = false; keystrokes = 0; corrections = 0;
-    clearInterval(timer); input.disabled = false; input.value = ''; results.replaceChildren();
+    clearInterval(timer); input.disabled = false; input.value = ''; results.replaceChildren(); hint.hidden = false;
     durChips.querySelectorAll('button').forEach((b) => SIT.pressed(b, +b.dataset.s === seconds));
     render(); showLive();
     status.replaceChildren(msg('note', 'Start typing to begin. The timer starts with your first key.'));
@@ -62,7 +70,7 @@ SIT.mount((app, api) => {
   input.addEventListener('input', () => {
     if (done) return;
     const v = input.value;
-    if (!startAt && v) { startAt = Date.now(); timer = setInterval(() => { showLive(); if (elapsed() >= seconds * 1000) finish(); }, 250); status.replaceChildren(msg('note', 'Keep going. Backspace fixes mistakes.')); }
+    if (!startAt && v) { hint.hidden = true; startAt = Date.now(); timer = setInterval(() => { showLive(); if (elapsed() >= seconds * 1000) finish(); }, 250); status.replaceChildren(msg('note', 'Keep going. Backspace fixes mistakes.')); }
     if (v.length < typed.length) corrections += typed.length - v.length; else keystrokes += v.length - typed.length;
     const from = Math.max(0, Math.min(v.length, typed.length) - 1);
     typed = v;
