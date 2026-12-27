@@ -3,6 +3,7 @@
 // Its CSP forbids every network request (connect-src 'none'); the WebAssembly engine is
 // embedded in bytes.js so nothing needs to be fetched after load.
 import { tools, type Tool } from '../../data/tools';
+import cheer from '../../assets/winner-cheer.wav?inline';
 import { BUILD } from '../../data/build';
 export function getStaticPaths() {
   return tools.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
@@ -42,7 +43,7 @@ const pkg = `/sandbox/pkg/${tool.crate}`;
   <link rel="stylesheet" href={`/sandbox/shell.css?v=${BUILD}`} />
 </head>
 <body>
-  <div id="app" data-tool={tool.slug} data-v={BUILD} data-preset={tool.preset ? JSON.stringify(tool.preset) : undefined} data-modules={tool.modules?.length ? JSON.stringify(tool.modules.map((m) => `${m}?v=${BUILD}`)) : undefined}><p class="loading">Loading {tool.name}…</p></div>
+  <div id="app" data-tool={tool.slug} data-cheer={(tool.ui || tool.slug) === 'spin-the-wheel' ? cheer : undefined} data-v={BUILD} data-preset={tool.preset ? JSON.stringify(tool.preset) : undefined} data-modules={tool.modules?.length ? JSON.stringify(tool.modules.map((m) => `${m}?v=${BUILD}`)) : undefined}><p class="loading">Loading {tool.name}…</p></div>
   <!-- defer: all four download at once (not each after the one before) and still run in this order.
        Extra modules (pdf.js) are added by shell.js once the engine is running, so they do not
        compete with the engine's download. -->
