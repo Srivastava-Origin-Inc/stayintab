@@ -934,10 +934,27 @@ try {
   check('Home drop: Remove duplicate rows opens the file in its own box (not the hidden Merge panel)', (await frame.locator('#app').innerText()).includes('rows.csv') && (await frame.locator('#app').innerText()).includes('1 group of copies'), (await frame.locator('#app').innerText()).slice(0, 300));
   hp = await homePick('photo.heic', 'image/heic', 'x');
   check('Home drop: a file no tool opens says so and offers hash and Base64', /No tool here opens/.test(hp.what) && hp.cards.join() === 'hash-generator,base64', JSON.stringify(hp));
+  // A real one-page PDF, built with a correct cross-reference table.
+  const onePagePdf = () => {
+    const objs = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 300]>>'];
+    let out = '%PDF-1.4\n';
+    const offs = objs.map((o, i) => { const at = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; return at; });
+    const x = out.length;
+    out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`;
+    return out;
+  };
+  await homePick('my-scan.pdf', 'application/pdf', onePagePdf());
+  await page.locator('.picklist .card[data-slug=ocr-pdf]').click();
+  await page.waitForURL(/\/ocr-pdf\/$/);
+  const nameBox = frame.locator('input[aria-label="File name"]');
+  await nameBox.waitFor({ timeout: 15000 }).catch(() => {});
+  // The file arrives once the tool has settled with its sample: wait for the name to change.
+  for (let i = 0; i < 30 && (await nameBox.inputValue().catch(() => '')) !== 'my-scan'; i++) await page.waitForTimeout(500);
+  check('PDF workspace: your own file replaces the sample’s name in File name', (await nameBox.inputValue().catch(() => '')) === 'my-scan', await nameBox.inputValue().catch((e) => e.message));
   hp = await homePick('report.pdf', 'application/pdf', '%PDF-1.4');
   check('Home drop: a PDF shows the most used PDF tools first and the rest behind Show more', hp.cards.length === 8 && hp.cards[0] === 'pdf-workspace' && hp.cards.includes('merge-pdf') && /Show \d+ more/.test(await page.locator('.picks .more').textContent()), JSON.stringify(hp));
   const recent = await page.locator('.recent-list a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
-  check('Recently used: the tools opened last, newest first', recent[0] === '/remove-duplicate-rows/' && recent[1] === '/mt940-to-csv/' && recent.includes('/compress-pdf/') && await page.locator('.recent').isVisible(), JSON.stringify(recent));
+  check('Recently used: the tools opened last, newest first', recent[0] === '/ocr-pdf/' && recent[1] === '/remove-duplicate-rows/' && recent.includes('/mt940-to-csv/') && recent.includes('/compress-pdf/') && await page.locator('.recent').isVisible(), JSON.stringify(recent));
   await page.locator('.recent-clear').click();
   check('Recently used: Clear empties and hides the list', !(await page.locator('.recent').isVisible()) && (await page.evaluate(() => localStorage.getItem('sit-recent'))) === null);
   await page.goto(`${BASE}/json-formatter/`);

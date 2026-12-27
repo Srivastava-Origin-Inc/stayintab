@@ -78,7 +78,9 @@ SIT.mount((app, api) => {
         const fresh = added.flatMap((f) => Array.from({ length: f.pages }, (_, k) => ({ id: uid(), f: f.id, p: k + 1, r: 0 })));
         const where = at == null ? s.pages.length : Math.min(at, s.pages.length);
         s.pages.splice(where, 0, ...fresh);
-        if (!s.finish.name) s.finish.name = added[0].name.replace(/\.pdf$/i, '');
+        // Named after the first file, and renamed when your own file replaces a sample's name.
+        const sampleName = s.finish.name && [...files.values()].some((x) => x.sample && x.name.replace(/\.pdf$/i, '') === s.finish.name);
+        if (!s.finish.name || (!sample && sampleName)) s.finish.name = added[0].name.replace(/\.pdf$/i, '');
       });
       fixCurrent();
       if (!current || !state.pages.some((p) => p.id === current)) current = state.pages[0].id;
