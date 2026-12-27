@@ -1076,12 +1076,16 @@ try {
   await page.goto(`${BASE}/time-zone-converter/`);
   await frame.getByText('Times shown for').waitFor();
   const tzAdd = frame.getByRole('combobox', { name: 'Add a city or time zone' });
+  // Adding opens from the + card; once open, the box stays until it is left empty.
+  const tzOpen = async () => { if (!(await tzAdd.isVisible())) await frame.getByRole('button', { name: 'Add a city or country' }).click(); };
   const tzOpts = async (q) => {
+    await tzOpen();
     await tzAdd.click();
     await tzAdd.fill(q);
     return frame.locator('[role=listbox]:visible [role=option]').evaluateAll((l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
   };
-  await tzAdd.click();
+  check('Time zones: places are added from a + card after the others', await frame.locator('.tzcards > .tzadd').isVisible() && !(await tzAdd.isVisible()));
+  await tzOpen();
   const tzPopular = await frame.locator('[role=listbox]:visible [role=option]').count();
   check('Time zones: the empty box lists popular places to choose from', tzPopular >= 10, String(tzPopular));
   const tzQ = {};
@@ -1096,8 +1100,8 @@ try {
   await tzAdd.press('ArrowDown');
   await tzAdd.press('ArrowUp');
   await tzAdd.press('Enter');
-  const tzCards = await frame.locator('.tzcard').evaluateAll((c) => c.map((x) => x.innerText.split('\n')[0]));
-  check('Time zones: Enter and the arrow keys add places, shown by name', tzCards.includes('Mumbai') && tzCards.includes('Pacific Time') && (await tzAdd.inputValue()) === '', JSON.stringify(tzCards));
+  const tzCards = await frame.locator('.tzcard:not(.tzadd)').evaluateAll((c) => c.map((x) => x.innerText.split('\n')[0]));
+  check('Time zones: Enter and the arrow keys add places, shown by name', tzCards.includes('Mumbai') && tzCards.includes('Pacific Time') && await frame.locator('.tzadd .tzaddbtn').isVisible(), JSON.stringify(tzCards));
   const tzSrc = frame.getByRole('combobox', { name: 'Time zone of the time above' });
   await tzSrc.click();
   await tzSrc.fill('tokyo');
@@ -1107,6 +1111,9 @@ try {
   await tzSrc.fill('zzzz');
   await tzSrc.press('Escape');
   check('Time zones: Escape puts back the chosen place', (await tzSrc.inputValue()) === 'Tokyo, Japan', await tzSrc.inputValue());
+  await frame.getByRole('button', { name: 'Remove Mumbai' }).click();
+  const tzLeft = await frame.locator('.tzcard:not(.tzadd)').evaluateAll((c) => c.map((x) => x.innerText.split('\n')[0]));
+  check('Time zones: the × on a card removes that place only, and your own zone has none', !tzLeft.includes('Mumbai') && tzLeft.includes('Pacific Time') && (await frame.locator('.tzcard').first().locator('.tzx').count()) === 0, JSON.stringify(tzLeft));
 
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();

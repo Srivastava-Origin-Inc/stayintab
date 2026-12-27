@@ -828,6 +828,8 @@ SIT.mount((app, api) => {
       else if (p.kind === 'city' && p.country === q) s = 50;
       else if (q.length >= 3 && p.keys.some((k) => k.includes(q))) s = 40;
       else if (p.kind === 'city' && q.length >= 3 && p.country.startsWith(q)) s = 30;
+      // The places most people mean come first among equal matches ("par": Paris, then Paraguay).
+      if (s && popular.includes(p)) s += 5;
       if (s) scored.push([s, kindRank[p.kind], i, p]);
     });
     scored.sort((a, b) => b[0] - a[0] || a[1] - b[1] || a[2] - b[2]);
@@ -930,10 +932,29 @@ SIT.mount((app, api) => {
   let shownPlaces = (P.zones || ['America/Toronto', 'Europe/London', 'Asia/Kolkata']).filter(valid).map(placeFor);
   const hereShown = () => shownPlaces.some((p) => p.zone === here);
   if (!hereShown()) shownPlaces.unshift(placeFor(here));
-  const adder = picker({ aria: 'Add a city or time zone', placeholder: 'Add a city, country or zone, e.g. Tokyo, Germany, PST', keepEmpty: true, onPick: (p) => {
+  const adder = picker({ aria: 'Add a city or time zone', placeholder: 'City, country or zone', keepEmpty: true, onPick: (p) => {
     if (!shownPlaces.some((x) => x.name === p.name && x.zone === p.zone)) shownPlaces.push(p);
+    addTile.close();
     run();
   } });
+  // Adding a place: a + card after the others, which turns into the search box when pressed and
+  // back into the + when you leave it empty or choose a place.
+  const addBtn = h('button', { type: 'button', class: 'tzaddbtn', 'aria-label': 'Add a city or country' }, h('span', { 'aria-hidden': 'true' }, '+'), 'Add city or country');
+  const addTile = h('div', { class: 'tzcard tzadd' }, addBtn);
+  addTile.close = () => { if (addTile.contains(adder.box)) addTile.replaceChildren(addBtn); };
+  addBtn.addEventListener('click', () => {
+    addTile.replaceChildren(adder.box);
+    // The list is wider than the card: open it towards the side with room.
+    const r = addTile.getBoundingClientRect();
+    adder.box.classList.toggle('toleft', r.left + 340 > document.documentElement.clientWidth);
+    adder.input.focus();
+  });
+  adder.input.addEventListener('blur', () => setTimeout(() => {
+    if (document.activeElement !== adder.input && !adder.input.value) { addTile.close(); }
+  }, 0));
+  adder.input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !adder.input.value) { addTile.close(); addBtn.focus(); }
+  });
   const cards = h('div', { class: 'tzcards' });
   const planner = h('div', { class: 'scroll' });
   const caption = h('p', { class: 'sample' });
@@ -953,8 +974,8 @@ SIT.mount((app, api) => {
         h('b', {}, fmt(base, z, { hour: 'numeric', minute: '2-digit' })),
         h('div', { class: 'sample' }, fmt(base, z, { weekday: 'short', month: 'short', day: 'numeric' }) + (dayOf(z) === dayOf(tz) ? '' : ' (different day)')),
         h('div', { class: 'sample mono' }, api.offset_label(offsetMin(t, z)) + ' · ' + shortName(base, z)),
-        mine ? null : h('button', { type: 'button', class: 'linkish', 'aria-label': `Remove ${title(p)}`, onclick: () => { shownPlaces = shownPlaces.filter((x) => x !== p); run(); } }, 'Remove'));
-    }));
+        mine ? null : h('button', { type: 'button', class: 'tzx', title: 'Remove', 'aria-label': `Remove ${title(p)}`, onclick: () => { shownPlaces = shownPlaces.filter((x) => x !== p); run(); } }, '×'));
+    }), addTile);
     // Meeting planner: 24 hours starting at midnight in the source zone.
     const start = +instant(date.value, '00:00', tz);
     const hours = Array.from({ length: 24 }, (_, i) => start + i * 3600000);
@@ -974,7 +995,6 @@ SIT.mount((app, api) => {
   app.replaceChildren(
     h('div', { class: 'bar' }, date, time, h('span', {}, 'in'), src.box, nowBtn),
     status, cards,
-    h('div', { class: 'bar' }, adder.box),
     h('h2', { class: 'calch' }, 'Meeting planner'),
     caption,
     planner);

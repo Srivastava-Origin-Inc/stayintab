@@ -209,9 +209,19 @@ input[type=date],input[type=time]{font:inherit;font-size:16px;border:1px solid v
 .linkish{border:0;background:none;padding:0;min-height:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:inherit;text-align:left}
 tr.cur td{background:var(--ok-bg);font-weight:600}
 .tzcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0}
-.tzcard{border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;display:grid;gap:2px}
+.tzcard{border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;display:grid;gap:2px;position:relative}
+.tzcard>.sample:first-child{padding-right:26px}
+.tzx{position:absolute;top:6px;right:6px;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.tzx:hover,.tzx:focus-visible{background:var(--bad-bg);color:var(--bad)}
+.tzcard.tzadd{border-style:dashed;background:none;padding:0;place-items:stretch;min-height:96px}
+.tzaddbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;min-height:96px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.tzaddbtn span{font-size:30px;line-height:1;color:var(--accent)}
+.tzaddbtn:hover,.tzaddbtn:focus-visible{background:var(--field);color:var(--ink)}
+.tzadd .tzpick{display:block;min-width:0;max-width:none;padding:10px}
+.tzadd .tzlist{left:10px;right:auto;width:max(calc(100% - 20px),320px);max-width:calc(100vw - 24px)}
+.tzadd .tzpick.toleft .tzlist{left:auto;right:10px}
 .tzcard.src{border-color:var(--accent)}
-.tzcard b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tzcard>b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
 .tzpick{position:relative;display:inline-block;min-width:240px;flex:1 1 240px;max-width:420px}
 .tzpick input{width:100%}
 .tzlist{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;max-height:300px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
