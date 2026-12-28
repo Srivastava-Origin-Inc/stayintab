@@ -100,7 +100,8 @@ SIT.mount((app, api) => {
   };
 
   // ---- The PDF: laid out in points, drawn with the standard fonts every PDF reader has ----
-  const build = () => {
+  // The page layout, as a list of items per page; the PDF and the preview are both drawn from it.
+  const layout = () => {
     const pmoney = (c) => money(c, true);
     const t = totals();
     const [W, H] = paper.value === 'a4' ? [595.28, 841.89] : [612, 792];
@@ -188,10 +189,47 @@ SIT.mount((app, api) => {
       }
     }
     if (pages.length > 1) pages.forEach((p, i) => { page = i; text(R, H - 36, `Page ${i + 1} of ${pages.length}`, { size: 8, color: '#888888', align: 'right' }); });
+    return { W, H, pages, info: { title: `Invoice ${number.value}`.trim(), author: (fromName || '').trim(), subject: 'Invoice' } };
+  };
+  const build = () => {
+    const { W, H, pages, info } = layout();
     const blank = api.blank_pdf(W, H, pages.length);
     const pdf = api.edit(blank, JSON.stringify(pages.flat()));
-    return api.set_info(pdf, JSON.stringify({ title: `Invoice ${number.value}`.trim(), author: (fromName || '').trim(), subject: 'Invoice' }));
+    return api.set_info(pdf, JSON.stringify(info));
   };
+
+  // A preview of page 1, drawn from the same layout the PDF is made from: text sits with its top
+  // at y and its first baseline 0.95 × the size below, right-aligned text ends at x (as sit-pdf
+  // places them). The fonts are the browser's Helvetica look-alike, so the preview is close, not exact.
+  const previewCanvas = h('canvas', { class: 'invcanvas', 'aria-label': 'Preview of the first page of the invoice' });
+  const preview = h('details', { class: 'invpreview' }, h('summary', {}, 'Preview'), previewCanvas);
+  const drawPreview = () => {
+    if (!preview.open) return;
+    let L;
+    try { L = layout(); } catch { return; }
+    const cssW = Math.min(560, Math.max(240, preview.clientWidth - 2));
+    const k = (cssW / L.W) * (devicePixelRatio || 1);
+    previewCanvas.width = Math.round(L.W * k); previewCanvas.height = Math.round(L.H * k);
+    previewCanvas.style.width = `${cssW}px`;
+    const g = previewCanvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+    for (const it of L.pages[0]) {
+      g.fillStyle = g.strokeStyle = it.color || '#222222';
+      if (it.kind === 'box') g.fillRect(it.x * L.W * k, it.y * L.H * k, it.w * L.W * k, it.h * L.H * k);
+      else if (it.kind === 'line') { g.lineWidth = (it.stroke || 1) * k; g.beginPath(); it.points.forEach(([x, y], i) => (i ? g.lineTo(x * L.W * k, y * L.H * k) : g.moveTo(x * L.W * k, y * L.H * k))); g.stroke(); }
+      else if (it.kind === 'text') {
+        g.font = `${it.bold ? '700 ' : ''}${it.size * k}px Helvetica, Arial, sans-serif`;
+        g.textAlign = it.align === 'right' ? 'right' : 'left'; g.textBaseline = 'alphabetic';
+        String(it.text).split('\n').forEach((line, i) => g.fillText(line, it.x * L.W * k, (it.y * L.H + it.size * (0.95 + 1.2 * i)) * k));
+      }
+    }
+  };
+  let previewTimer = 0;
+  const schedulePreview = () => { clearTimeout(previewTimer); previewTimer = setTimeout(drawPreview, 250); };
+  preview.addEventListener('toggle', drawPreview);
+  app.addEventListener('input', schedulePreview);
+  app.addEventListener('change', schedulePreview);
+  app.addEventListener('click', (e) => { if (e.target.closest('button')) schedulePreview(); });
 
   const download = () => {
     try {
@@ -255,6 +293,7 @@ SIT.mount((app, api) => {
     h('div', { class: 'bar' }, h('span', { class: 'opt' }, 'Currency'), currency, h('span', { class: 'nowrap' }, h('span', { class: 'opt' }, 'Tax'), taxLabel, taxRate, h('span', { class: 'opt' }, '%')), h('span', { class: 'nowrap' }, h('span', { class: 'opt' }, 'Discount'), discount)),
     h('div', { style: 'max-width:360px;margin-left:auto;margin-top:6px' }, totalsOut),
     lab('Notes and payment details', notes),
+    preview,
     h('div', { class: 'bar' }, paper, dl),
     h('div', { class: 'bar' }, h('label', { class: 'opt' }, keep, ' Remember my business details in this browser'), keepNote),
     status,

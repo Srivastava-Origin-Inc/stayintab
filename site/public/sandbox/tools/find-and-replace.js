@@ -3,8 +3,8 @@ SIT.mount((app, api) => {
   const P = SIT.preset;
   const sample = 'Order 1042: apples, pears, plums, cherries\nOrder 1043: lemons, limes, oranges\nShip to: 12 Example Street, Toronto';
   const input = h('textarea', { id: 'in', spellcheck: 'false', 'aria-label': 'Text' }, P.sample || sample);
-  const find = h('input', { type: 'text', id: 'find', class: 'grow', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Find', placeholder: 'Find', value: P.find ?? ', ' });
-  const repl = h('input', { type: 'text', id: 'repl', class: 'grow', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Replace with', placeholder: 'Replace with (empty deletes)', value: P.replace ?? '\\n' });
+  const find = h('input', { type: 'text', id: 'find', class: 'grow', spellcheck: 'false', autocomplete: 'off', placeholder: 'Text to find', value: P.find ?? ', ' });
+  const repl = h('input', { type: 'text', id: 'repl', class: 'grow', spellcheck: 'false', autocomplete: 'off', placeholder: 'Empty deletes what is found', value: P.replace ?? '\\n' });
   const opt = (id, label, on) => { const c = h('input', { type: 'checkbox', id, checked: on }); return [c, h('label', { class: 'opt', for: id }, c, ' ' + label)]; };
   const [rx, rxL] = opt('regex', 'Regular expression', !!P.regex);
   const [ci, ciL] = opt('ci', 'Ignore case', false);
@@ -40,8 +40,9 @@ SIT.mount((app, api) => {
   [find, repl].forEach((el) => el.addEventListener('input', run));
   let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 150); });
   app.append(
-    h('div', { class: 'bar' }, find),
-    h('div', { class: 'bar' }, repl),
+    // Visible labels: once the boxes hold text, a placeholder no longer says which is which.
+    h('div', { class: 'bar' }, h('label', { for: 'find', class: 'opt farlabel' }, 'Find'), find),
+    h('div', { class: 'bar' }, h('label', { for: 'repl', class: 'opt farlabel' }, 'Replace with'), repl),
     h('div', { class: 'bar' }, ciL, wordL, rxL, escL),
     h('p', { class: 'sample' }, SIT.sampleHint('A sample is loaded: commas are being replaced with new lines.')),
     input,

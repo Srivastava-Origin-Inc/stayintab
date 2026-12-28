@@ -1254,6 +1254,69 @@ try {
   const groups = await page.locator('.hubgroup h2').allInnerTexts();
   check('Everyday hub: tools are grouped, and Stopwatch has its own card', groups.length >= 5 && await page.locator('.hubgroup a.card[href="/stopwatch/"]').count() === 1, groups.join(' | '));
 
+  // ---------- Remaining UX items ----------
+  await page.goto(`${BASE}/wifi-qr-code/`);
+  const sign = await download(() => frame.getByRole('button', { name: 'Download a sign to print' }).click());
+  check('Wi-Fi QR: a printable sign downloads as a PNG', sign.name === 'wifi-sign-Cafe-Guest.png' && sign.bytes.subarray(1, 4).toString() === 'PNG', sign.name);
+  await frame.getByRole('button', { name: 'Link', exact: true }).click();
+  check('QR code: the sign is offered for Wi-Fi only', !(await frame.getByRole('button', { name: 'Download a sign to print' }).isVisible()));
+
+  await page.goto(`${BASE}/invoice-generator/`);
+  await frame.locator('.invpreview > summary').click();
+  await sleep(500);
+  const inked = await frame.locator('.invcanvas').evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i] < 128) n++; return { w: c.width, n }; });
+  check('Invoice: Preview draws the first page', inked.w > 200 && inked.n > 200, JSON.stringify(inked));
+
+  // The page puts the tool's frame into fullscreen when the tool asks (frames may not themselves).
+  await page.goto(`${BASE}/stopwatch/`);
+  await frame.getByRole('button', { name: 'Fullscreen' }).waitFor({ timeout: 5000 }).catch(() => {});
+  if (await frame.getByRole('button', { name: 'Fullscreen' }).isVisible()) {
+    await frame.getByRole('button', { name: 'Fullscreen' }).click();
+    await page.waitForFunction(() => document.fullscreenElement?.matches('iframe[data-tool-frame]'), null, { timeout: 3000 }).catch(() => {});
+    await sleep(300);
+    const fs = { page: await page.evaluate(() => !!document.fullscreenElement?.matches('iframe[data-tool-frame]')), tool: await frame.locator('#app.tmr-fs').count() };
+    check('Stopwatch: Fullscreen fills the screen with the time and its buttons', fs.page && fs.tool === 1, JSON.stringify(fs));
+    await frame.getByRole('button', { name: 'Exit fullscreen' }).click().catch(() => {});
+    await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 3000 }).catch(() => {});
+    check('Stopwatch: Exit fullscreen ends it', !(await page.evaluate(() => !!document.fullscreenElement)) && (await frame.locator('#app.tmr-fs').count()) === 0);
+  } else if (ENGINE === 'chromium') check('Stopwatch: Fullscreen is offered', false);
+
+  await page.goto(`${BASE}/word-counter/`);
+  await frame.locator('textarea').first().fill('ledger ledger balance invoice');
+  await sleep(300);
+  check('Word counter: keyword density lists only words used more than once', (await frame.locator('table td:first-child').allInnerTexts()).join() === 'ledger', (await frame.locator('table td:first-child').allInnerTexts()).join());
+
+  await page.goto(`${BASE}/find-and-replace/`);
+  check('Find and replace: the boxes have visible labels', await frame.getByLabel('Find', { exact: true }).count() === 1 && await frame.getByLabel('Replace with').count() === 1);
+
+  await page.goto(`${BASE}/compare-csv/`);
+  await frame.locator('#old').waitFor();
+  await frame.locator('.csvsrc').nth(1).evaluate((el) => {
+    const dt = new DataTransfer(); dt.items.add(new File(['id,name\r\n9,Dropped\r\n'], 'newer.csv', { type: 'text/csv' }));
+    el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  });
+  await sleep(300);
+  check('Compare CSV: a file dropped on the second box goes into that box', (await frame.locator('#new').inputValue()).includes('Dropped') && !(await frame.locator('#old').inputValue()).includes('Dropped'));
+
+  // The camera: the page opens it for the QR scanner and passes the pictures in. Fake cameras
+  // exist in Chromium and Firefox only.
+  if (ENGINE !== 'webkit') {
+    const camBrowser = ENGINE === 'chromium'
+      ? await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] })
+      : await firefox.launch({ firefoxUserPrefs: { 'media.navigator.streams.fake': true, 'media.navigator.permission.disabled': true } });
+    const camPage = await (await camBrowser.newContext(ENGINE === 'chromium' ? { permissions: ['camera'] } : {})).newPage();
+    const camFrame = camPage.frameLocator('iframe[data-tool-frame]');
+    await camPage.goto(`${BASE}/qr-scanner/`);
+    await camFrame.getByText('QR code found').waitFor();
+    await camFrame.getByRole('button', { name: 'Use camera' }).click();
+    await camFrame.locator('.qrcambox').waitFor({ timeout: 8000 }).catch(() => {});
+    const shown = await camFrame.locator('.qrcambox canvas').evaluate((c) => c.width > 0).catch(() => false);
+    await camFrame.getByRole('button', { name: 'Stop camera' }).click().catch(() => {});
+    await sleep(300);
+    check('QR scanner: Use camera shows the live picture, and Stop ends it', shown && await camFrame.locator('.qrcambox').isHidden() && await camFrame.getByRole('button', { name: 'Use camera' }).isVisible());
+    await camBrowser.close();
+  }
+
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();
 } finally {

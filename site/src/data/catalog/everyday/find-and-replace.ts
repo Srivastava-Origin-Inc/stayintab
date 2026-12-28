@@ -5,7 +5,7 @@ export const tool: Tool = {
   slug: 'find-and-replace', crate: 'sit-replace', glyph: 'A→B', hub: 'everyday', name: 'Find and replace', h1: 'Find and replace text online',
   title: 'Find and Replace Text Online, with Regex Support',
   description: 'Find and replace words in any text, with whole-word, case and regular expression options. Turn commas into new lines with \\n. Highlights every change.',
-  blurb: 'Replace words, symbols or patterns at once.', frameHeight: 820,
+  blurb: 'Replace words, symbols or patterns at once.', frameHeight: 847,
   intro: 'Paste text and replace every occurrence of a word, phrase or symbol in one go, with each change highlighted so you can check it. Match whole words only, ignore case, or switch on regular expressions for patterns such as dates, numbers and email addresses, with $1 and $2 to reuse parts of the match. Type \\n in either box to mean a new line, which makes common clean-up jobs quick: put a comma-separated list on separate lines, or join lines with commas. The text is processed in your browser by a regular-expression engine compiled to WebAssembly, so nothing is uploaded.',
   steps: ['Paste your text. A sample is loaded with commas being replaced by new lines.', 'Type what to find and what to replace it with. Leave Replace empty to delete the matches.', 'Choose Ignore case, Whole words or Regular expression as needed.', 'Check the highlighted result, then copy it or save it.'],
   faq: [

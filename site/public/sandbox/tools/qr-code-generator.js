@@ -67,6 +67,7 @@ SIT.mount((app, api) => {
   const sync = () => {
     tabs.forEach((t) => SIT.pressed(t, t.dataset.kind === kind));
     for (const [k, g] of Object.entries(groups)) g.hidden = k !== kind;
+    syncSign();
   };
 
   const img = h('img', { alt: 'QR code preview', width: '272', height: '272' });
@@ -101,6 +102,26 @@ SIT.mount((app, api) => {
     setTimeout(() => { btn.textContent = label; }, 1600);
   } }, 'Copy image');
 
+  // A sign to print and put up: "Scan to join", the code, and the network name and password
+  // written out for people who cannot scan. A5 at 150 dpi, black on white for any printer.
+  const wifiSign = () => new Promise((resolve) => {
+    const W = 874, H = 1240, c = h('canvas', { width: String(W), height: String(H) }), g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#111'; g.textAlign = 'center';
+    const fit = (text, weight, size, y, max = W - 120) => { let s2 = size; do { g.font = `${weight} ${s2}px Helvetica, Arial, sans-serif`; s2 -= 2; } while (g.measureText(text).width > max && s2 > 14); g.fillText(text, W / 2, y); };
+    fit('Free Wi-Fi', '700', 84, 150);
+    fit('Scan with your phone camera to join', '400', 34, 210);
+    const n = last.rows.length + 4, cell = Math.floor(560 / n), side = n * cell, ox = (W - side) / 2, oy = 260;
+    g.fillStyle = '#fff'; g.fillRect(ox, oy, side, side); g.fillStyle = '#000';
+    last.rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === '1') g.fillRect(ox + (x + 2) * cell, oy + (y + 2) * cell, cell, cell); });
+    const pass = F.security && F.security.value === 'nopass' ? '' : (F.password ? F.password.value : '');
+    g.fillStyle = '#555'; fit('Network', '400', 30, oy + side + 80);
+    g.fillStyle = '#111'; fit(F.ssid ? F.ssid.value : '', '700', 48, oy + side + 136);
+    if (pass) { g.fillStyle = '#555'; fit('Password', '400', 30, oy + side + 206); g.fillStyle = '#111'; fit(pass, '700', 44, oy + side + 260); }
+    SIT.canvasBytes(c, 'image/png').then(resolve);
+  });
+  const signBtn = h('button', { type: 'button', onclick: async () => { if (last && kind === 'wifi') SIT.save(await wifiSign(), `wifi-sign-${SIT.fileName(F.ssid.value, 'network')}.png`, 'image/png'); } }, 'Download a sign to print');
+
   function run() {
     let r;
     try {
@@ -113,7 +134,7 @@ SIT.mount((app, api) => {
       facts.textContent = '';
       payload.textContent = '';
       notes.replaceChildren(msg('bad', r.error));
-      dlPng.disabled = dlSvg.disabled = cp.disabled = cpImg.disabled = true;
+      dlPng.disabled = dlSvg.disabled = cp.disabled = cpImg.disabled = signBtn.disabled = true;
       return;
     }
     if (kind === 'whatsapp' && !/^\s*(\+|00)/.test(F.wanum.value)) r.warnings = [...(r.warnings || []), 'Start the number with + and the country code (such as +1 or +44). Without it, WhatsApp cannot tell which country the number is in.'];
@@ -123,8 +144,9 @@ SIT.mount((app, api) => {
     facts.textContent = `Version ${r.version} · ${r.modules} × ${r.modules} modules · ${r.bytes} bytes · level ${r.ecc}`;
     payload.textContent = r.payload;
     notes.replaceChildren(...r.warnings.map((w) => msg('note', w)));
-    dlPng.disabled = dlSvg.disabled = cp.disabled = cpImg.disabled = false;
+    dlPng.disabled = dlSvg.disabled = cp.disabled = cpImg.disabled = signBtn.disabled = false;
   }
+  const syncSign = () => { signBtn.hidden = kind !== 'wifi'; };
 
   app.append(
     h('div', { class: 'bar' }, tabs),
@@ -134,7 +156,8 @@ SIT.mount((app, api) => {
       h('div', { class: 'qrfields' }, h('div', {}, Object.values(groups)), notes),
       h('div', { class: 'qrbox' }, img,
         h('div', { class: 'bar', style: 'justify-content:center;margin-top:10px' }, dlPng, dlSvg),
-        h('div', { class: 'bar', style: 'justify-content:center' }, cpImg, cp)),
+        h('div', { class: 'bar', style: 'justify-content:center' }, cpImg, cp),
+        h('div', { class: 'bar', style: 'justify-content:center' }, signBtn)),
       h('details', { class: 'qropts' }, h('summary', {}, 'Style and options'),
         h('div', { class: 'bar' }, ecc, margin, px),
         h('div', { class: 'bar' }, h('label', { class: 'opt' }, fg, 'Code'), h('label', { class: 'opt' }, bg, 'Background')),

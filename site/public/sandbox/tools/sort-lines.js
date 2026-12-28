@@ -26,7 +26,7 @@ SIT.mount((app, api) => {
   [order, ci, trim, blank, uniq].forEach((el) => el.addEventListener('change', run));
   let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 200); });
   app.append(
-    h('div', { class: 'bar' }, order, h('button', { type: 'button', class: 'primary', onclick: run }, order.value === 'shuffle' ? 'Shuffle again' : 'Sort'), ciL, trimL, blankL, uniqL),
+    h('div', { class: 'bar' }, order, h('button', { type: 'button', class: 'sortgo', onclick: run }, order.value === 'shuffle' ? 'Shuffle again' : 'Sort'), ciL, trimL, blankL, uniqL),
     h('p', { class: 'sample' }, SIT.sampleHint('A sample list is loaded. Paste your own, one item per line.')),
     h('div', { class: 'two' }, SIT.captioned('Your lines', input), SIT.captioned('Result', out)),
     status,
@@ -35,6 +35,6 @@ SIT.mount((app, api) => {
       h('button', { type: 'button', onclick: () => out.value && SIT.save(out.value, 'sorted.txt', 'text/plain') }, 'Save .txt'),
       SIT.fileButton('Open file', '.txt,text/plain,.csv', (f) => { input.value = f.text; run(); })),
     h('p', { class: 'sample' }, 'A to Z puts numbers in counting order (item 2 before item 10) and sorts accented letters with their plain letter, so É sits with E. Shuffle uses your browser’s secure random numbers.'));
-  order.addEventListener('change', () => { app.querySelector('.bar button.primary').textContent = order.value === 'shuffle' ? 'Shuffle again' : 'Sort'; });
+  order.addEventListener('change', () => { app.querySelector('.sortgo').textContent = order.value === 'shuffle' ? 'Shuffle again' : 'Sort'; });
   run();
 });

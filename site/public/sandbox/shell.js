@@ -88,6 +88,16 @@
         deliverOpen();
         return;
       }
+      const d = ev.data || {};
+      if (camOn && (d.sitFrame || d.sitCameraError || d.sitCameraStarted || d.sitCameraStopped)) {
+        if (d.sitFrame) camOn.frame(d.sitFrame);
+        else if (d.sitCameraError) { const h = camOn; camOn = null; h.error(String(d.sitCameraError)); }
+        else if (d.sitCameraStarted) camOn.started?.();
+        else { const h = camOn; camOn = null; h.stopped?.(); }
+        return;
+      }
+      if (d.sitFrame) { d.sitFrame.close?.(); return; }
+      if ('sitFullscreen' in d) { fsState = !!d.sitFullscreen; fsListeners.forEach((f) => f(fsState, !!d.sitFullscreenFailed)); return; }
       const k = ev.data && ev.data.sitKey;
       if (typeof k === 'string') { if (keyFn) keyFn(k); return; }
       const r = ev.data && ev.data.sitStoreReply;
@@ -103,6 +113,25 @@
   SIT.captioned = (text, el) => { el.removeAttribute('aria-label'); return SIT.h('div', { class: 'cap' }, SIT.h('label', { for: el.id }, text), el); };
   // Messages to the page; held until it hands over the channel.
   const tellPage = (m) => { if (port) port.postMessage(m); else if (parent !== self) waiting.push(m); };
+  // The camera, for a tool whose frame the page allows it (data-camera): the page opens it and
+  // sends pictures here one at a time; call next() when done with each (ToolFrame.astro).
+  // handlers: { frame(ImageBitmap), error(name), started(), stopped() }.
+  let camOn = null;
+  SIT.camera = {
+    available: () => !!port && parent !== self,
+    start: (handlers) => { camOn = handlers; tellPage({ sitCamera: 'start' }); },
+    stop: () => { if (camOn) tellPage({ sitCamera: 'stop' }); },
+    next: () => tellPage({ sitFrameDone: 1 }),
+  };
+  // Fullscreen: sandboxed frames may not go fullscreen themselves (WebKit refuses outright), so the
+  // page puts the whole tool frame into fullscreen when asked, and says when it starts and ends.
+  let fsState = false;
+  const fsListeners = [];
+  SIT.fullscreen = {
+    available: () => SIT.storeReady(3000),
+    toggle: () => tellPage({ sitFullscreen: !fsState }),
+    on: (f) => fsListeners.push(f),
+  };
   // Open a web address in a new tab. Frames cannot open windows, so the page does it, and only
   // for http and https addresses, after a tap in the tool.
   SIT.openLink = (url) => { if (/^https?:\/\//i.test(url)) tellPage({ sitLink: String(url) }); };

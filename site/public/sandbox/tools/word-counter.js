@@ -46,7 +46,9 @@ SIT.mount((app, api) => {
     }));
     const tbl = (rowsIn, head) => h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, head), h('th', {}, 'Times'), h('th', {}, 'Density'))),
       h('tbody', {}, rowsIn.map((k) => h('tr', {}, h('td', {}, k.term), h('td', { class: 'mono' }, String(k.count)), h('td', { class: 'mono' }, k.pct + '%'))))));
-    kw.replaceChildren(...(r.keywords.length ? [tbl(r.keywords, 'Keyword')] : [h('p', { class: 'sample' }, 'Keywords appear once there is some text.')]),
+    // Only words used at least twice: a list of every word used once says nothing about the text.
+    const repeated = r.keywords.filter((k) => k.count > 1);
+    kw.replaceChildren(...(repeated.length ? [tbl(repeated, 'Keyword')] : [h('p', { class: 'sample' }, r.keywords.length ? 'No word is used more than once yet (common words such as “the” are left out).' : 'Keywords appear once there is some text.')]),
       ...(r.phrases.length ? [h('h4', {}, 'Repeated two-word phrases'), tbl(r.phrases, 'Phrase')] : []));
   };
 

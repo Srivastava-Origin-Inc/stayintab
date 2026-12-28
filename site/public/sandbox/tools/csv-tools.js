@@ -15,7 +15,21 @@ SIT.mount((app, api) => {
     const box = h('textarea', { id, spellcheck: 'false', 'aria-label': label, style: 'min-height:130px' }, sample);
     const name = h('span', { class: 'sample' });
     const open = SIT.fileButton('Open file', '.csv,.tsv,.txt,text/csv,text/plain', (f) => { box.value = f.text; name.textContent = f.name; box.dispatchEvent(new Event('input')); });
-    return { box, el: h('div', { class: 'csvsrc' }, h('div', { class: 'bar', style: 'margin-bottom:6px' }, h('b', {}, label), open, name), box) };
+    // Each box is its own drop zone, so with two boxes a file lands where it is dropped.
+    const el = h('div', { class: 'csvsrc' }, h('div', { class: 'bar', style: 'margin-bottom:6px' }, h('b', {}, label), open, name),
+      h('div', { class: 'sample finehint', style: 'margin:0 0 6px' }, 'Drop a CSV here, open a file, or paste below.'), box);
+    el.addEventListener('dragover', (e) => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); e.stopPropagation(); el.classList.add('drop'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drop'));
+    el.addEventListener('drop', async (e) => {
+      const f = e.dataTransfer?.files?.[0];
+      el.classList.remove('drop');
+      if (!f) return;
+      e.preventDefault(); e.stopPropagation();
+      if (!/\.(csv|tsv|txt)$/i.test(f.name) && !/^text\//.test(f.type)) { name.textContent = `${f.name} is not a CSV file.`; return; }
+      SIT.ownData();
+      box.value = await f.text(); name.textContent = f.name; box.dispatchEvent(new Event('input'));
+    });
+    return { box, el };
   };
 
   // ---------- Compare ----------
@@ -148,7 +162,7 @@ SIT.mount((app, api) => {
   const dedupeSec = h('section', {},
     dupSrc.el,
     colBox,
-    h('div', { class: 'bar' }, check('d-case', 'Ignore upper and lower case'), check('d-trim', 'Ignore spaces at the ends of values'),
+    h('div', { class: 'bar' }, check('d-case', 'Ignore upper and lower case'), check('d-trim', 'Ignore spaces at the ends of values', true),
       h('select', { id: 'd-keep', 'aria-label': 'Which copy to keep' }, h('option', { value: 'first' }, 'Keep the first copy'), h('option', { value: 'last' }, 'Keep the last copy'))),
     dupOut,
     h('div', { class: 'bar', style: 'margin-top:10px' },

@@ -1,8 +1,8 @@
 ---
 // The tool runs in a sandboxed frame: scripts allowed, no same-origin access, and a CSP
 // with connect-src 'none', so the tool cannot send what you paste anywhere.
-interface Props { slug: string; name: string; height: number; print?: boolean; screen?: string; crate?: string }
-const { slug, name, height, print = false, screen = slug, crate } = Astro.props;
+interface Props { slug: string; name: string; height: number; print?: boolean; camera?: boolean; screen?: string; crate?: string }
+const { slug, name, height, print = false, camera = false, screen = slug, crate } = Astro.props;
 // The code that runs in the frame, on GitHub: the tool's screen and its WebAssembly engine.
 const SRC = 'https://github.com/Srivastava-Origin-Inc/stayintab/blob/main/';
 import WorkStore from './WorkStore.astro';
@@ -33,6 +33,7 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
   title={`${name} tool`}
   sandbox={print ? "allow-scripts allow-downloads allow-modals" : "allow-scripts allow-downloads"}
   allow="clipboard-write"
+  data-camera={camera ? '' : undefined}
   referrerpolicy="no-referrer"
   loading="eager"
   style={`height:${height}px`}
@@ -215,12 +216,61 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
       return;
     }
   });
+  // The camera, for a tool allowed it (data-camera: the QR scanner). A sandboxed frame cannot ask
+  // for it, so this page does when the tool says so, and hands each picture to the tool over its
+  // private channel as an ImageBitmap, one at a time (the next after the tool says it is done).
+  // Nothing is recorded or sent anywhere. It stops when the tool says, or when the tab is hidden.
+  let cam: { stop: () => void; next: () => void } | null = null;
+  const camera = async (f: HTMLIFrameElement, port: MessagePort, what: string) => {
+    if (what !== 'start') { cam?.stop(); return; }
+    cam?.stop();
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    } catch (err) {
+      port.postMessage({ sitCameraError: String((err as Error)?.name || 'Error') });
+      return;
+    }
+    const video = document.createElement('video');
+    video.muted = true; video.playsInline = true; video.srcObject = stream;
+    let live = true, timer = 0;
+    const stop = () => { live = false; clearTimeout(timer); stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; if (cam?.stop === stop) cam = null; port.postMessage({ sitCameraStopped: 1 }); };
+    const send = async () => {
+      if (!live) return;
+      if (!video.videoWidth) { timer = window.setTimeout(send, 100); return; }
+      const k = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
+      try {
+        const bmp = await createImageBitmap(video, { resizeWidth: Math.round(video.videoWidth * k), resizeHeight: Math.round(video.videoHeight * k) });
+        if (live) port.postMessage({ sitFrame: bmp }, [bmp]); else bmp.close();
+      } catch { timer = window.setTimeout(send, 100); }
+    };
+    // The tool answers each picture; a short pause between them keeps the work light.
+    cam = { stop, next: () => { timer = window.setTimeout(send, 60); } };
+    try { await video.play(); } catch { /* plays once data arrives */ }
+    port.postMessage({ sitCameraStarted: 1 });
+    send();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cam?.stop(); });
+  // Tell each frame whether it is the one in fullscreen (Esc, or its own button, ends it).
+  // Sent over every channel offered to the frame, since it keeps whichever reached it first.
+  const fsPorts = new Map<HTMLIFrameElement, MessagePort[]>();
+  const fsTell = () => { for (const [f, ports] of fsPorts) for (const port of ports) port.postMessage({ sitFullscreen: document.fullscreenElement === f }); };
+  document.addEventListener('fullscreenchange', fsTell);
+  document.addEventListener('webkitfullscreenchange', fsTell);
+  addEventListener('pagehide', () => cam?.stop());
   const connect = (f: HTMLIFrameElement) => {
     const ch = new MessageChannel();
     channels.push(ch.port1);
+    fsPorts.set(f, [...(fsPorts.get(f) || []), ch.port1]);
     ch.port1.onmessage = (e) => {
       if (e.data?.sitOwn === 1 && ownAt < 0) { ownAt = performance.now(); drawWatch(); }
       if (e.data?.sitNet) note(e.data.sitNet);
+      if (e.data?.sitCamera && f.hasAttribute('data-camera')) camera(f, ch.port1, e.data.sitCamera);
+      if (e.data?.sitFrameDone) cam?.next();
+      if (typeof e.data?.sitFullscreen === 'boolean') {
+        if (e.data.sitFullscreen) f.requestFullscreen?.().catch(() => ch.port1.postMessage({ sitFullscreen: false, sitFullscreenFailed: true }));
+        else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      }
       if (typeof e.data?.sitLink === 'string' && /^https?:\/\//i.test(e.data.sitLink)) window.open(e.data.sitLink, '_blank', 'noopener,noreferrer');
       if (Array.isArray(e.data?.sitKeys)) keyed.set(f, { port: ch.port1, keys: e.data.sitKeys.filter((k: unknown) => typeof k === 'string').slice(0, 20) });
       if (e.data && 'sitTitle' in e.data) document.title = typeof e.data.sitTitle === 'string' && e.data.sitTitle ? `${e.data.sitTitle} · ${baseTitle}` : baseTitle;

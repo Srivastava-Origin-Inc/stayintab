@@ -6,7 +6,7 @@ SIT.mount((app, api) => {
 
   const text = h('textarea', { id: 'csv', spellcheck: 'false', 'aria-label': 'CSV text', style: 'min-height:150px' }, sampleText);
   const delim = h('select', { id: 'delim', 'aria-label': 'Separator' },
-    [['auto', 'Separator: detect'], [',', 'Comma ,'], [';', 'Semicolon ;'], ['tab', 'Tab'], ['|', 'Pipe |']].map(([v, l]) => h('option', { value: v }, l)));
+    [['auto', 'Separator: automatic'], [',', 'Comma ,'], [';', 'Semicolon ;'], ['tab', 'Tab'], ['|', 'Pipe |']].map(([v, l]) => h('option', { value: v }, l)));
   const types = h('input', { type: 'checkbox', id: 'types', checked: true });
   const header = h('input', { type: 'checkbox', id: 'header', checked: true });
   const fileList = h('div');

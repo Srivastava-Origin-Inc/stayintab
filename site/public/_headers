@@ -4,6 +4,13 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
+# The QR scanner's page may use the camera, when its tool asks: the page opens it and passes the
+# frames into the sandboxed tool, which cannot ask itself (an opaque origin gets no permissions).
+# "!" takes off the site-wide header first, so the two do not combine.
+/qr-scanner/
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+
 # worker-src blob: and inline styles here; each frame's own meta CSP narrows them: workers only
 # where a tool runs its engine in the background, inline styles only in the Markdown tools (Mermaid
 # diagrams carry their own <style>). Both policies apply, so the stricter one wins.

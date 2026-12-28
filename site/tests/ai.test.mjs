@@ -224,6 +224,15 @@ check('favicon.ico and apple-touch-icon.png exist', () => {
   assert.ok(ico.readUInt16LE(4) >= 3, 'several sizes');
   assert.ok(readFileSync(new URL('apple-touch-icon.png', dist)).subarray(1, 4).toString() === 'PNG');
 });
+check('the camera is allowed on the QR scanner page only, and never in a tool frame', () => {
+  const blocks = read('_headers').split(/\n(?=\/)/);
+  const pp = (path) => (blocks.find((b) => b.startsWith(path + '\n')) || '').match(/Permissions-Policy: (.*)/)?.[1] || '';
+  assert.match(pp('/*'), /camera=\(\)/);
+  assert.match(pp('/qr-scanner/'), /camera=\(self\)/);
+  assert.ok(/! Permissions-Policy/.test(blocks.find((b) => b.startsWith('/qr-scanner/\n'))), 'the site-wide header is taken off first');
+  assert.ok(!blocks.some((b) => b.startsWith('/sandbox') && /camera=\(self|camera=\*/.test(b)), 'no frame may use the camera');
+  assert.ok(!/allow="[^"]*camera/.test(read('qr-scanner/index.html')), 'the frame is not given the camera');
+});
 check('footer links every tool group', () => {
   const footer = read('index.html').split('<footer')[1];
   for (const path of ['/developer-tools/', '/pdf-tools/', '/image-tools/', '/everyday-tools/', '/payments-tools/'])

@@ -11,7 +11,7 @@ export const tool: Tool = {
   title: 'Word Counter: Words, Characters, Reading Time, Keyword Density',
   description: 'Count words, characters, sentences and paragraphs as you type, with reading time, keyword density, readability, SMS parts and limits for X, SEO titles and more.',
   blurb: 'Words, characters, reading time, keyword density.',
-  frameHeight: 1345,
+  frameHeight: 1004,
   intro: 'Paste or type text to count words, characters with and without spaces, sentences and paragraphs as you type. It also shows reading and speaking time, the words you repeat most, a readability score for English, how many text messages it would take, and how close you are to common limits such as an X post, an SEO title or a meta description. Buttons change the text to upper, lower, title or sentence case. Counts follow Unicode rules, so emoji and accented letters count as one character and Chinese or Japanese characters count one word each. Your text stays in this tab, which matters for essays, contracts and unpublished work.',
   steps: [
     'Type or paste your text. A made-up sample is there to show the counts.',

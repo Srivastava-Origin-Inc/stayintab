@@ -609,3 +609,22 @@ input[type=datetime-local]{font:inherit;font-size:16px;border:1px solid var(--li
 }
 button.nudge{padding:4px 8px;font-size:13px;font-family:var(--mono)}
 .tmr-days{display:block;font-size:.4em;line-height:1.2}
+.invpreview{margin:12px 0}
+.invpreview>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.invcanvas{display:block;max-width:100%;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.12);margin-top:8px}
+.qrcambox{position:relative;max-width:480px;margin:10px 0;border-radius:12px;overflow:hidden;background:#000}
+.qrcam{display:block;width:100%;height:auto}
+.qraim{position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
+/* Fullscreen (the page puts the tool's frame into fullscreen): only the time and its buttons. */
+.tmr-fsexit{display:none}
+.tmr-fs>*:not(.tmr-stage){display:none!important}
+.tmr-fs .tmr-stage{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;box-sizing:border-box;padding:4vh 4vw}
+.tmr-fs .tmr-face{border:0;background:none;width:100%}
+.tmr-fs .tmr-digits{font-size:min(22vw,40vh)}
+.tmr-fs .tmr-controls{justify-content:center}
+.tmr-fs .tmr-fsexit{display:inline-block;margin-top:14px}
+.csvsrc{border:2px dashed var(--line);border-radius:12px;padding:10px}
+.csvsrc.drop{border-color:var(--accent);background:light-dark(#fde7f0,#3a1a2a)}
+.farlabel{min-width:96px;font-weight:600}
+/* A wide table that scrolls sideways shows a soft edge on the side with more to see. */
+.scroll{background:linear-gradient(to right,var(--field) 30%,transparent) left/40px 100% no-repeat local,linear-gradient(to left,var(--field) 30%,transparent) right/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.18),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.18),transparent) right/12px 100% no-repeat scroll,var(--field)}

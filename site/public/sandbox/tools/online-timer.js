@@ -137,11 +137,18 @@ SIT.mount((app, api) => {
   SIT.keys([' ', 'l', 'r'], (k) => { if (mode === 'countdown') return; if (k === ' ') toggle(); else if (k.toLowerCase() === 'l') lap(); else reset(); });
   const soundLabel = h('label', { class: 'opt', for: 'sound' }, soundOn, ' Sound when time is up');
   const soundTest = h('button', { type: 'button', onclick: () => beep(1) }, 'Test sound');
-  const soundRow = h('div', { class: 'bar' }, soundLabel, soundTest, big);
+  // Fullscreen: the time, its line under it and the main buttons fill the screen (Esc leaves).
+  // The page around the tool does the fullscreen (SIT.fullscreen); here only the time and its
+  // buttons stay on screen while it lasts.
+  const fsBtn = h('button', { type: 'button', hidden: true, onclick: () => SIT.fullscreen.toggle() }, 'Fullscreen');
+  const fsExit = h('button', { type: 'button', class: 'tmr-fsexit', onclick: () => SIT.fullscreen.toggle() }, 'Exit fullscreen');
+  SIT.fullscreen.available().then((ok) => { fsBtn.hidden = !ok || !('requestFullscreen' in Element.prototype || 'webkitRequestFullscreen' in Element.prototype); });
+  SIT.fullscreen.on((on, failed) => { app.classList.toggle('tmr-fs', on); if (failed) fsBtn.hidden = true; });
+  const soundRow = h('div', { class: 'bar' }, soundLabel, soundTest, big, fsBtn);
+  const stage = h('div', { class: 'tmr-stage' }, h('div', { class: 'tmr-face' }, digits, sub, bar), controls, fsExit);
   const keysNote = h('span');
   app.append(tabs, timerPane, swPane, cdPane,
-    h('div', { class: 'tmr-face' }, digits, sub, bar),
-    controls, status, lapsTable,
+    stage, status, lapsTable,
     soundRow,
     h('p', { class: 'sample' }, 'The time is worked out from the clock, not by counting ticks, so it stays right if you switch tabs. Keep this tab open: the alarm plays from this page. ', keysNote));
   sync();

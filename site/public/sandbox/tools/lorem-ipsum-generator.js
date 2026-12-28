@@ -21,7 +21,7 @@ SIT.mount((app, api) => {
   [count, kind, classic, tags].forEach((el) => el.addEventListener('change', run));
   count.addEventListener('input', () => { if (+count.value > 0) run(); });
   app.append(
-    h('div', { class: 'bar' }, count, kind, h('button', { type: 'button', class: 'primary', onclick: run }, 'Generate new text')),
+    h('div', { class: 'bar' }, h('label', { for: 'count', class: 'opt' }, 'How many'), count, kind, h('button', { type: 'button', class: 'primary', onclick: run }, 'Generate new text')),
     h('div', { class: 'bar' }, h('label', { class: 'opt', for: 'classic' }, classic, ' Start with “Lorem ipsum dolor sit amet”'), h('label', { class: 'opt', for: 'tags' }, tags, ' Wrap in <p> tags')),
     out, status,
     h('div', { class: 'bar' },

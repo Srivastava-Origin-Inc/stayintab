@@ -60,7 +60,7 @@ import { ORG } from '../data/org';
   </div>
   <div class:list={[{ withads: ADS_ENABLED }]}>
     <div>
-      <ToolFrame slug={tool.slug} name={tool.name} height={tool.frameHeight} print={tool.print} screen={tool.ui || tool.slug} crate={tool.crate} />
+      <ToolFrame slug={tool.slug} name={tool.name} height={tool.frameHeight} print={tool.print} camera={tool.camera} screen={tool.ui || tool.slug} crate={tool.crate} />
       {(parent || variants.length > 0) && (
         <p class="variants">
           {parent && <>Part of <a href={`/${parent.slug}/`}>{parent.name}</a>, which has every option. </>}
