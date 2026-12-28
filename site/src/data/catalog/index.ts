@@ -87,6 +87,8 @@ import * as t_compress_image_to_100kb from './image/compress-image-to-100kb.ts';
 import * as t_compress_pdf_to_1mb from './pdf/compress-pdf-to-1mb.ts';
 import * as t_compress_pdf_to_500kb from './pdf/compress-pdf-to-500kb.ts';
 import * as t_compress_pdf_to_200kb from './pdf/compress-pdf-to-200kb.ts';
+import * as t_compress_pdf_to_100kb from './pdf/compress-pdf-to-100kb.ts';
+import * as t_compress_pdf_to_50kb from './pdf/compress-pdf-to-50kb.ts';
 import * as t_compress_pdf_to_2mb from './pdf/compress-pdf-to-2mb.ts';
 import * as t_compress_pdf_to_4mb from './pdf/compress-pdf-to-4mb.ts';
 import * as t_compress_pdf_to_5mb from './pdf/compress-pdf-to-5mb.ts';
@@ -269,6 +271,8 @@ export const entries = [
   t_compress_pdf_to_1mb,
   t_compress_pdf_to_500kb,
   t_compress_pdf_to_200kb,
+  t_compress_pdf_to_100kb,
+  t_compress_pdf_to_50kb,
   t_compress_pdf_to_2mb,
   t_compress_pdf_to_4mb,
   t_compress_pdf_to_5mb,

@@ -1276,9 +1276,12 @@ try {
     await sleep(300);
     const fs = { page: await page.evaluate(() => !!document.fullscreenElement?.matches('iframe[data-tool-frame]')), tool: await frame.locator('#app.tmr-fs').count() };
     check('Stopwatch: Fullscreen fills the screen with the time and its buttons', fs.page && fs.tool === 1, JSON.stringify(fs));
-    await frame.getByRole('button', { name: 'Exit fullscreen' }).click().catch(() => {});
-    await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 3000 }).catch(() => {});
-    check('Stopwatch: Exit fullscreen ends it', !(await page.evaluate(() => !!document.fullscreenElement)) && (await frame.locator('#app.tmr-fs').count()) === 0);
+    let exitClick = 'clicked';
+    await frame.getByRole('button', { name: 'Exit fullscreen' }).click({ timeout: 5000 }).catch((e) => { exitClick = e.message.split('\n')[0]; });
+    await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+    await frame.locator('#app:not(.tmr-fs)').waitFor({ timeout: 3000 }).catch(() => {});
+    const fsAfter = { page: await page.evaluate(() => !!document.fullscreenElement), tool: await frame.locator('#app.tmr-fs').count(), exitClick };
+    check('Stopwatch: Exit fullscreen ends it', !fsAfter.page && fsAfter.tool === 0, JSON.stringify(fsAfter));
   } else if (ENGINE === 'chromium') check('Stopwatch: Fullscreen is offered', false);
 
   await page.goto(`${BASE}/word-counter/`);
@@ -1316,6 +1319,38 @@ try {
     check('QR scanner: Use camera shows the live picture, and Stop ends it', shown && await camFrame.locator('.qrcambox').isHidden() && await camFrame.getByRole('button', { name: 'Use camera' }).isVisible());
     await camBrowser.close();
   }
+
+  // ---------- PDF first screen: drop box, size chips, one drop = one copy ----------
+  const onePdf = Buffer.from('JVBERi0xLjQKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFI+PgplbmRvYmoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PgplbmRvYmoKMyAwIG9iago8PC9UeXBlL1BhZ2UvUGFyZW50IDIgMCBSL01lZGlhQm94WzAgMCAyMDAgMjAwXT4+CmVuZG9iagp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1NCAwMDAwMCBuIAowMDAwMDAwMTA1IDAwMDAwIG4gCnRyYWlsZXIKPDwvU2l6ZSA0L1Jvb3QgMSAwIFI+PgpzdGFydHhyZWYKMTcwCiUlRU9GCg==', 'base64');
+  await page.goto(`${BASE}/pdf-workspace/`);
+  await frame.getByText('Your PDF: 5 pages from 2 files.').waitFor();
+  check('PDF workspace: opens on a drop box, with the sample marked as an example', await frame.locator('.dropzone').isVisible() && /Example/i.test(await frame.locator('.sit-example').innerText()));
+  await sbx().evaluate((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const dt = new DataTransfer(); dt.items.add(new File([bytes], 'one.pdf', { type: 'application/pdf' }));
+    document.getElementById('app').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  }, onePdf.toString('base64'));
+  await frame.getByText(/Your PDF: 1 page/).waitFor({ timeout: 8000 }).catch(() => {});
+  const wsLine = await text().then((t) => (t.match(/Your PDF:[^\n]*/) || [''])[0]);
+  check('PDF workspace: a dropped PDF is added once (it used to be added twice)', /^Your PDF: 1 page\b(?! from)/.test(wsLine), wsLine);
+  check('PDF workspace: once your file is in, the drop box gives way to the Add PDFs bar', !(await frame.locator('.dropzone').isVisible()) && await frame.getByRole('button', { name: 'Add PDFs' }).isVisible());
+
+  await page.goto(`${BASE}/merge-pdf/`);
+  await frame.locator('.dropzone').waitFor();
+  const bigBox = await frame.locator('.dropzone').evaluate((e) => e.offsetHeight);
+  await frame.locator('input[type=file][multiple]').first().setInputFiles({ name: 'one.pdf', mimeType: 'application/pdf', buffer: onePdf });
+  await frame.getByText('one.pdf').first().waitFor();
+  const slimBox = await frame.locator('.dropzone').evaluate((e) => e.offsetHeight);
+  check('Merge PDF: the drop box shrinks to a slim bar after your own file, and Clear appears', slimBox < bigBox / 2 && await frame.getByRole('button', { name: 'Clear' }).isVisible(), `${bigBox} -> ${slimBox}`);
+
+  await page.goto(`${BASE}/compress-pdf/`);
+  await frame.getByText('pictures recompressed').waitFor({ timeout: 30000 });
+  await frame.getByRole('button', { name: '500 KB', exact: true }).click();
+  await frame.getByText(/Under 500 KB/).waitFor({ timeout: 30000 }).catch(() => {});
+  check('Compress PDF: a size chip sets the target and is shown as chosen', /Under 500 KB/.test(await text()) && (await frame.getByRole('button', { name: '500 KB', exact: true }).getAttribute('aria-pressed')) === 'true', (await text()).slice(0, 300));
+  await page.goto(`${BASE}/compress-pdf-to-100kb/`);
+  await frame.getByRole('button', { name: '100 KB', exact: true }).waitFor();
+  check('Compress PDF to 100 KB: opens with the 100 KB chip chosen', (await frame.getByRole('button', { name: '100 KB', exact: true }).getAttribute('aria-pressed')) === 'true');
 
   check('no script errors', errors.length === 0, errors.join('\n   '));
   await browser.close();

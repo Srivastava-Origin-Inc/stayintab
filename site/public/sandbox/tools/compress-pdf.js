@@ -12,13 +12,20 @@ SIT.mount((app, api) => {
     ['light', 'Best quality', { max_px: 0, quality: 82 }, 'Pictures keep their size, quality 82. Smaller savings, nearly identical to the original.'],
   ];
   let level = 'balanced';
+  const fmtKb = (kb) => (kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`);
   // Target size: the best-quality step on this ladder that fits.
   const P = SIT.preset;
   const LADDER = [[0, 82], [2000, 70], [1600, 60], [1400, 50], [1200, 42], [1000, 36], [800, 30], [600, 25]].map(([max_px, quality]) => ({ max_px, quality }));
-  const TARGETS = [[0, 'Target size: none'], [100, 'Under 100 KB'], [200, 'Under 200 KB'], [500, 'Under 500 KB'], [1000, 'Under 1 MB'], [2000, 'Under 2 MB'], [4000, 'Under 4 MB'], [5000, 'Under 5 MB'], [-1, 'Other size…']];
+  const TARGETS = [[0, 'Target size: none'], [50, 'Under 50 KB'], [100, 'Under 100 KB'], [200, 'Under 200 KB'], [500, 'Under 500 KB'], [1000, 'Under 1 MB'], [2000, 'Under 2 MB'], [4000, 'Under 4 MB'], [5000, 'Under 5 MB'], [-1, 'Other size…']];
   const targetSel = h('select', { id: 'target', 'aria-label': 'Target file size' }, TARGETS.map(([v, l]) => h('option', { value: String(v), selected: v === (P.target || 0) }, l)));
   const targetKb = h('input', { type: 'number', id: 'targetkb', min: '20', max: '100000', value: '300', 'aria-label': 'Target size in KB', style: 'width:100px' });
   const targetRow = h('span', { class: 'bar', style: 'margin:0' }, targetKb, h('span', { class: 'opt' }, 'KB'));
+  // The size limits as one-tap chips (the select underneath keeps the value). 4 MB only on its own page.
+  const CHIPS = [[0, 'No limit'], [50, '50 KB'], [100, '100 KB'], [200, '200 KB'], [500, '500 KB'], [1000, '1 MB'], [2000, '2 MB'], [5000, '5 MB'], [-1, 'Other']];
+  if (P.target && !CHIPS.some(([v]) => v === P.target)) CHIPS.splice(CHIPS.length - 1, 0, [P.target, fmtKb(P.target)]);
+  const chips = CHIPS.map(([v, l]) => h('button', { type: 'button', 'data-kb': String(v), onclick: () => { targetSel.value = String(v); targetSel.dispatchEvent(new Event('change')); } }, l));
+  const sizeRow = h('div', { class: 'bar sizechips', role: 'group', 'aria-label': 'Size limit' }, h('span', { class: 'opt' }, 'Need it under a size?'), ...chips);
+  targetSel.hidden = true;
   const limitKb = () => (targetSel.value === '-1' ? Math.max(20, +targetKb.value || 0) : +targetSel.value);
   const levelRow = h('div', { class: 'bar' });
   const tabs = LEVELS.map(([k, l]) => h('button', { type: 'button', 'data-l': k, onclick: () => { level = k; sync(); run(); } }, l));
@@ -39,12 +46,12 @@ SIT.mount((app, api) => {
 
   const sync = () => {
     tabs.forEach((t) => SIT.pressed(t, t.dataset.l === level));
+    chips.forEach((c) => SIT.pressed(c, c.dataset.kb === targetSel.value));
     const targeted = limitKb() > 0;
     levelRow.hidden = targeted;
     targetRow.hidden = targetSel.value !== '-1';
     levelNote.textContent = targeted ? `The best quality that fits under ${fmtKb(limitKb())} is chosen for you.` : LEVELS.find((l) => l[0] === level)[3];
   };
-  const fmtKb = (kb) => (kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`);
 
   // The PDF work runs in a background worker (SIT.mainWorker), so the page stays usable while a
   // large PDF takes seconds, and the page's own engine never holds a copy of it.
@@ -364,9 +371,11 @@ SIT.mount((app, api) => {
   };
 
   app.append(
-    h('div', { class: 'bar' }, SIT.filesButton('Open PDFs', 'application/pdf,.pdf', openMany), h('span', { class: 'sample' }, 'one, or several at once · ', SIT.sampleHint('A 2-page sample with large photos is loaded to try.'))),
+    SIT.dropZone(SIT.filesButton('Open PDFs', 'application/pdf,.pdf', openMany), 'Drop PDFs here to make them smaller', 'One or several at once. They are compressed on this device, never uploaded.'),
+    sizeRow,
+    h('div', { class: 'bar', style: 'margin:0' }, targetSel, targetRow),
+    h('p', { class: 'sample sit-example' }, SIT.sampleHint('Example: a 2-page sample with large photos')),
     head,
-    h('div', { class: 'bar' }, targetSel, targetRow),
     levelRow,
     levelNote,
     status,

@@ -105,6 +105,8 @@ const tools = {
   'compress-pdf-to-1mb': 'Under 1 MB: ',
   'compress-pdf-to-500kb': 'Under 500 KB: ',
   'compress-pdf-to-200kb': 'Under 200 KB: ',
+  'compress-pdf-to-100kb': 'Under 100 KB: ',
+  'compress-pdf-to-50kb': 'Under 50 KB: ',
   'compress-pdf-to-2mb': 'Under 2 MB: ',
   'compress-pdf-to-4mb': 'Under 4 MB: ',
   'compress-pdf-to-5mb': 'Under 5 MB: ',
@@ -189,7 +191,7 @@ const tools = {
 };
 
 // Tools whose frame runs an engine in a background worker (worker: true in the tool's src/data/catalog file).
-const workerTools = new Set(['remove-background', 'image-to-text', 'blur-image', 'pixelate-image', 'blur-face', 'passport-photo', 'us-passport-photo', 'canada-passport-photo', 'uk-passport-photo', 'schengen-visa-photo', 'passport-size-photo', 'india-passport-photo', 'pdf-workspace', 'ocr-pdf', 'create-fillable-pdf', 'compress-pdf', 'compress-pdf-to-200kb', 'compress-pdf-to-500kb', 'compress-pdf-to-1mb', 'compress-pdf-to-2mb', 'compress-pdf-to-4mb', 'compress-pdf-to-5mb']); // the PDF ones read scans (OCR) or compress in the background
+const workerTools = new Set(['remove-background', 'image-to-text', 'blur-image', 'pixelate-image', 'blur-face', 'passport-photo', 'us-passport-photo', 'canada-passport-photo', 'uk-passport-photo', 'schengen-visa-photo', 'passport-size-photo', 'india-passport-photo', 'pdf-workspace', 'ocr-pdf', 'create-fillable-pdf', 'compress-pdf', 'compress-pdf-to-50kb', 'compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'compress-pdf-to-500kb', 'compress-pdf-to-1mb', 'compress-pdf-to-2mb', 'compress-pdf-to-4mb', 'compress-pdf-to-5mb']); // the PDF ones read scans (OCR) or compress in the background
 
 // Run inside a tool frame: start a blob: worker that tries to send data out three ways.
 const probeWorker = async () => {

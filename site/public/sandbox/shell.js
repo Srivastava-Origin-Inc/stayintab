@@ -298,14 +298,42 @@
       if (out.length) onFiles(out);
     };
     input.addEventListener('change', async () => { const l = [...(input.files || [])]; input.value = ''; await read(l); });
-    const app = document.getElementById('app');
-    multiDrop = true;
-    app.addEventListener('dragover', (e) => { e.preventDefault(); app.classList.add('drop'); });
-    app.addEventListener('dragleave', (e) => { if (e.target === app) app.classList.remove('drop'); });
-    app.addEventListener('drop', (e) => { e.preventDefault(); app.classList.remove('drop'); read([...(e.dataTransfer?.files || [])]); });
     const btn = SIT.h('button', { type: 'button', class: 'primary', onclick: () => input.click() }, label);
     opener.el = btn;
+    multiTargets.push({ btn, read });
+    wireMultiDrop();
     return SIT.h('span', {}, btn, input);
+  };
+  // Files dropped on the tool go to one SIT.filesButton: the first on screen, in page order. Each
+  // button used to take every drop itself, so a tool with two (PDF workspace) added files twice.
+  const multiTargets = [];
+  let multiWired = false;
+  const wireMultiDrop = () => {
+    multiDrop = true;
+    if (multiWired) return;
+    multiWired = true;
+    const app = document.getElementById('app');
+    app.addEventListener('dragover', (e) => { e.preventDefault(); app.classList.add('drop'); });
+    app.addEventListener('dragleave', (e) => { if (e.target === app) app.classList.remove('drop'); });
+    app.addEventListener('drop', (e) => {
+      e.preventDefault(); app.classList.remove('drop');
+      const shown = multiTargets.filter((t) => t.btn.isConnected && t.btn.getClientRects().length > 0)
+        .sort((a, b) => (a.btn.compareDocumentPosition(b.btn) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const t = shown[0] || multiTargets[0];
+      if (t) t.read([...(e.dataTransfer?.files || [])]);
+    });
+  };
+
+  // The first thing on screen in a tool that opens files: a large box to drop them on, with the
+  // button that chooses them (from SIT.filesButton). Clicking anywhere in the box chooses too.
+  // Once the person's own file is in (SIT.ownData), it shrinks to a slim bar, or goes, with
+  // { once: true }, for a tool that has its own Add button for later files.
+  SIT.dropZone = (button, title, note, opts = {}) => {
+    const el = SIT.h('div', { class: `dropzone${opts.once ? ' dz-once' : ''}` },
+      SIT.h('div', { class: 'dz-icon', 'aria-hidden': 'true' }),
+      SIT.h('div', { class: 'dz-title' }, title), button, note ? SIT.h('div', { class: 'dz-note' }, note) : null);
+    el.addEventListener('click', (e) => { if (!e.target.closest('button, a, input, label, select')) el.querySelector('button')?.click(); });
+    return el;
   };
 
   // Files packed for the engine: all bytes end to end, their lengths, names joined by newlines.
@@ -327,6 +355,7 @@
   let ownedHere = false; // set in a page opened on its own too (owned is for the frame's page)
   SIT.ownData = () => {
     ownedHere = true;
+    document.getElementById('app')?.classList.add('own');
     for (const el of document.querySelectorAll('[data-sample-hint]')) {
       // A note that is only the hint goes entirely; a hint inside a longer note goes alone.
       const box = el.parentElement;

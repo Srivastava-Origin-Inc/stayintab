@@ -14,7 +14,7 @@ export const tool: Tool = {
     ['My scan became hard to read.', 'Crop away margins with Resize and crop image first, so the 50 KB is spent on the content; or, if the form allows, use a larger target.'],
     ['Are my files uploaded?', 'No. Everything happens in this tab.'],
   ],
-  related: ['compress-image-to-100kb', 'compress-image-to-20kb', 'resize-image'],
+  related: ['compress-image-to-100kb', 'compress-image-to-20kb', 'compress-pdf-to-50kb', 'resize-image'],
 };
 
 // The Guide sections shown below the tool.

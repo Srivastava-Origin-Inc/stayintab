@@ -628,3 +628,19 @@ button.nudge{padding:4px 8px;font-size:13px;font-family:var(--mono)}
 .farlabel{min-width:96px;font-weight:600}
 /* A wide table that scrolls sideways shows a soft edge on the side with more to see. */
 .scroll{background:linear-gradient(to right,var(--field) 30%,transparent) left/40px 100% no-repeat local,linear-gradient(to left,var(--field) 30%,transparent) right/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.18),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.18),transparent) right/12px 100% no-repeat scroll,var(--field)}
+/* The drop box a file tool opens with (SIT.dropZone); a slim bar once your own file is in. */
+.dropzone{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border:2px dashed light-dark(#c9cfda,#3a4458);border-radius:16px;background:var(--field);padding:28px 16px 24px;margin:0 0 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover,.drop .dropzone{border-color:var(--accent);background:light-dark(#fff5f9,#2a1a22)}
+.dz-icon{width:48px;height:48px;border-radius:50%;background:light-dark(#fde7f0,#3a1a2a);position:relative}
+.dz-icon::before{content:"";position:absolute;left:50%;top:13px;width:14px;height:14px;border-left:3px solid var(--accent);border-top:3px solid var(--accent);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.dz-icon::after{content:"";position:absolute;left:50%;top:16px;width:3px;height:18px;background:var(--accent);transform:translateX(-50%);border-radius:2px}
+.dz-title{font-size:18px;font-weight:700}
+.dropzone button.primary{font-size:16px;min-height:46px;padding:0 26px}
+.dz-note{font-size:13.5px;color:var(--muted)}
+.own .dropzone{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:10px;padding:0;border:0;background:none;cursor:default;text-align:left;margin:0 0 10px}
+.own .dropzone .dz-icon,.own .dropzone .dz-title{display:none}
+.own .dropzone button.primary{font-size:15px;min-height:40px;padding:0 16px}
+.own .dropzone.dz-once{display:none}
+/* What a tool shows before your own file: a sample, said plainly. */
+.sit-example{margin:2px 0 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+#app:not(.own) .own-only{display:none!important}

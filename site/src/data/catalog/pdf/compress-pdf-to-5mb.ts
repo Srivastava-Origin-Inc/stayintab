@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '5MB', hub: 'pdf', name: 'Compress PDF to 5 MB', h1: 'Compress a PDF to under 5 MB',
   title: 'Compress PDF to 5 MB: Fit Upload Limits, No Upload',
   description: 'Shrink a PDF to under 5 MB for application portals and email, at the best picture quality that fits. Text stays sharp. Runs in your browser.',
-  blurb: 'Under 5 MB at the best quality that fits.', frameHeight: 1068,
+  blurb: 'Under 5 MB at the best quality that fits.', frameHeight: 1293,
   intro: '5 MB is one of the most common upload limits, used by job sites, insurance and bank portals, school applications and many email services. Phone-scanned PDFs and documents with photos often exceed it. This tool tries its compression settings and keeps the gentlest one that fits under 5 MB, so photos and scans keep as much quality as the limit allows, while text, fonts and drawings are left exactly as they were.',
   steps: ['Open the PDF. A sample with large photos is loaded to try.', 'The 5 MB target is already set; the best fitting setting is found automatically.', 'Check the size, and compare the original and compressed pages side by side.', 'Download the compressed PDF.'],
   faq: [

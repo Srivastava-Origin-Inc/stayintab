@@ -1083,6 +1083,7 @@ SIT.mount((app, api) => {
       }
       for (const x of ims) { images.set(x.id, { ...x, url: URL.createObjectURL(new Blob([x.bytes], { type: x.type || 'image/png' })) }); stored.add('img:' + x.id); }
       state = w.state; state.bookmarks ||= [];
+      SIT.ownData(); // your saved work is your own: the drop box gives way to the normal bar
       nextId = w.nextId; current = w.current; lastImage = w.lastImage;
       past.length = 0; future.length = 0; fixCurrent();
       keep = true; keepBox.checked = true; clearBtn.hidden = false;
@@ -1108,7 +1109,9 @@ SIT.mount((app, api) => {
   const viewBar = h('div', { class: 'bar' }, prevBtn, pageLabel, nextBtn);
   const center = h('div', { class: 'ws-center' });
   const main = h('div', { class: 'ws-main' }, h('div', { class: 'ws-side' }, panel), center);
-  const fileBar = h('div', { class: 'bar' }, SIT.filesButton('Add PDFs', 'application/pdf,.pdf', (fs) => addFiles(fs, false)), presetSel, h('span', { class: 'grow' }), undoBtn, redoBtn, dl);
+  // Before your own file: one large drop box. After: the slim bar with Add PDFs and the rest.
+  const zone = SIT.dropZone(SIT.filesButton('Open PDFs', 'application/pdf,.pdf', (fs) => addFiles(fs, false)), 'Drop PDFs here to edit, sign, merge or organize them', 'One or several. Everything happens on this device; nothing is uploaded.', { once: true });
+  const fileBar = h('div', { class: 'bar' }, h('span', { class: 'own-only' }, SIT.filesButton('Add PDFs', 'application/pdf,.pdf', (fs) => addFiles(fs, false))), presetSel, h('span', { class: 'grow' }), undoBtn, redoBtn, dl);
   function draw() {
     modeBtns.forEach((b) => { const on = b.dataset.m === mode; SIT.pressed(b, on); b.setAttribute('aria-pressed', String(on)); });
     for (const [k, p] of Object.entries(panels)) p.hidden = k !== mode;
@@ -1128,6 +1131,7 @@ SIT.mount((app, api) => {
   });
 
   app.append(
+    zone, h('p', { class: 'sample sit-example' }, SIT.sampleHint('Example: two made-up sample files')),
     fileBar, restoreRow, presetNote,
     h('div', { class: 'ws-tabs', role: 'group', 'aria-label': 'What to do' }, modeBtns),
     h('div', { class: 'ws-tools' }, ...Object.values(panels)),

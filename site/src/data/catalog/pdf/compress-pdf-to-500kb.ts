@@ -6,7 +6,7 @@ export const tool: Tool = {
   glyph: '500K', hub: 'pdf', name: 'Compress PDF to 500 KB', h1: 'Compress a PDF to under 500 KB',
   title: 'Compress PDF to 500 KB: Smaller PDFs for Strict Upload Limits',
   description: 'Get a PDF under 500 KB for strict upload forms, at the best quality that fits. Shows the final size and setting. Private: runs in your browser.',
-  blurb: 'Under 500 KB for strict portals.', frameHeight: 1068,
+  blurb: 'Under 500 KB for strict portals.', frameHeight: 1293,
   intro: 'Some forms set a 500 KB limit per document, which is tight for scanned pages: a single page scanned in colour at 300 dpi can be larger than that. This tool searches its compression settings for the gentlest one that fits under 500 KB, scaling and recompressing the scans and photos inside the PDF only as much as needed. The result reports the final size and the picture size and quality used, and the document never leaves your device.',
   steps: ['Open the PDF.', 'The 500 KB target is already set; the best fitting setting is found automatically.', 'If it reports that 500 KB is not reachable, consider splitting the PDF or removing pages.', 'Download the compressed PDF.'],
   faq: [

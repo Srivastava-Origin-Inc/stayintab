@@ -205,9 +205,10 @@ SIT.mount((app, api) => {
     }
   }
 
-  const clear = h('button', { type: 'button', onclick: () => { files.forEach(forget); files = []; custom = false; render(); } }, 'Clear');
+  const clear = h('button', { type: 'button', class: 'own-only', onclick: () => { files.forEach(forget); files = []; custom = false; render(); } }, 'Clear');
   app.append(
-    h('div', { class: 'bar' }, SIT.filesButton('Add PDFs', 'application/pdf,.pdf', add), clear, h('span', { class: 'sample' }, 'or drop files here')),
+    SIT.dropZone(h('span', { class: 'bar', style: 'margin:0;justify-content:center' }, SIT.filesButton('Add PDFs', 'application/pdf,.pdf', add), clear), 'Drop PDFs here to merge them', 'Add two or more, in any order. They are joined on this device, never uploaded.'),
+    h('p', { class: 'sample sit-example' }, SIT.sampleHint('Example: two sample files')),
     list,
     h('h4', {}, 'Pages, in merge order'),
     h('div', { class: 'bar' }, resetBoard, boardNote),
