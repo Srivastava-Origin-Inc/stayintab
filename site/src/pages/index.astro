@@ -5,10 +5,13 @@ import Tile from '../components/Tile.astro';
 import DropFile from '../components/DropFile.astro';
 import Recent from '../components/Recent.astro';
 import { tools, mainTools, hubs, hubOrder, popular, bySlug } from '../data/tools';
+import { ORG, ORG_REF, SITE_URL } from '../data/org';
 const jsonld = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'StayInTab', alternateName: 'stayintab.com', url: 'https://stayintab.com/',
+  ORG,
+  { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE_URL}#website`, name: 'StayInTab',
+    alternateName: ['stayintab.com', 'Stay In Tab'], url: SITE_URL, inLanguage: 'en',
     description: 'Free PDF, image, OCR, developer, calculator and payments tools that run in the browser. Data never leaves the tab.',
-    publisher: { '@type': 'Organization', name: 'Srivastava Origin Inc.', url: 'https://stayintab.com/' } },
+    publisher: ORG_REF },
   { '@context': 'https://schema.org', '@type': 'ItemList', name: 'StayInTab tools', itemListElement: tools.map((t, i) => ({
     '@type': 'ListItem', position: i + 1, name: t.h1, url: `https://stayintab.com/${t.slug}/`, description: t.description })) },
 ];

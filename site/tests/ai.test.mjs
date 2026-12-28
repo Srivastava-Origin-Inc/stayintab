@@ -192,7 +192,10 @@ check('the source code is linked: footer, About page and organisation data; neve
   const src = 'https://github.com/Srivastava-Origin-Inc/stayintab';
   for (const f of ['index.html', 'about/index.html', ...slugs.slice(0, 5).map((s) => `${s}/index.html`)]) assert.ok(read(f).includes(`href="${src}"`), `${f} links the source`);
   assert.match(read('about/index.html'), /open source under the Apache License 2\.0/);
-  assert.ok(read('about/index.html').includes(`"sameAs":["${src}"]`), 'organisation sameAs');
+  for (const f of ['index.html', 'about/index.html']) assert.ok(read(f).includes(`"sameAs":["${src}",`), `${f}: organisation sameAs`);
+  // The home page names the organisation in full and the site points to it, so the StayInTab name
+  // is tied to this site (an older Chrome extension shares the name).
+  assert.ok(read('index.html').includes('"publisher":{"@id":"https://stayintab.com/#organization"}'), 'site publisher');
   for (const f of ['index.html', 'llms.txt', 'llms-full.txt', ...slugs.flatMap((s) => [`${s}/index.html`, `${s}.md`])]) {
     assert.ok(!/github\.com\/TulaDB/i.test(read(f)), f);
   }
