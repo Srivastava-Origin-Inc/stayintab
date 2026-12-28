@@ -34,7 +34,8 @@ try {
   for (let i = 0; i < 150 && !up; i++) { try { await fetch(BASE); up = true; } catch { await sleep(200); } }
   if (!up) throw new Error(`the preview server did not start on port ${PORT}`);
   const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  // A fixed time zone and language: the time zone converter, for one, shows different cities per zone.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/Toronto', locale: 'en-US' });
 
   // Load a page and wait until its tool frame has kept the same height for a while.
   const settle = async (page, slug) => {
@@ -46,10 +47,14 @@ try {
     await page.goto(`${BASE}/${slug}/`, { waitUntil: 'load' });
     const frame = page.locator('iframe[data-tool-frame]');
     let last = -1, same = 0, h = start;
-    for (let t = 0; t < 60 && same < 8; t++) {
+    // Settled: the same height for 1.2 s while the tool says nothing is in progress (a status line
+    // ending in "…", such as "Making the sample…", means it is still working; slow machines take longer).
+    const tool = () => page.frames().find((f) => f.url().includes('/sandbox/'));
+    for (let t = 0; t < 200 && same < 8; t++) {
       await sleep(150);
       h = await frame.evaluate((f) => f.offsetHeight);
-      same = h === last ? same + 1 : 0;
+      const busy = await tool()?.evaluate(() => [...document.querySelectorAll('.msg')].some((m) => /…\s*$/.test(m.textContent))).catch(() => false);
+      same = h === last && !busy ? same + 1 : 0;
       last = h;
     }
     return { start, settled: h };

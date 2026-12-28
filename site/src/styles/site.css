@@ -1,3 +1,18 @@
+/* Widths are in em, not ch: a ch is the width of the font's 0, which differs between Red Hat and the
+   fallback, so ch widths changed (and text rewrapped) when the fonts arrived. 62ch of Red Hat Text
+   = 40.9em (its 0 is 0.66em); Red Hat Display's 0 is 0.678em. */
+/* Fallback fonts sized to Red Hat's metrics, so text takes the same space before the web fonts arrive
+   and nothing moves when they swap in. Arial, or its metric twin Liberation Sans on Linux, measured
+   against Red Hat in Chromium (size-adjust = Red Hat's width / Arial's for the same text; ascent and
+   descent = Red Hat's, divided by that). Android has neither, so Roboto, scaled by its average
+   character width relative to Arial (911 vs 904 units). Without these, Linux's system-ui (DejaVu
+   Sans, much wider) reflowed whole pages when the fonts loaded. */
+@font-face{font-family:'RHT Fallback';src:local('Arial'),local('ArialMT'),local('Liberation Sans'),local('LiberationSans');font-weight:400;size-adjust:99.3%;ascent-override:102.7%;descent-override:30.2%;line-gap-override:0%}
+@font-face{font-family:'RHT Fallback';src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold'),local('LiberationSans-Bold');font-weight:600 700;size-adjust:97.8%;ascent-override:104.3%;descent-override:30.7%;line-gap-override:0%}
+@font-face{font-family:'RHT Fallback Roboto';src:local('Roboto'),local('Roboto-Regular');font-weight:400;size-adjust:98.6%;ascent-override:103.4%;descent-override:30.4%;line-gap-override:0%}
+@font-face{font-family:'RHT Fallback Roboto';src:local('Roboto Bold'),local('Roboto-Bold');font-weight:600 700;size-adjust:97.1%;ascent-override:105.0%;descent-override:30.9%;line-gap-override:0%}
+@font-face{font-family:'RHD Fallback';src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold'),local('LiberationSans-Bold');font-weight:600 700;size-adjust:95.9%;ascent-override:106.3%;descent-override:31.3%;line-gap-override:0%}
+@font-face{font-family:'RHD Fallback Roboto';src:local('Roboto Bold'),local('Roboto-Bold');font-weight:600 700;size-adjust:95.2%;ascent-override:107.1%;descent-override:31.5%;line-gap-override:0%}
 /* StayInTab: plain white, one ink, two tile colours (developer = blue ink, payments = magenta),
    every tool reachable from the sidebar (wide) or the strip (narrow). */
 :root{color-scheme:light dark;
@@ -9,7 +24,7 @@
   --pdf:light-dark(#a8360f,#ff9f7a);--pdf-bg:light-dark(#fdece4,#3a1a10);--img:light-dark(#0a6470,#6fd6e2);--img-bg:light-dark(#e0f3f5,#10303a);
   --calc:light-dark(#5b3cc4,#b8a6ff);--calc-bg:light-dark(#eeeafc,#231a45);
   --ok:light-dark(#0b7a3e,#5fd08f);--ok-bg:light-dark(#e6f6ec,#10291b);
-  --display:'Red Hat Display',system-ui,sans-serif;--text:'Red Hat Text',system-ui,sans-serif;--mono:'Red Hat Mono',ui-monospace,monospace;
+  --display:'Red Hat Display','RHD Fallback','RHD Fallback Roboto',system-ui,sans-serif;--text:'Red Hat Text','RHT Fallback','RHT Fallback Roboto',system-ui,sans-serif;--mono:'Red Hat Mono',ui-monospace,monospace;
   --top:60px;--side:248px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -93,13 +108,13 @@ main{max-width:1080px;padding:28px max(16px,4vw) 56px}
 h1{font:700 clamp(28px,3.6vw,40px)/1.1 var(--display);letter-spacing:-.02em;margin:0 0 8px}
 h2{font:700 24px/1.25 var(--display);letter-spacing:-.01em;margin:40px 0 10px}
 h3{font:600 18px/1.3 var(--display);margin:22px 0 6px}
-.lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0 0 22px}
+.lede{font-size:18px;color:var(--muted);max-width:40.9em;margin:0 0 22px}
 .crumbs{font-size:14px;color:var(--muted);margin:0 0 6px}
 .crumbs a{color:var(--muted)}
 
 /* Home */
 .intro{padding:12px 0 8px}
-.intro h1{font-size:clamp(32px,4.6vw,52px);max-width:16ch}
+.intro h1{font-size:clamp(32px,4.6vw,52px);max-width:10.85em}
 .bigsearch{margin:18px 0 6px;max-width:560px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:14px}
 .card{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;background:var(--bg);transition:border-color .15s,transform .15s}
@@ -126,7 +141,7 @@ h3{font:600 18px/1.3 var(--display);margin:22px 0 6px}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .withads{display:grid;gap:32px}
 @media(min-width:1280px){.withads{grid-template-columns:minmax(0,1fr) 300px}}
-.prose{max-width:70ch}
+.prose{max-width:46.2em}
 .prose ol,.prose ul{padding-left:1.3em}
 .prose li{margin:4px 0}
 .scroll{overflow-x:auto}
@@ -244,5 +259,5 @@ html.menu-open{overflow:hidden}
 .netwatch[open]{flex-basis:100%}
 .netwatch .netlist{margin:6px 0 0;display:grid;gap:2px}
 .netwatch .netlist code{font-size:12.5px;overflow-wrap:anywhere}
-.netwatch p{margin:6px 0 0;max-width:70ch}
+.netwatch p{margin:6px 0 0;max-width:46.2em}
 .hubgroup h2{margin:28px 0 0;font-size:20px}
