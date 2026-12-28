@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const PORT = 4337;
+const PORT = 4339; // its own: a preview server can outlive the test that started it
 const BASE = `http://localhost:${PORT}`;
 const dist = new URL('../dist/', import.meta.url);
 const slugs = readdirSync(dist).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort();
