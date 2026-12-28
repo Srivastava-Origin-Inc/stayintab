@@ -48,12 +48,13 @@ try {
     const frame = page.locator('iframe[data-tool-frame]');
     let last = -1, same = 0, h = start;
     // Settled: the same height for 1.2 s while the tool says nothing is in progress (a status line
-    // ending in "…", such as "Making the sample…", means it is still working; slow machines take longer).
+    // with "…", such as "Making the sample…" or "Compressing… large files take a few seconds", means
+    // it is still working; slow machines take longer, so up to a minute).
     const tool = () => page.frames().find((f) => f.url().includes('/sandbox/'));
-    for (let t = 0; t < 200 && same < 8; t++) {
+    for (let t = 0; t < 400 && same < 8; t++) {
       await sleep(150);
       h = await frame.evaluate((f) => f.offsetHeight);
-      const busy = await tool()?.evaluate(() => [...document.querySelectorAll('.msg')].some((m) => /…\s*$/.test(m.textContent))).catch(() => false);
+      const busy = await tool()?.evaluate(() => [...document.querySelectorAll('.msg')].some((m) => m.textContent.includes('…'))).catch(() => false);
       same = h === last && !busy ? same + 1 : 0;
       last = h;
     }
