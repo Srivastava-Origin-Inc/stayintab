@@ -2,7 +2,7 @@
 // Every tool, always one click away. Wide screens: a sidebar of folding groups, with the
 // current tool's group open. Phones: a strip of the current group's tools (or the most used
 // ones), plus an "All tools" button that opens every group.
-import { mainTools, hubs, hubOrder, popular, bySlug } from '../data/tools';
+import { mainTools, hubs, hubOrder, popular, bySlug, variantsOf } from '../data/tools';
 import Tile from './Tile.astro';
 interface Props { current?: string }
 const { current } = Astro.props;
@@ -18,14 +18,20 @@ const stripList = curHub ? mainTools().filter((t) => t.hub === curHub) : popular
     <a class="chip" href={`/${t.slug}/`} aria-current={t.slug === current ? 'page' : undefined}><Tile tool={t} />{t.name}</a>
   ))}
 </nav>
+<!-- The full list. Each tool's single-job pages (Wi-Fi QR code under QR code generator) are listed
+     under it in small type: this is the directory, and the only menu that names them. -->
 <div class="allpanel" id="allpanel" hidden>
   {groups.map((g) => (
     <section>
       <a class="sidehead" href={g.hub.path}>{g.hub.name}</a>
       <ul>
-        {g.list.map((t) => (
-          <li><a href={`/${t.slug}/`} aria-current={t.slug === current ? 'page' : undefined}><Tile tool={t} />{t.name}</a></li>
-        ))}
+        {g.list.map((t) => {
+          const jobs = variantsOf(t.slug);
+          return (
+            <li><a href={`/${t.slug}/`} aria-current={t.slug === current ? 'page' : undefined}><Tile tool={t} />{t.name}</a>
+              {jobs.length > 0 && <span class="subs">{jobs.map((v) => <a href={`/${v.slug}/`} aria-current={v.slug === current ? 'page' : undefined}>{v.name}</a>)}</span>}</li>
+          );
+        })}
       </ul>
     </section>
   ))}

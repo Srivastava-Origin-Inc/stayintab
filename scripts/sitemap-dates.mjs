@@ -10,17 +10,32 @@
 // redeploy of the same content changes nothing, and dates stay meaningful to search engines.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const [dist, base = 'https://stayintab.com'] = process.argv.slice(2);
-if (!dist) { console.error('usage: sitemap-dates.mjs <dist> [site]'); process.exit(2); }
-const SITE = base.replace(/\/+$/, '');
-const today = new Date().toISOString().slice(0, 10);
+/** Drops each element marked data-chrome, with what it holds: wording shared by every page (the
+ *  Guide menu, the frame's notes), so rewording it does not date every page as changed. */
+export const dropChrome = (html) => {
+  let out = html;
+  for (let at; (at = out.search(/<[a-z][a-z0-9]*\b[^>]*\sdata-chrome\b/i)) >= 0; ) {
+    const tag = out.slice(at + 1).match(/^[a-z][a-z0-9]*/i)[0];
+    const re = new RegExp(`<${tag}\\b|</${tag}\\s*>`, 'gi');
+    re.lastIndex = at + 1;
+    let depth = 1, end = -1;
+    for (let m; depth > 0 && (m = re.exec(out)); ) {
+      if (m[0][1] === '/') depth--; else depth++;
+      if (depth === 0) end = m.index + m[0].length;
+    }
+    if (end < 0) break; // malformed: leave the rest as it is
+    out = out.slice(0, at) + out.slice(end);
+  }
+  return out;
+};
 
-/** What a reader and a search engine see, without markup or edge rewrites. */
+/** What a reader and a search engine see, without markup, shared wording or edge rewrites. */
 export const essence = (html) => {
   const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
-  const main = (html.match(/<main[\s\S]*?<\/main>/) || [html])[0];
+  const main = dropChrome((html.match(/<main[\s\S]*?<\/main>/) || [html])[0]);
   const text = main
     .replace(/<script[\s\S]*?<\/script>/g, ' ')
     .replace(/<style[\s\S]*?<\/style>/g, ' ')
@@ -31,6 +46,13 @@ export const essence = (html) => {
     .trim();
   return `${title}\n${desc}\n${text}`;
 };
+
+// Run as a script (not when a test imports essence and dropChrome).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+const [dist, base = 'https://stayintab.com'] = process.argv.slice(2);
+if (!dist) { console.error('usage: sitemap-dates.mjs <dist> [site]'); process.exit(2); }
+const SITE = base.replace(/\/+$/, '');
+const today = new Date().toISOString().slice(0, 10);
 
 const sitemapFile = ['sitemap-0.xml', 'sitemap.xml'].map((f) => join(dist, f)).find(existsSync);
 if (!sitemapFile) { console.error('no sitemap in', dist); process.exit(1); }
@@ -73,3 +95,4 @@ await Promise.all(Array.from({ length: 8 }, async () => {
 writeFileSync(sitemapFile, xml.replace(/<loc>([^<]+)<\/loc>/g, (m, loc) => `${m}<lastmod>${dates.get(loc) || today}</lastmod>`));
 console.error(`${locs.length} pages in the sitemap; ${changed.length} changed since the live site`);
 process.stdout.write(changed.sort().map((u) => u + '\n').join(''));
+}

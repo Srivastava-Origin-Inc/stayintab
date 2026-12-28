@@ -233,6 +233,30 @@ check('the camera is allowed on the QR scanner page only, and never in a tool fr
   assert.ok(!blocks.some((b) => b.startsWith('/sandbox') && /camera=\(self|camera=\*/.test(b)), 'no frame may use the camera');
   assert.ok(!/allow="[^"]*camera/.test(read('qr-scanner/index.html')), 'the frame is not given the camera');
 });
+check('every single-job page is linked from every page, in the All tools menu', () => {
+  const jobs = toolEntries.filter((t) => /variantOf: '/.test(t.entry)).map((t) => t.entry.match(/slug: '([a-z0-9-]+)'/)[1]);
+  assert.ok(jobs.length > 20);
+  for (const page of ['index.html', 'merge-pdf/index.html', 'about/index.html']) {
+    const panel = read(page).split('id="allpanel"')[1].split('</div>')[0];
+    for (const j of jobs) assert.ok(panel.includes(`href="/${j}/"`), `${page}: All tools menu lacks ${j}`);
+  }
+});
+check('a related tool’s single-job pages are linked under More tools', () => {
+  const more = read('word-counter/index.html').split('id="more-tools"')[1].split('</section>')[0];
+  const parents = (more.match(/class="card" href="\/([a-z0-9-]+)\/"/g) || []).length;
+  assert.ok(parents > 0);
+  assert.ok(!/For one specific job:[^<]*<a href="\/word-counter\/"/.test(more), 'never the page itself');
+});
+const { essence, dropChrome } = await import('../../scripts/sitemap-dates.mjs');
+check('sitemap dates: wording shared by every tool page does not count as a change', () => {
+  assert.equal(dropChrome('<main><p>a</p><div class="x" data-chrome><div><b>b</b></div><div>c</div></div><p>d</p><p data-chrome>e</p></main>'), '<main><p>a</p><p>d</p></main>');
+  const page = read('merge-pdf/index.html');
+  const e = essence(page);
+  assert.ok(e.includes('Merge PDF') && !/Read the code it runs|Something wrong or confusing|Runs locally/.test(e), 'shared notes left out, page text kept');
+  // Rewording a shared note leaves the page's essence the same.
+  assert.equal(essence(page.replace('Something wrong or confusing?', 'Found a problem?')), e);
+  assert.notEqual(essence(page.replace(/<h1>[^<]*/, '<h1>Changed title')), e);
+});
 check('footer links every tool group', () => {
   const footer = read('index.html').split('<footer')[1];
   for (const path of ['/developer-tools/', '/pdf-tools/', '/image-tools/', '/everyday-tools/', '/payments-tools/'])

@@ -20,7 +20,9 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
 })]));
 ---
 <!-- The header badge says nothing leaves the tab; here, just where the tool runs. -->
-<div class="frame-note">
+<!-- data-chrome: the same on every tool page, so its wording is left out when the deploy decides
+     which pages changed (scripts/sitemap-dates.mjs). -->
+<div class="frame-note" data-chrome>
   <span class="badge">Runs locally</span>
   <!-- Filled in once you put your own data into the tool: every request made from then on. -->
   <details class="netwatch" hidden><summary></summary><div class="netlist"></div>
@@ -40,7 +42,7 @@ const next = Object.fromEntries(Object.entries(NEXT).map(([k, list]) => [k, list
   data-tool-frame></iframe>
 <p class="saved" role="status" aria-live="polite" hidden data-next={JSON.stringify(next)}></p>
 <WorkStore />
-<p class="report"><Fragment set:html="<!--email_off-->" />Something wrong or confusing? <a href={`mailto:hello@stayintab.com?subject=${encodeURIComponent(`StayInTab: ${name}`)}`}>Tell us</a>.<Fragment set:html="<!--/email_off-->" />{' '}Read the code it runs: <a href={`${SRC}site/public/sandbox/tools/${screen}.js`} rel="noopener">the tool</a>{crate && <> and <a href={`${SRC}crates/${crate}`} rel="noopener">its engine</a></>}.</p>
+<p class="report" data-chrome><Fragment set:html="<!--email_off-->" />Something wrong or confusing? <a href={`mailto:hello@stayintab.com?subject=${encodeURIComponent(`StayInTab: ${name}`)}`}>Tell us</a>.<Fragment set:html="<!--/email_off-->" />{' '}Read the code it runs: <a href={`${SRC}site/public/sandbox/tools/${screen}.js`} rel="noopener">the tool</a>{crate && <> and <a href={`${SRC}crates/${crate}`} rel="noopener">its engine</a></>}.</p>
 <script>
   // The frame reports its content height; accept messages only from our own frames.
   const frames = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-tool-frame]')];

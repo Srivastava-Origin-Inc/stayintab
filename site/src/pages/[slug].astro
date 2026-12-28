@@ -36,6 +36,11 @@ const jsonld = [
     { '@type': 'ListItem', position: 3, name: tool.name, item: url } ] },
 ];
 const related = tool.related.map((s) => bySlug[s]).filter(Boolean);
+// The single-job pages of the related tools (Wi-Fi QR code for QR code generator), linked under
+// them: otherwise such a page is reachable only from its own family and its hub. Not this page,
+// its own family (linked at the top already), or anything already in the cards.
+const linked = new Set([tool.slug, ...related.map((r) => r.slug), ...variants.map((v) => v.slug), ...(parent ? [parent.slug] : [])]);
+const relatedJobs = related.flatMap((r) => variantsOf(r.slug)).filter((v, i, all) => !linked.has(v.slug) && all.findIndex((x) => x.slug === v.slug) === i).slice(0, 8);
 const guide = [
   { id: 'about', label: 'About this tool' },
   { id: 'how-to-use', label: 'How to use it' },
@@ -51,7 +56,7 @@ import { ORG } from '../data/org';
     <div><h1>{tool.h1}</h1><p class="lede">{tool.description}</p></div>
     <!-- The guide to the tool (about, steps, questions, related tools), from a menu at the top right.
          Each choice opens its section just below the tool. -->
-    <div class="guide-menu">
+    <div class="guide-menu" data-chrome>
       <button type="button" class="guide-btn" aria-haspopup="true" aria-expanded="false" aria-controls="guide-list"><span aria-hidden="true">⋮</span> Guide</button>
       <ul id="guide-list" class="guide-list" hidden>
         {guide.map((g) => <li><a href={`#${g.id}`} data-panel={g.id}>{g.label}</a></li>)}
@@ -106,6 +111,7 @@ import { ORG } from '../data/org';
           <div class="cards">
             {related.map((r) => <a class="card" href={`/${r.slug}/`}><Tile tool={r} /><div><strong>{r.name}</strong><span class="b">{r.blurb}</span></div></a>)}
           </div>
+          {relatedJobs.length > 0 && <p class="variants">For one specific job: {relatedJobs.map((v, i) => <>{i > 0 && ' · '}<a href={`/${v.slug}/`}>{v.name}</a></>)}</p>}
         </section>
       </div>
     </div>
