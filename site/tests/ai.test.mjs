@@ -2,6 +2,7 @@
 // Run after `astro build`.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { Script } from 'node:vm';
 
 const dist = new URL('../dist/', import.meta.url);
 const read = (p) => readFileSync(new URL(p, dist), 'utf8');
@@ -138,6 +139,14 @@ check('only the Markdown tools may print or use inline styles; no frame may reac
   assert.deepEqual(printing.sort(), ['markdown-editor', 'markdown-to-html']);
   assert.deepEqual(inline.sort(), ['markdown-editor', 'markdown-to-html']);
   assert.deepEqual(open, []);
+});
+
+check('sandbox tool scripts parse before browser tests run', () => {
+  for (const file of readdirSync(new URL('sandbox/tools/', dist))) {
+    if (!file.endsWith('.js')) continue;
+    const filename = `sandbox/tools/${file}`;
+    new Script(read(filename), { filename });
+  }
 });
 
 check('each sandbox has one app root and loads its engine once', () => {
