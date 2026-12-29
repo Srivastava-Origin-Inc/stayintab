@@ -4,3 +4,5 @@ node_modules/
 /site/.astro/
 /site/public/sandbox/pkg/
 test-results/
+extension/dist/
+extension/*.zip
